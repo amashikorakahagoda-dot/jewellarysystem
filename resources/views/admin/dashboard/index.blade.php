@@ -61,8 +61,17 @@ body {
 }
 .sidebar-menu .nav-link i { margin-right: 12px; font-size: 1.1rem; width: 24px; text-align: center; }
 .sidebar-divider { border-top: 2px solid #333; margin: 15px 0; padding:0px; }
-.sidebar-logout .nav-link { color: #6c757d; transition: all 0.3s; }
-.sidebar-logout .nav-link:hover { color: #adb5bd; background-color: rgba(255, 255, 255, 0.05); }
+.sidebar-logout .nav-link { color: #fff; transition: all 0.3s; }
+.sidebar-logout .nav-link {
+    color: #fff; /* same as other menu text */
+    transition: all 0.3s;
+}
+.sidebar-logout .nav-link:hover {
+    color: #e6b800; /* same hover color as other links */
+    background-color: #1a1a1a;
+    border-left: 3px solid #e6b800;
+}
+
 /* Topbar */
 .topbar {
     height: var(--topbar-height);
@@ -214,15 +223,14 @@ body {
     <div>
         <div class="sidebar-header px-3 mb-3">
             <div class="d-flex align-items-center">
-                <div class="bg-warning rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 45px; height: 45px;">
-                    <i class="bi bi-gem text-dark fs-5"></i>
-                </div>
+                <img src="{{ asset('images/img1.png') }}" alt="Image" width="45" height="45" class="rounded-circle me-3">
                 <div>
                     <h5 class="mb-0">Luxury Gems</h5>
                     <small>Admin Panel</small>
                 </div>
             </div>
         </div>
+
         <div class="sidebar-menu px-2">
             <ul class="nav flex-column">
                 <li class="nav-item"><a class="nav-link active" href="#"><i class="bi bi-speedometer2 me-2"></i>Dashboard</a></li>
