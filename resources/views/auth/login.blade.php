@@ -107,7 +107,7 @@
           <input type="checkbox" class="form-check-input" id="remember" checked>
           <label class="form-check-label" for="remember">Remember me</label>
         </div>
-        <a href="#" class="text-warning text-decoration-none">Forgot password?</a>
+        <a href="http://127.0.0.1:8000/forgot-password" class="text-warning text-decoration-none">Forgot password?</a>
       </div>
 
       <button class="btn btn-custom w-100 d-flex justify-content-center align-items-center" type="submit">
