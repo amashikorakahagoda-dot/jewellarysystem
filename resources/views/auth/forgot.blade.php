@@ -340,6 +340,7 @@
           <div class="step-icon"><i class="fas fa-lock"></i></div>
           <div class="step-label">Verify Code</div>
         </div>
+        
         <div class="step">
           <div class="step-icon"><i class="fas fa-key"></i></div>
           <div class="step-label">New Password</div>
