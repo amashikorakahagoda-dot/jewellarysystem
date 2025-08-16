@@ -31,11 +31,14 @@
             --alert-bg: var(--alert-bg-dark);
             --event-bg: var(--event-bg-dark);
             --table-row-hover: var(--table-row-hover-dark);
+             .text-light-gray {
+              color: #545454ff; 
+  }
         }
 
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: var(--body-bg);
+            background-color: #070c17ff;
             color: var(--text-color);
             overflow-x: hidden;
             min-height: 100vh;
@@ -60,14 +63,14 @@
         }
         .sidebar-header {
             padding: 0 20px 20px;
-            border-bottom: 1px solid #333;
+            border-bottom: 1px solid #070c17ff;
             margin-bottom: 15px;
         }
         .sidebar-header h5 { color:#fff; }
         .sidebar-header small { color: var(--accent); }
         .sidebar-menu { padding: 0 15px; }
         .sidebar-menu .nav-link {
-            color: #fff;
+            color: #545454ff;
             padding: 12px 15px;
             margin: 5px 0;
             border-radius: 6px;
@@ -79,12 +82,12 @@
         .sidebar-menu .nav-link:hover,
         .sidebar-menu .nav-link.active {
             color: var(--accent);
-            background-color: rgba(255, 255, 255, 0.1);
+            background-color:#070c17ff;
             border-left: 3px solid var(--accent);
         }
         .sidebar-menu .nav-link i { margin-right: 12px; font-size: 1.1rem; width: 24px; text-align: center; }
         .sidebar-divider { border-top: 2px solid #333; margin: 15px 0; padding:0px; }
-        .sidebar-logout .nav-link { color: #6c757d; transition: all 0.3s; }
+        .sidebar-logout .nav-link { color: #070c17ff; transition: all 0.3s; }
         .sidebar-logout .nav-link:hover { color: #adb5bd; background-color: rgba(255, 255, 255, 0.05); }
 
         /* Topbar */
@@ -93,13 +96,13 @@
             position: fixed;
             top: 0;
             right: 0;
-            left: var(--sidebar-width);
+             left: calc(var(--sidebar-width) + 2px);
             background-color: var(--sidebar-bg);
             z-index: 999;
             box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
             display: flex;
             align-items: center;
-            padding: 0 25px;
+            padding: 0 15px;
             border-bottom: 1px solid #222;
             transition: all 0.3s ease;
         }
@@ -115,14 +118,31 @@
         }
         .topbar-icon:hover { background-color: rgba(255, 255, 255, 0.2); color: #fff; }
 
+        /* Mobile specific styles */
+        .mobile-topbar {
+            display: none;
+            background-color: var(--sidebar-bg);
+            padding: 10px 15px;
+            border-bottom: 1px solid #222;
+            z-index: 1001;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+        }
+
         /* Main content */
         .main-content {
             margin-left: var(--sidebar-width);
-            padding-top: var(--topbar-height);
+            padding-top: calc(var(--topbar-height) + 20px); 
             min-height: 100vh;
-            padding: 25px;
+            padding-left: 10px;
+            padding-right: 5px;
+            padding-bottom: 25px;
             transition: all 0.3s ease;
         }
+
         .page-title { 
             color: var(--text-color);
             font-weight: 600; 
@@ -134,9 +154,8 @@
         /* Cards */
         .card {
             background-color: var(--card-bg);
-            border: 1px solid var(--card-border);
             box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-            margin-bottom: 25px;
+            margin-bottom: 30px;
             border-radius: 10px;
             overflow: hidden;
             transition: all 0.3s ease;
@@ -149,7 +168,7 @@
         }
         .table thead th {
             border-bottom: 2px solid var(--card-border);
-            color: var(--table-header);
+            color: #545454ff;
             font-weight: 600;
         }
         .table tbody tr {
@@ -160,6 +179,68 @@
         .table tbody tr:hover { 
             background-color: var(--table-row-hover); 
             cursor: pointer;
+        }
+        .table>:not(caption)>*>* {
+            padding: .6rem .6rem;
+            color: var(--bs-table-color-state, var(--bs-table-color-type, var(--bs-table-color)));
+            background-color: #000;
+            border-bottom-width: var(--bs-border-width);
+            box-shadow: inset 0 0 0 9999px var(--bs-table-bg-state, var(--bs-table-bg-type, var(--bs-table-accent-bg)));
+        }
+
+        .table tbody tr:not(:last-child) {
+            border-bottom: 1px solid #555; 
+        }
+        
+        .pagination-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between; 
+            color: #fff; 
+            margin: 1rem 0;
+            flex-wrap: wrap;
+        }
+
+        .pagination-container p {
+            margin: 0;
+            font-weight: 500;
+        }
+
+        .pagination .page-link {
+            background-color: #000;
+            color: #fff;
+            border: 1px solid #2a2a2a;
+            transition: all 0.2s;
+        }
+
+        .pagination .page-link:hover {
+            background-color: #ffc107;
+            color: #1a1a1a;
+        }
+
+        .pagination .page-item + .page-item {
+            margin-left: 0.25rem;
+        }
+
+        .item-icon-wrapper {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background-color: white;
+            margin-right: 8px;
+        }
+
+        .item-icon-wrapper i {
+            color: purple;
+            font-size: 16px;
+        }
+
+        .item-with-icon {
+            /* display:flex; */
+            align-items: center;
         }
 
         /* Theme Toggle */
@@ -219,16 +300,16 @@
         .inventory-header {
             background-color: #121212;
             border-bottom: 1px solid #2a2a2a;
-            padding: 20px;
+            padding: 15px;
         }
         .inventory-title {
             font-weight: 700;
-            font-size: 1.75rem;
+            font-size: 1.5rem;
             margin-bottom: 5px;
         }
         .inventory-subtitle {
             color: #aaa;
-            font-size: 1rem;
+            font-size: 0.9rem;
         }
         .search-container {
             position: relative;
@@ -258,18 +339,7 @@
             margin: 25px 0 15px;
             padding-left: 5px;
         }
-        .stock-low {
-            color: #ff6b6b;
-            font-weight: 600;
-        }
-        .stock-medium {
-            color: #ffd166;
-            font-weight: 600;
-        }
-        .stock-high {
-            color: #06d6a0;
-            font-weight: 600;
-        }
+  
         .action-btn {
             width: 32px;
             height: 32px;
@@ -291,32 +361,91 @@
             font-size: 0.9rem;
             margin-top: 15px;
         }
-
-        /* Responsive adjustments */
+        
+        /* Mobile optimizations */
         @media (max-width: 768px) {
             .sidebar {
-                transform: translateX(-100%);
+                width: 0;
+                overflow: hidden;
+                transition: all 0.3s ease;
             }
             .sidebar.active {
-                transform: translateX(0);
-            }
-            .topbar, .main-content {
-                left: 0;
-            }
-            .topbar.active, .main-content.active {
-                left: var(--sidebar-width);
+                width: var(--sidebar-width);
+                overflow: visible;
             }
             .topbar {
-                padding: 0 15px;
+                left: 0;
+                display: none;
             }
-            .topbar input {
-                width: 150px;
+            .mobile-topbar {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+            }
+            .main-content {
+                margin-left: 0;
+                padding-top: 60px;
+            }
+            .inventory-header {
+                padding: 10px;
+            }
+            .inventory-title {
+                font-size: 1.3rem;
             }
             .d-mobile-none {
                 display: none !important;
             }
             .d-mobile-flex {
                 display: flex !important;
+            }
+            .table-responsive {
+                overflow-x: auto;
+            }
+            .table>:not(caption)>*>* {
+                padding: 0.4rem 0.4rem;
+                font-size: 0.85rem;
+            }
+            .inventory-buttons {
+                flex-direction: column;
+                gap: 8px;
+                margin-top: 10px;
+            }
+            .inventory-buttons .btn {
+                width: 100%;
+                justify-content: center;
+            }
+            .search-categories-container {
+                flex-direction: column;
+            }
+            .search-categories-container .btn {
+                width: 100%;
+                margin-top: 10px;
+            }
+            .pagination-container {
+                flex-direction: column;
+                align-items: center;
+                gap: 10px;
+            }
+            .pagination-container p {
+                order: 2;
+            }
+            .pagination {
+                order: 1;
+            }
+            .card {
+                margin-bottom: 15px;
+            }
+            .table th:nth-child(3),
+            .table td:nth-child(3),
+            .table th:nth-child(6),
+            .table td:nth-child(6) {
+                display: none;
+            }
+            .table th:nth-child(7),
+            .table td:nth-child(7) {
+                position: sticky;
+                right: 0;
+                background-color: #000;
             }
         }
 
@@ -327,38 +456,47 @@
             .d-mobile-flex {
                 display: none !important;
             }
+            .mobile-topbar {
+                display: none !important;
+            }
         }
 
         @media (max-width: 576px) {
             .card-body { padding: 1rem; }
             .page-title { font-size: 1.4rem; }
         }
-
-        /* Notification Badge */
-        .notification-badge {
-            position: absolute;
-            top: -5px;
-            right: -5px;
-            background-color: #dc3545;
-            color: white;
-            border-radius: 50%;
-            width: 18px;
-            height: 18px;
-            font-size: 0.7rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: bold;
-        }
-
-        /* Gem Icons */
-        .gem-icon {
-            color: #f1c40f;
-            text-shadow: 0 0 5px rgba(241, 196, 15, 0.5);
-        }
     </style>
 </head>
 <body>
+<!-- Mobile Topbar -->
+<div class="mobile-topbar">
+    <div class="d-flex align-items-center">
+        <button class="btn btn-dark me-2" id="mobileSidebarToggle"><i class="bi bi-list"></i></button>
+        <h5 class="mb-0 text-white">Inventory</h5>
+    </div>
+    <div class="d-flex align-items-center">
+        <div class="topbar-icon me-2" style="background: none;">
+            <i class="bi bi-bell fs-5 text-white"></i>
+            <span class="notification-badge d-inline-block rounded-circle" 
+                style="width: 10px; height: 10px; background-color: #ffc107; position: absolute; top: 0; right: 0;"></span>
+        </div>
+        <div class="dropdown">
+            <a href="#" class="d-flex align-items-center text-white text-decoration-none dropdown-toggle" id="dropdownUserMobile" data-bs-toggle="dropdown" aria-expanded="false">
+                <div class="d-flex justify-content-center align-items-center rounded-circle" 
+                    style="width:35px; height:35px; background-color:#070c17ff; color: #ffc107;">
+                    <i class="bi bi-person-fill" style="font-size:20px;"></i>
+                </div>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end" aria-labelledby="dropdownUserMobile">
+                <li><a class="dropdown-item" href="#"><i class="bi bi-person me-2"></i>Profile</a></li>
+                <li><a class="dropdown-item" href="#"><i class="bi bi-gear me-2"></i>Settings</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item" href="#"><i class="bi bi-box-arrow-right me-2"></i>Sign out</a></li>
+            </ul>
+        </div>
+    </div>
+</div>
+
 <!-- Sidebar -->
 <div class="sidebar">
     <div>
@@ -376,10 +514,10 @@
 
         <div class="sidebar-menu px-2">
             <ul class="nav flex-column">
-                <li class="nav-item"><a class="nav-link" href="http://127.0.0.1:8000/admin/dashboard#"><i class="bi bi-speedometer2 me-2"></i>Dashboard</a></li>
-                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-people me-2"></i>Accounts</a></li>
-                <li class="nav-item"><a class="nav-link active" href="#"><i class="bi bi-boxes me-2"></i>Inventory</a></li>
-                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-graph-up me-2"></i>Sales</a></li>
+                <li class="nav-item"><a class="nav-link" href="http://127.0.0.1:8000/admin/dashboard#"><i class="bi bi-house me-2"></i>Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-person me-2"></i>Accounts</a></li>
+                <li class="nav-item"><a class="nav-link active" href="#">   <i class="bi bi-box me-2"></i>Inventory</a></li>
+                <li class="nav-item"><a class="nav-link" href="#"> <i class="bi bi-cart me-2"></i>Sales</a></li>
             </ul>
         </div>
     </div>
@@ -387,7 +525,7 @@
         <div class="sidebar-divider my-2"></div>
         <ul class="nav flex-column">
             <li class="nav-item">
-                <a class="nav-link text-secondary fw-semibold" href="#">
+                <a class="nav-link text-secondary fw-semibold" href="http://127.0.0.1:8000/login">
                     <i class="bi bi-box-arrow-right me-3"></i>Logout
                 </a>
             </li>
@@ -406,23 +544,23 @@
     <div class="d-flex align-items-center ms-auto gap-2 gap-lg-3">
         <!-- Search Box -->
         <form class="d-flex w-100 w-md-auto d-mobile-none">
-   <input type="text" class="form-control form-control-sm bg-dark border-0 text-white" 
-          value="Search" style="min-width: 150px;">
-</form>
-        
-     
+            <input type="text" class="form-control form-control-sm text-white border-0" 
+                   value="Search" 
+                   style="min-width: 150px; background-color: #070c17ff;">
+        </form>
 
         <!-- Notification Icon -->
-        <div class="topbar-icon position-relative">
+        <div class="topbar-icon position-relative" style="background: none;">
             <i class="bi bi-bell fs-5 text-white"></i>
-            <span class="notification-badge">3</span>
+            <span class="notification-badge d-inline-block rounded-circle" 
+                  style="width: 10px; height: 10px; background-color: #ffc107; position: absolute; top: 0; right: 0;"></span>
         </div>
 
         <!-- User Dropdown -->
         <div class="dropdown">
             <a href="#" class="d-flex align-items-center text-white text-decoration-none dropdown-toggle" id="dropdownUser" data-bs-toggle="dropdown" aria-expanded="false">
                 <div class="d-flex justify-content-center align-items-center rounded-circle" 
-                     style="width:35px; height:35px; background-color:#0d1117; color: #ffc107; margin-right:8px;">
+                     style="width:35px; height:35px; background-color:#070c17ff; color: #ffc107; margin-right:8px;">
                     <i class="bi bi-person-fill" style="font-size:20px;"></i>
                 </div>
                 <div class="d-flex flex-column">
@@ -444,26 +582,50 @@
 <main class="main-content">
     <div class="container-fluid">
         <!-- Inventory Header -->
-        <div class="inventory-header rounded">
-            <div class="d-flex justify-content-between align-items-center">
+        <div class="inventory-header rounded" style="background-color: #000; color: #fff;">
+
+            <div class="d-flex justify-content-between align-items-center flex-wrap">
                 <div>
                     <h1 class="inventory-title text-white">Inventory Items</h1>
                     <p class="inventory-subtitle">Manage your jewelry stock</p>
                 </div>
-                <button class="btn btn-warning d-flex align-items-center">
-                    <i class="bi bi-plus-lg me-1"></i> New Item
+                <!-- All buttons in one line -->
+                <div class="inventory-buttons d-flex gap-2">
+                    <!-- Add Item Button -->
+                    <button class="btn btn-warning d-flex align-items-center">
+                        <i class="bi bi-plus-lg me-1"></i> Add Item
+                    </button>
+
+                    <!-- Import Button -->
+                    <button class="btn d-flex align-items-center" style="background-color: #070c17ff; color: #fff; border: none;">
+                        <i class="bi bi-upload me-1"></i> Import
+                    </button>
+
+                    <!-- Export Button -->
+                    <button class="btn d-flex align-items-center" style="background-color: #070c17ff; color: #fff; border: none;">
+                        <i class="bi bi-download me-1"></i> Export
+                    </button>
+                </div>
+            </div>
+
+            <!-- Horizontal Line Divider -->
+            <div style="border-top: 1px solid #444; padding: 3px 10px;"></div>
+
+            <!-- Search Bar + Categories Button in one line -->
+            <div class="search-categories-container d-flex align-items-center gap-2 mt-4" style="max-width: 400px;">
+                <!-- Search Bar -->
+                <div class="search-container flex-grow-1" style=" padding: 5px; border-radius: 5px;">
+                    <input type="text" class="form-control form-control-sm" 
+                           placeholder="Search inventory..." 
+                           style="width: 100%; background-color: #070c17ff; color: #fff; border: 1px solid #333;">
+                </div>
+
+                <!-- Categories Button -->
+                <button class="btn btn-outline-light d-flex align-items-center" style="background-color: #070c17ff; color: #fff; border: none; padding: 7px; border-radius: 7px;">
+                All Categories <i class="bi bi-tags-fill me-1 px-2 "></i>
                 </button>
             </div>
-            
-            <!-- Search Bar -->
-            <div class="search-container mt-4">
-                <i class="bi bi-search"></i>
-                <input type="text" class="form-control form-control-lg" placeholder="Search inventory...">
-            </div>
-        </div>
         
-        <!-- Categories Header -->
-        <h5 class="categories-header">All Categories</h5>
         
         <!-- Inventory Table -->
         <div class="card">
@@ -474,109 +636,183 @@
                             <tr>
                                 <th>SKU</th>
                                 <th>Item</th>
-                                <th>Category</th>
+                                <th class="d-none d-md-table-cell">Category</th>
                                 <th>Stock</th>
                                 <th>Price</th>
-                                <th>Register</th>
+                                <th class="d-none d-md-table-cell">Register</th>
                                 <th class="text-end">Actions</th>
                             </tr>
                         </thead>
                         <tbody>
                             <tr>
-                                <td>DR-0015</td>
-                                <td>Diamond Ring 1ct</td>
-                                <td>Rings</td>
-                                <td class="stock-high">8</td>
-                                <td>$2,499</td>
-                                <td>Diamond Suppliers Inc.</td>
+                                <td class="text-light-gray">GN-0034</td>
+                                <td class="item-with-icon" style="color: white;">
+                                    <span class="item-icon-wrapper">
+                                        <i class="bi bi-box"></i>
+                                    </span>
+                                    Diamond Ring 1ct
+                                </td>
+                                <td class="text-light-gray d-none d-md-table-cell">Rings</td>
+                                <td><span class="text-success fw-bold">8</span></td>
+                                <td style="color: white;">$2,499</td>
+                                <td class="text-light-gray d-none d-md-table-cell">Diamond Suppliers Inc.</td>
                                 <td class="text-end">
-                                    <button class="action-btn"><i class="bi bi-pencil"></i></button>
-                                    <button class="action-btn"><i class="bi bi-trash"></i></button>
-                                    <button class="action-btn"><i class="bi bi-three-dots-vertical"></i></button>
+                                    <button class="btn bg-transparent border-0 p-0 me-2">
+                                        <i class="bi bi-pencil-square text-primary"></i>
+                                    </button>
+                                    <button class="btn bg-transparent border-0 p-0">
+                                        <i class="bi bi-trash text-danger"></i>
+                                    </button>
                                 </td>
                             </tr>
                             <tr>
-                                <td>GN-0034</td>
-                                <td>Gold Necklace 18"</td>
-                                <td>Necklaces</td>
-                                <td class="stock-high">12</td>
-                                <td>$869</td>
-                                <td>Gold & Silver Co.</td>
+                                <td class="text-light-gray">GN-0034</td>
+                                <td class="item-with-icon" style="color: white;">
+                                    <span class="item-icon-wrapper">
+                                        <i class="bi bi-box"></i>
+                                    </span>
+                                    Gold Necklace 18
+                                </td>
+                                <td class="text-light-gray d-none d-md-table-cell">Necklaces</td>
+                                <td><span class="text-success fw-bold">12</span></td>
+                                <td style="color: white;">$869</td>
+                                <td class="text-light-gray d-none d-md-table-cell">Gold & Silver Co.</td>
                                 <td class="text-end">
-                                    <button class="action-btn"><i class="bi bi-pencil"></i></button>
-                                    <button class="action-btn"><i class="bi bi-trash"></i></button>
-                                    <button class="action-btn"><i class="bi bi-three-dots-vertical"></i></button>
+                                    <button class="btn bg-transparent border-0 p-0 me-2">
+                                        <i class="bi bi-pencil-square text-primary"></i>
+                                    </button>
+                                    <button class="btn bg-transparent border-0 p-0">
+                                        <i class="bi bi-trash text-danger"></i>
+                                    </button>
                                 </td>
                             </tr>
                             <tr>
-                                <td>SE-0342</td>
-                                <td>Sapphire Earrings</td>
-                                <td>Earrings</td>
-                                <td class="stock-medium">5</td>
-                                <td>$1,250</td>
-                                <td>Gem Traders Ltd.</td>
+                                <td class="text-light-gray">SE-0342</td>
+                                <td class="item-with-icon" style="color: white;">
+                                    <span class="item-icon-wrapper">
+                                        <i class="bi bi-box"></i>
+                                    </span> 
+                                    Sapphire Earrings
+                                </td>
+                                <td class="text-light-gray d-none d-md-table-cell">Earrings</td>
+                                <td><span class="text-warning fw-bold">5</span></td>
+                                <td style="color: white;">$1,250</td>
+                                <td class="text-light-gray d-none d-md-table-cell">Gem Traders Ltd.</td>
                                 <td class="text-end">
-                                    <button class="action-btn"><i class="bi bi-pencil"></i></button>
-                                    <button class="action-btn"><i class="bi bi-trash"></i></button>
-                                    <button class="action-btn"><i class="bi bi-three-dots-vertical"></i></button>
+                                    <button class="btn bg-transparent border-0 p-0 me-2">
+                                        <i class="bi bi-pencil-square text-primary"></i>
+                                    </button>
+                                    <button class="btn bg-transparent border-0 p-0">
+                                        <i class="bi bi-trash text-danger"></i>
+                                    </button>
                                 </td>
                             </tr>
                             <tr>
-                                <td>PB-0456</td>
-                                <td>Pearl Bracelet</td>
-                                <td>Bracelets</td>
-                                <td class="stock-low">3</td>
-                                <td>$860</td>
-                                <td>Ocean Gems Inc.</td>
+                                <td class="text-light-gray">PB-0456</td>
+                                <td class="item-with-icon" style="color: white;">
+                                    <span class="item-icon-wrapper">
+                                        <i class="bi bi-box"></i>
+                                    </span> 
+                                    Pearl Bracelet
+                                </td>
+                                <td class="text-light-gray d-none d-md-table-cell">Bracelets</td>
+                                <td><span class="text-warning fw-bold">3</span></td>
+                                <td style="color: white;">$860</td>
+                                <td class="text-light-gray d-none d-md-table-cell">Ocean Gems Inc.</td>
                                 <td class="text-end">
-                                    <button class="action-btn"><i class="bi bi-pencil"></i></button>
-                                    <button class="action-btn"><i class="bi bi-trash"></i></button>
-                                    <button class="action-btn"><i class="bi bi-three-dots-vertical"></i></button>
+                                    <button class="btn bg-transparent border-0 p-0 me-2">
+                                        <i class="bi bi-pencil-square text-primary"></i>
+                                    </button>
+                                    <button class="btn bg-transparent border-0 p-0">
+                                        <i class="bi bi-trash text-danger"></i>
+                                    </button>
+                                </td>
+                            </tr> 
+                            <tr>
+                                <td class="text-light-gray">SW-0507</td>
+                               <td class="item-with-icon" style="color: white;">
+                                    <span class="item-icon-wrapper">
+                                        <i class="bi bi-box"></i>
+                                    </span> 
+                                   Silver Watch
+                                </td>
+                                <td class="text-light-gray d-none d-md-table-cell">Watches</td>
+                                <td><span class="text-success fw-bold">7</span></td>
+                                <td style="color: white;">$1,000</td>
+                                <td class="text-light-gray d-none d-md-table-cell">Timepiece Masters</td>
+                                <td class="text-end">
+                                    <button class="btn bg-transparent border-0 p-0 me-2">
+                                        <i class="bi bi-pencil-square text-primary"></i>
+                                    </button>
+                                    <button class="btn bg-transparent border-0 p-0">
+                                        <i class="bi bi-trash text-danger"></i>
+                                    </button>
+                                </td> 
+                            </tr>
+                            <tr>
+                                <td class="text-light-gray">RP-0670</td>
+                               <td class="item-with-icon" style="color: white;">
+                                    <span class="item-icon-wrapper">
+                                        <i class="bi bi-box"></i>
+                                    </span> Ruby Pendant</td>
+                                <td class="text-light-gray d-none d-md-table-cell">Pendants</td>
+                                <td><span class="text-danger fw-bold">2</span>
+                                <button class="btn bg-white text-danger border-danger fw-bold px-3 py-1 ms-2 d-none d-md-inline-block">Low</button></td>
+                                <td style="color: white;">$1,800</td>
+                                <td class="text-light-gray d-none d-md-table-cell">Gem Traders Ltd.</td>
+                                <td class="text-end">
+                                    <button class="btn bg-transparent border-0 p-0 me-2">
+                                        <i class="bi bi-pencil-square text-primary"></i>
+                                    </button>
+                                    <button class="btn bg-transparent border-0 p-0">
+                                        <i class="bi bi-trash text-danger"></i>
+                                    </button>
                                 </td>
                             </tr>
                             <tr>
-                                <td>SW-0507</td>
-                                <td>Silver Watch</td>
-                                <td>Watches</td>
-                                <td class="stock-high">7</td>
-                                <td>$1,000</td>
-                                <td>Timepiece Masters</td>
-                                <td class="text-end">
-                                    <button class="action-btn"><i class="bi bi-pencil"></i></button>
-                                    <button class="action-btn"><i class="bi bi-trash"></i></button>
-                                    <button class="action-btn"><i class="bi bi-three-dots-vertical"></i></button>
+                                <td class="text-light-gray">EB-0799</td>
+                                <td class="item-with-icon" style="color: white;">
+                                    <span class="item-icon-wrapper">
+                                        <i class="bi bi-box"></i>
+                                    </span> 
+                                    Emerald Bracelet
                                 </td>
-                            </tr>
-                            <tr>
-                                <td>RP-0670</td>
-                                <td>Ruby Pendant</td>
-                                <td>Pendants</td>
-                                <td class="stock-low">2</td>
-                                <td>$1,800</td>
-                                <td>Gem Traders Ltd.</td>
+                                <td class="text-light-gray d-none d-md-table-cell">Bracelets</td>
+                                <td><span class="text-danger fw-bold">1</span>
+                                <button class="btn bg-white text-danger border-danger fw-bold px-3 py-1 ms-2 d-none d-md-inline-block">Low</button></td>
+                                <td style="color: white;">$2,200</td>
+                                <td class="text-light-gray d-none d-md-table-cell">Gem Traders Ltd.</td>
                                 <td class="text-end">
-                                    <button class="action-btn"><i class="bi bi-pencil"></i></button>
-                                    <button class="action-btn"><i class="bi bi-trash"></i></button>
-                                    <button class="action-btn"><i class="bi bi-three-dots-vertical"></i></button>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>EB-0799</td>
-                                <td>Emerald Bracelet</td>
-                                <td>Bracelets</td>
-                                <td class="stock-low">1</td>
-                                <td>$2,200</td>
-                                <td>Gem Traders Ltd.</td>
-                                <td class="text-end">
-                                    <button class="action-btn"><i class="bi bi-pencil"></i></button>
-                                    <button class="action-btn"><i class="bi bi-trash"></i></button>
-                                    <button class="action-btn"><i class="bi bi-three-dots-vertical"></i></button>
+                                    <button class="btn bg-transparent border-0 p-0 me-2">
+                                        <i class="bi bi-pencil-square text-primary"></i>
+                                    </button>
+                                    <button class="btn bg-transparent border-0 p-0">
+                                        <i class="bi bi-trash text-danger"></i>
+                                    </button>
                                 </td>
                             </tr>
                         </tbody>
                     </table>
                 </div>
-                <p class="items-count">Showing 7 of 7 items</p>
+                <div class="container my-3 pagination-container">
+                    <p>Showing 7 of 7 items</p>
+                    <nav aria-label="Page navigation">
+                        <ul class="pagination mb-0">
+                            <li class="page-item">
+                                <a class="page-link" href="#">Previous</a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="#">1</a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="#">2</a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="#">Next</a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
             </div>
         </div>
     </div>
@@ -586,44 +822,23 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     
 <script>
-// Theme toggle functionality
-const themeSwitch = document.getElementById('themeSwitch');
-
-// Check for saved theme preference or respect OS setting
-const prefersDarkScheme = window.matchMedia('(prefers-color-scheme: dark)');
-const currentTheme = localStorage.getItem('theme');
-
-if (currentTheme === 'light') {
-    document.body.classList.add('light-theme');
-    themeSwitch.checked = false;
-} else if (currentTheme === 'dark') {
-    themeSwitch.checked = true;
-}
-
-// Listen for toggle switch
-themeSwitch.addEventListener('change', function() {
-    if (this.checked) {
-        // Switch to dark mode
-        document.body.classList.remove('light-theme');
-        localStorage.setItem('theme', 'dark');
-    } else {
-        // Switch to light mode
-        document.body.classList.add('light-theme');
-        localStorage.setItem('theme', 'light');
-    }
+// Mobile sidebar toggle
+document.getElementById('mobileSidebarToggle').addEventListener('click', function() {
+    document.querySelector('.sidebar').classList.toggle('active');
 });
 
-// Toggle sidebar on mobile
+// Desktop sidebar toggle
 document.getElementById('sidebarToggle').addEventListener('click', function() {
     document.querySelector('.sidebar').classList.toggle('active');
-    document.querySelector('.main-content').classList.toggle('active');
-    document.querySelector('.topbar').classList.toggle('active');
 });
 
-// Stock indicators
+// Stock indicators - removed theme toggle code since no theme switch exists
 document.querySelectorAll('.table tbody tr').forEach(row => {
     const stockCell = row.querySelector('td:nth-child(4)');
+    if (!stockCell) return;
+    
     const stockValue = parseInt(stockCell.textContent);
+    if (isNaN(stockValue)) return;
     
     if (stockValue <= 2) {
         stockCell.classList.add('stock-low');
