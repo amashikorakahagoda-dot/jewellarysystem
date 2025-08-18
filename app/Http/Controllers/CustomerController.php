@@ -61,4 +61,6 @@ class CustomerController extends Controller
 
         return view('accounts.index', compact('customers', 'totalCustomers', 'showingCount'));
     }
+
+
 }

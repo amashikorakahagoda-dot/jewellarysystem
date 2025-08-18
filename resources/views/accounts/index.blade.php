@@ -471,20 +471,51 @@ td.spent {
             font-size: 0.9rem;
             margin-top: 15px;
         }
-        
-        /* Mobile optimizations */
+     input::placeholder {
+    color: #ffffff; 
+    opacity: 1;     
+  }
+
+    .custom-input {
+    color: #ccc; /* Light text color inside the input */
+    background-color: #1a1a1a; /* Optional: dark background to contrast the light text */
+    border: 1px solid #444; /* Optional: subtle border */
+  }
+
+  .custom-input::placeholder {
+    color: #888; /* Lighter color for placeholder text */
+    opacity: 1; /* Ensure placeholder color is applied consistently */
+  }
+
+.custom-input {
+  background-color: #b0b0b0;  
+  color: #ffffff;              
+  border: 1px solid #888888;  
+  border-radius: 6px;
+  font-size: 0.85rem;
+  transition: 0.3s;
+}
+
+.custom-input:focus {
+  outline: none;              
+  border: 1px solid #888888;   
+  box-shadow: none;           
+}
+     
+/* Mobile optimizations - Enhanced for better mobile experience */
         @media (max-width: 768px) {
             .sidebar {
-                width: 0;
+                width: ;
                 overflow: hidden;
                 transition: all 0.3s ease;
+                z-index: 1002;
             }
             .sidebar.active {
-                width: var(--sidebar-width);
+                width: 100%;
                 overflow: visible;
             }
             .topbar {
-                left: 0;
+                left: ;
                 display: none;
             }
             .mobile-topbar {
@@ -495,6 +526,8 @@ td.spent {
             .main-content {
                 margin-left: 0;
                 padding-top: 60px;
+                padding-left: 10px;
+                padding-right: 10px;
             }
             .inventory-header {
                 padding: 10px;
@@ -510,10 +543,12 @@ td.spent {
             }
             .table-responsive {
                 overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
             }
             .table>:not(caption)>*>* {
-                padding: 0.4rem 0.4rem;
+                padding: 0.5rem 0.4rem;
                 font-size: 0.85rem;
+                white-space: nowrap;
             }
             .inventory-buttons {
                 flex-direction: column;
@@ -545,17 +580,72 @@ td.spent {
             .card {
                 margin-bottom: 15px;
             }
+            
+            /* Optimize table columns for mobile */
             .table th:nth-child(3),
             .table td:nth-child(3),
-            .table th:nth-child(6),
-            .table td:nth-child(6) {
+            .table th:nth-child(4),
+            .table td:nth-child(4),
+            .table th:nth-child(5),
+            .table td:nth-child(5) {
                 display: none;
             }
-            .table th:nth-child(7),
-            .table td:nth-child(7) {
+            
+            /* Keep actions column sticky */
+            .table th:nth-child(6),
+            .table td:nth-child(6) {
                 position: sticky;
                 right: 0;
                 background-color: #000;
+                z-index: 1;
+            }
+            
+            /* Adjust header buttons for mobile */
+            .header-btn {
+                padding: 5px 8px;
+                font-size: 14px;
+            }
+            
+            /* Vendor accounts section adjustments */
+            .vendor-accounts-section {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            /* Search and filter controls */
+            .vendor-controls {
+                flex-direction: column;
+                gap: 10px;
+                width: 100%;
+            }
+            
+            .vendor-controls .search-container {
+                width: 100%;
+            }
+            
+            .vendor-controls .btn {
+                width: 100%;
+            }
+            
+            /* Modal adjustments */
+            .modal-dialog {
+                margin: 10px;
+            }
+            
+            /* Footer adjustments */
+            .footer-text {
+                font-size: 0.8rem;
+                text-align: center;
+                width: 100%;
+            }
+            
+            .pagination {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .pagination .page-item {
+                margin: 2px;
             }
         }
 
@@ -574,6 +664,43 @@ td.spent {
         @media (max-width: 576px) {
             .card-body { padding: 1rem; }
             .page-title { font-size: 1.4rem; }
+            
+            /* Further reduce table cell padding */
+            .table>:not(caption)>*>* {
+                padding: 0.4rem 0.3rem;
+            }
+            
+            /* Hide more columns on very small screens */
+            .table th:nth-child(2),
+            .table td:nth-child(2) {
+                display: none;
+            }
+            
+            /* Adjust customer info display */
+            .customer-info {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 2px;
+            }
+            
+            .customer-avatar {
+                width: 30px;
+                height: 30px;
+                font-size: 0.8rem;
+            }
+            
+            .customer-name {
+                font-size: 0.9rem;
+            }
+            
+            .customer-sub {
+                font-size: 0.7rem;
+            }
+            
+            /* Adjust action buttons */
+            .action-btn i {
+                font-size: 1rem;
+            }
         }
     </style>
 </head>
@@ -582,7 +709,7 @@ td.spent {
 <div class="mobile-topbar">
     <div class="d-flex align-items-center">
         <button class="btn btn-dark me-2" id="mobileSidebarToggle"><i class="bi bi-list"></i></button>
-        <h5 class="mb-0 text-white">Inventory</h5>
+        <h5 class="mb-0 text-white">AccountsManagement(Supper Admin)</h5>
     </div>
     <div class="d-flex align-items-center">
         <div class="topbar-icon me-2" style="background: none;">
@@ -617,7 +744,7 @@ td.spent {
                 </div>
                 <div>
                     <h5 class="mb-0">Luxury Gems</h5>
-                    <small>Admin Panel</small>
+                    <small>Supper Admin Panel</small>
                 </div>
             </div>
         </div>
@@ -700,20 +827,15 @@ td.spent {
               <i class="bi bi-person-fill"></i> Customers
         </button>
 
-        <!-- Vendors Button -->
-        <button class="header-btn">
-            <i class="bi bi-building me-1"></i> Vendors
-        </button>
+     <a href="http://127.0.0.1:8000/admin/vendors">
+    <button class="header-btn">
+        <i class="bi bi-building me-1"></i> Vendors
+    </button>
+</a>
 
     </div>
-
-
     <!-- Horizontal Line Divider -->
     <div style="border-top: 1px solid #444; padding: 3px 10px;"></div>
-
-
-
-
 <!-- Customer Accounts Section -->
 <div class="d-flex justify-content-between align-items-center gap-3 mt-4" style="max-width: 100%;">
 
@@ -737,11 +859,53 @@ td.spent {
      <i class="bi bi-funnel"></i> <!-- ms-2 remove karala -->
 </button>
 
-    <!-- Categories / Filter Button -->
-    <button class="btn d-flex align-items-center" 
-            style="background-color: #ffc107; color: #000; border: none; padding: 7px 12px; border-radius: 7px; white-space: nowrap;">
+<!-- Add Customer Button -->
+<button class="btn d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#addCustomerModal"
+        style="background-color: #ffc107; color: #000; border: none; padding: 7px 12px; border-radius: 7px; white-space: nowrap;">
     <i class="bi bi-plus ms-1"></i> Add Customer
-    </button>
+</button>
+
+<!-- Modal (your existing code) -->
+<div class="modal fade" id="addCustomerModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="background-color:#1a2035; color:white; border-radius:12px;">
+
+      <!-- Header -->
+      <div class="modal-header" style="border: none;">
+        <h5 class="modal-title">Add New Customer</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+
+      <!-- Body -->
+      <div class="modal-body">
+        <form>
+          <div class="mb-3">
+            <label for="fullname" class="form-label" style="color:#ccc;">Full Name</label>
+            <input type="text" class="form-control form-control-sm custom-input" id="fullname" placeholder="">
+          </div>
+
+          <div class="mb-3">
+            <label for="email" class="form-label" style="color:#ccc;">Email Address</label>
+            <input type="email" class="form-control form-control-sm custom-input" id="email" placeholder="">
+          </div>
+
+          <div class="mb-3">
+            <label for="phone" class="form-label" style="color:#ccc;">Phone Number</label>
+            <input type="text" class="form-control form-control-sm custom-input" id="phone" placeholder="">
+          </div>
+        </form>
+      </div>
+
+      <!-- Footer -->
+      <div class="modal-footer" style="border: none;">
+        <button type="button" class="btn" data-bs-dismiss="modal" 
+                style="background-color:#1a2035; color:white; border:1px solid #444;">Cancel</button>
+        <button type="submit" class="btn" style="background-color:#ffc107; color:black;">Save</button>
+      </div>
+
+    </div>
+  </div>
+</div>
 
 </div>
     </div>
