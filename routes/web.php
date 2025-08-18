@@ -5,6 +5,8 @@ use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\InventoryItemController;
+use App\Http\Controllers\SalesController;
+use App\Http\Controllers\CustomerController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -30,7 +32,12 @@ Route::post('forgot-password', [ForgotPasswordController::class, 'sendResetLinkE
 
 Route::prefix('admin')->name('admin.')->group(function () {
    Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
+   
    Route::resource('inventory', InventoryItemController::class);
+
+   Route::get('/sales', [SalesController::class, 'index'])->name('sales.index');
+
+   Route::get('/customers', [CustomerController::class, 'index'])->name('customers.index');
 
    // Fixed route name here
    Route::get('/', function () {

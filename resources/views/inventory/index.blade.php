@@ -196,7 +196,7 @@
             display: flex;
             align-items: center;
             justify-content: space-between; 
-            color: #fff; 
+            color: #5a5959ff; 
             margin: 1rem 0;
             flex-wrap: wrap;
         }
@@ -515,9 +515,9 @@
         <div class="sidebar-menu px-2">
             <ul class="nav flex-column">
                 <li class="nav-item"><a class="nav-link" href="http://127.0.0.1:8000/admin/dashboard#"><i class="bi bi-house me-2"></i>Dashboard</a></li>
-                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-person me-2"></i>Accounts</a></li>
-                <li class="nav-item"><a class="nav-link active" href="#">   <i class="bi bi-box me-2"></i>Inventory</a></li>
-                <li class="nav-item"><a class="nav-link" href="#"> <i class="bi bi-cart me-2"></i>Sales</a></li>
+                <li class="nav-item"><a class="nav-link" href="http://127.0.0.1:8000/admin/customers#"><i class="bi bi-person me-2"></i>Accounts</a></li>
+                <li class="nav-item"><a class="nav-link active" href="http://127.0.0.1:8000/admin/inventory">   <i class="bi bi-box me-2"></i>Inventory</a></li>
+                <li class="nav-item"><a class="nav-link" href="http://127.0.0.1:8000/admin/sales?#"> <i class="bi bi-cart me-2"></i>Sales</a></li>
             </ul>
         </div>
     </div>
