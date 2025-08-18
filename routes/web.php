@@ -32,6 +32,7 @@ Route::post('forgot-password', [ForgotPasswordController::class, 'sendResetLinkE
 
 Route::prefix('admin')->name('admin.')->group(function () {
    Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
    
    Route::resource('inventory', InventoryItemController::class);
 
@@ -44,3 +45,6 @@ Route::prefix('admin')->name('admin.')->group(function () {
         return redirect()->route('admin.inventory.index');
    });
 });
+
+});
+

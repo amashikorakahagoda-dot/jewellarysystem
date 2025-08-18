@@ -6,27 +6,21 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     *
-     * @return void
-     */
-   public function up()
-{
-    Schema::table('users', function (Blueprint $table) {
-        $table->string('role')->default('admin');
-    });
-}
+    public function up()
+    {
+        Schema::table('users', function (Blueprint $table) {
+            // Add the role column if it doesn't exist
+            if (!Schema::hasColumn('users', 'role')) {
+                $table->string('role')->nullable(); // nullable allows super_admin
+            }
+        });
+    }
 
-    /**
-     * Reverse the migrations.
-     *
-     * @return void
-     */
     public function down()
     {
         Schema::table('users', function (Blueprint $table) {
-            //
+            $table->dropColumn('role');
         });
     }
 };
+
