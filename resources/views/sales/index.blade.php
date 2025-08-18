@@ -668,17 +668,83 @@
             <p class="inventory-subtitle" style="color: #5a5858ff;">View and manage all sales transactions</p>
         </div>
 
-        <!-- Separate buttons side by side -->
-        <div class="d-flex align-items-center gap-1">
-            <button class="btn btn-warning d-flex align-items-center">
-                <i class="bi bi-plus-lg me-1"></i> New Sale
-            </button>
-            <button class="btn d-flex align-items-center" style="background-color: #070c17ff; color: #fff;">
-                <i class="bi bi-download me-1"></i> Export
-            </button>
+         <!-- All buttons in one line -->
+                <div class="inventory-buttons d-flex gap-2">
+                    
+<div class="d-flex gap-2 mb-3">
+    <!-- Add Item -->
+    <button class="btn btn-warning d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#addItemModal">
+        <i class="bi bi-plus-lg me-1"></i> New Sales
+    </button>
+
+      <!-- Export -->
+    <button class="btn d-flex align-items-center" onclick="exportItems()"
+            style="background-color: #070c17ff; color: #fff; border: none;">
+        <i class="bi bi-download me-1" style="color: #fff;"></i> Export
+    </button>
+</div>
+
+<!-- Add Item Modal -->
+<div class="modal fade" id="addItemModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="background-color:#1a2035; color:white; border-radius:12px;">
+
+      <div class="modal-header border-0">
+        <h5 class="modal-title">Add New Sales</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+<div class="modal-body">
+  <form id="newSaleForm">
+    <div class="mb-3">
+      <label for="orderId" style="color:#ccc;">Order ID</label>
+      <input type="text" class="form-control form-control-sm" id="orderId" placeholder="Enter Order ID">
+    </div>
+    <div class="mb-3">
+      <label for="customer" style="color:#ccc;">Customer</label>
+      <input type="text" class="form-control form-control-sm" id="customer" placeholder="Enter Customer Name">
+    </div>
+    <div class="mb-3">
+      <label for="date" style="color:#ccc;">Date</label>
+      <input type="date" class="form-control form-control-sm" id="date">
+    </div>
+    <div class="mb-3">
+      <label for="items" style="color:#ccc;">Items</label>
+      <input type="text" class="form-control form-control-sm" id="items" placeholder="Enter Items">
+    </div>
+    <div class="mb-3">
+      <label for="total" style="color:#ccc;">Total</label>
+      <input type="number" class="form-control form-control-sm" id="total" placeholder="Enter Total">
+    </div>
+    <div class="mb-3">
+      <label for="payment" style="color:#ccc;">Payment</label>
+      <select class="form-select form-select-sm" id="payment">
+        <option selected disabled>Select Payment</option>
+        <option>PayPal</option>
+        <option>Credit Card</option>
+        <option>Cash</option>
+      </select>
+    </div>
+    <div class="mb-3">
+      <label for="status" style="color:#ccc;">Status</label>
+      <select class="form-select form-select-sm" id="status">
+        <option selected disabled>Select Status</option>
+        <option>Completed</option>
+        <option>Pending</option>
+        <option>Cancelled</option>
+      </select>
+    </div>
+  </form>
+</div>
+
+<div class="modal-footer border-0">
+  <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+  <button type="submit" class="btn btn-warning" form="newSaleForm">Save</button>
+</div>
+    </div></div></div>
+
         </div>
     </div>
-</div>
+
 
  <!-- Horizontal Line Divider -->
             <div style="border-top: 1px solid #444; padding: 3px 10px;"></div>
@@ -918,6 +984,25 @@ window.addEventListener('resize', function() {
         closeSidebar();
     }
 });
+function exportItems() {
+    // Example front-end CSV export (static example)
+    const data = [
+        ["SKU","Item","Category","Stock","Price"],
+        ["001","Gold Ring","Rings","10","1500"],
+        ["002","Diamond Necklace","Necklaces","5","5000"]
+    ];
+
+    let csvContent = "data:text/csv;charset=utf-8," 
+        + data.map(e => e.join(",")).join("\n");
+
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute("download", "jewellery_inventory.csv");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
 </script>
 </body>
 </html>

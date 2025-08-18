@@ -742,29 +742,36 @@
                         <a href="#" class="view-all-link">View All Inventory</a>
                     </div>
                 </div>
+<!-- Upcoming Events -->
+<div class="card" style="background-color:#000; border:1px solid #2a2a2a;">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h6 class="card-title m-0 text-white">Upcoming Events</h6>
+        <i class="bi bi-calendar-event fs-5 text-white"></i>
+    </div>
+    <div class="card-body p-3">
+        <!-- Purple (transparent) -->
+        <div class="mb-3 event-item p-2 rounded" style="background-color: rgba(128, 0, 128, 0.2); color: #fff;">
+            <div class="event-date fw-bold">May 15, 2023 - 9:00 AM</div>
+            <div class="event-title fw-semibold">Inventory Audit</div>
+        </div>
+        <!-- Blue (transparent) -->
+        <div class="mb-3 event-item p-2 rounded" style="background-color: rgba(0, 0, 255, 0.2); color: #fff;">
+            <div class="event-date fw-bold">May 20, 2023 - 10:00 AM</div>
+            <div class="event-title fw-semibold">New Collection Launch</div>
+        </div>
+        <!-- Brown (transparent) -->
+        <div class="mb-3 event-item p-2 rounded" style="background-color: rgba(165, 42, 42, 0.2); color: #fff;">
+            <div class="event-date fw-bold">May 22, 2023 - 2:00 PM</div>
+            <div class="event-title fw-semibold">Staff Meeting</div>
+        </div>
+        <a href="#" class="view-all-link text-#ffc107">View Calendar</a>
+    </div>
+</div>
 
-                <!-- Upcoming Events -->
-                <div class="card" style="background-color:#000; border:1px solid #2a2a2a;">
-                    <div class="card-header d-flex justify-content-between align-items-center">
-                        <h6 class="card-title m-0 text-white">Upcoming Events</h6>
-                        <i class="bi bi-calendar-event fs-5 text-white"></i>
-                    </div>
-                    <div class="card-body p-3">
-                        <div class="mb-3 event-item bg-primary text-white p-2 rounded">
-                            <div class="event-date fw-bold">May 15, 2023 - 9:00 AM</div>
-                            <div class="event-title fw-semibold">Inventory Audit</div>
-                        </div>
-                        <div class="mb-3 event-item bg-info text-white p-2 rounded">
-                            <div class="event-date fw-bold">May 20, 2023 - 10:00 AM</div>
-                            <div class="event-title fw-semibold">New Collection Launch</div>
-                        </div>
-                        <div class="mb-3 event-item bg-secondary text-white p-2 rounded">
-                            <div class="event-date fw-bold">May 22, 2023 - 2:00 PM</div>
-                            <div class="event-title fw-semibold">Staff Meeting</div>
-                        </div>
-                        <a href="#" class="view-all-link">View Calendar</a>
-                    </div>
-                </div>
+
+
+
+
             </div>
         </div>
     </div>

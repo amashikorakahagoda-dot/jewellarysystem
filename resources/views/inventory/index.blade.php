@@ -591,42 +591,130 @@
                 </div>
                 <!-- All buttons in one line -->
                 <div class="inventory-buttons d-flex gap-2">
-                    <!-- Add Item Button -->
-                    <button class="btn btn-warning d-flex align-items-center">
-                        <i class="bi bi-plus-lg me-1"></i> Add Item
-                    </button>
+                    
+<div class="d-flex gap-2 mb-3">
+    <!-- Add Item -->
+    <button class="btn btn-warning d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#addItemModal">
+        <i class="bi bi-plus-lg me-1"></i> Add Item
+    </button>
 
-                    <!-- Import Button -->
-                    <button class="btn d-flex align-items-center" style="background-color: #070c17ff; color: #fff; border: none;">
-                        <i class="bi bi-upload me-1"></i> Import
-                    </button>
+    <!-- Import -->
+    <button class="btn d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#importModal"
+            style="background-color: #070c17ff; color: #fff; border: none;">
+        <i class="bi bi-upload me-1" style="color: #fff;"></i> Import
+    </button>
 
-                    <!-- Export Button -->
-                    <button class="btn d-flex align-items-center" style="background-color: #070c17ff; color: #fff; border: none;">
-                        <i class="bi bi-download me-1"></i> Export
-                    </button>
-                </div>
-            </div>
+    <!-- Export -->
+    <button class="btn d-flex align-items-center" onclick="exportItems()"
+            style="background-color: #070c17ff; color: #fff; border: none;">
+        <i class="bi bi-download me-1" style="color: #fff;"></i> Export
+    </button>
+</div>
+<!-- Add Item Modal -->
+<div class="modal fade" id="addItemModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="background-color:#1a2035; color:white; border-radius:12px;">
 
+      <div class="modal-header border-0">
+        <h5 class="modal-title">Add New Item</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+        <form id="addItemForm">
+          <div class="mb-3">
+            <label for="sku" style="color:#ccc;">SKU</label>
+            <input type="text" class="form-control form-control-sm" id="sku" placeholder="Enter SKU">
+          </div>
+          <div class="mb-3">
+            <label for="item" style="color:#ccc;">Item</label>
+            <input type="text" class="form-control form-control-sm" id="item" placeholder="Enter Item Name">
+          </div>
+          <div class="mb-3">
+            <label for="category" style="color:#ccc;">Category</label>
+            <select id="category" class="form-select form-select-sm">
+              <option selected disabled>Select Category</option>
+              <option>Rings</option>
+              <option>Necklaces</option>
+              <option>Bracelets</option>
+              <option>Earrings</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label for="stock" style="color:#ccc;">Stock</label>
+            <input type="number" class="form-control form-control-sm" id="stock" placeholder="Enter Stock Quantity">
+          </div>
+          <div class="mb-3">
+            <label for="price" style="color:#ccc;">Price</label>
+            <input type="number" class="form-control form-control-sm" id="price" placeholder="Enter Price">
+          </div>
+        </form>
+      </div>
+
+      <div class="modal-footer border-0">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="submit" class="btn btn-warning" form="addItemForm">Save</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Import Modal -->
+<div class="modal fade" id="importModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="background-color:#1a2035; color:white; border-radius:12px;">
+      <div class="modal-header border-0">
+        <h5 class="modal-title">Import Items</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <form id="importForm">
+          <div class="mb-3">
+            <label for="importFile" style="color:#ccc;">Select CSV File</label>
+            <input type="file" class="form-control form-control-sm" id="importFile" accept=".csv">
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer border-0">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+       <button type="submit" class="btn" form="importForm" style="background-color: #ffc107; color: black;">Import</button>
+
+      </div>
+    </div>
+  </div>
+</div>
+    </div>
+</div>
             <!-- Horizontal Line Divider -->
             <div style="border-top: 1px solid #444; padding: 3px 10px;"></div>
 
-            <!-- Search Bar + Categories Button in one line -->
-            <div class="search-categories-container d-flex align-items-center gap-2 mt-4" style="max-width: 400px;">
-                <!-- Search Bar -->
-                <div class="search-container flex-grow-1" style=" padding: 5px; border-radius: 5px;">
-                    <input type="text" class="form-control form-control-sm" 
-                           placeholder="Search inventory..." 
-                           style="width: 100%; background-color: #070c17ff; color: #fff; border: 1px solid #333;">
-                </div>
+  <!-- Search Bar + Categories Button + Item Count in one line -->
+<div class="d-flex align-items-center justify-content-between gap-2 mt-4" style="max-width: 800px; width: 100%;">
 
-                <!-- Categories Button -->
-                <button class="btn btn-outline-light d-flex align-items-center" style="background-color: #070c17ff; color: #fff; border: none; padding: 7px; border-radius: 7px;">
-                All Categories <i class="bi bi-tags-fill me-1 px-2 "></i>
-                </button>
-            </div>
-        
-        
+    <!-- Left: Search Bar + Categories -->
+    <div class="d-flex align-items-center gap-2">
+        <!-- Search Bar -->
+        <input type="text" class="form-control form-control-sm" 
+               placeholder="Search inventory..." 
+               style="background-color: #070c17ff; color: #fff; border: 1px solid #333; padding: 5px; border-radius: 5px; width: 200px;">
+
+        <!-- Categories Button -->
+        <button class="btn d-flex align-items-center" 
+                style="background-color: #070c17ff; color: #fff; border: none; padding: 7px 12px; border-radius: 7px;">
+            All Categories <i class="bi bi-funnel ms-1"></i>
+        </button>
+    </div>
+    </div>
+    <!-- Right: Item Count -->
+  <div class="mb-3 text-end">
+    <span class="text-secondary">7 items found</span>
+</div>
+
+
+
+
+    
         <!-- Inventory Table -->
         <div class="card">
             <div class="card-body p-0">
@@ -848,6 +936,26 @@ document.querySelectorAll('.table tbody tr').forEach(row => {
         stockCell.classList.add('stock-high');
     }
 });
+
+function exportItems() {
+    // Example front-end CSV export (static example)
+    const data = [
+        ["SKU","Item","Category","Stock","Price"],
+        ["001","Gold Ring","Rings","10","1500"],
+        ["002","Diamond Necklace","Necklaces","5","5000"]
+    ];
+
+    let csvContent = "data:text/csv;charset=utf-8," 
+        + data.map(e => e.join(",")).join("\n");
+
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute("download", "jewellery_inventory.csv");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
 </script>
 </body>
 </html>
