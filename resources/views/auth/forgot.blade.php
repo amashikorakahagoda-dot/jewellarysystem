@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Password Recovery - Luxury Gems System</title>
@@ -340,7 +341,6 @@
           <div class="step-icon"><i class="fas fa-lock"></i></div>
           <div class="step-label">Verify Code</div>
         </div>
-        
         <div class="step">
           <div class="step-icon"><i class="fas fa-key"></i></div>
           <div class="step-label">New Password</div>
@@ -348,7 +348,8 @@
       </div>
       
       <!-- Step 1: Email Verification -->
-      <form id="recoveryForm" class="step-content" data-step="1">
+      <form id="recoveryForm" class="step-content" data-step="1" method="POST" action="{{ route('password.email') }}">
+    @csrf
         <div class="form-group">
           <label for="email" class="form-label">
             <i class="fas fa-envelope"></i> Email Address
@@ -370,8 +371,6 @@
             <option value="">Select account type</option>
             <option>Admin</option>
             <option>Super Admin</option>
-            <option>Manager</option>
-            <option>Auditor</option>
           </select>
         </div>
         
@@ -381,66 +380,69 @@
       </form>
       
       <!-- Step 2: Verification Code -->
-      <div class="step-content d-none" data-step="2">
-        <div class="form-group">
-          <label class="form-label">
+<div class="step-content d-none" data-step="2">
+    <input type="hidden" id="step2-email" name="email">
+    <div class="form-group">
+        <label class="form-label">
             <i class="fas fa-shield-alt"></i> Verification Code
-          </label>
-          <p class="text-secondary mb-3">We've sent a 6-digit code to your email. Please enter it below.</p>
-          
-          <div class="code-inputs">
+        </label>
+        <p class="text-secondary mb-3">We've sent a 6-digit code to your email. Please enter it below.</p>
+        
+        <div class="code-inputs">
             <input type="text" class="code-input" maxlength="1" data-index="1">
             <input type="text" class="code-input" maxlength="1" data-index="2">
             <input type="text" class="code-input" maxlength="1" data-index="3">
             <input type="text" class="code-input" maxlength="1" data-index="4">
             <input type="text" class="code-input" maxlength="1" data-index="5">
             <input type="text" class="code-input" maxlength="1" data-index="6">
-          </div>
-          
-          <div class="text-center mt-3">
+        </div>
+        
+        <div class="text-center mt-3">
             <a href="#" class="text-warning text-decoration-none" id="resendCode">Resend Code</a>
             <p class="text-secondary mt-1" id="timer">Resend available in 1:00</p>
-          </div>
         </div>
-        
-        <button class="btn-gold" id="verifyCodeBtn">
-          <i class="fas fa-check-circle me-1"></i> Verify Code
-        </button>
-      </div>
-      
-      <!-- Step 3: New Password -->
-      <div class="step-content d-none" data-step="3">
-        <div class="form-group">
-          <label for="newPassword" class="form-label">
+    </div>
+    
+    <button class="btn-gold" id="verifyCodeBtn">
+        <i class="fas fa-check-circle me-1"></i> Verify Code
+    </button>
+</div>
+
+<!-- Step 3: New Password -->
+<div class="step-content d-none" data-step="3">
+    <input type="hidden" id="step3-email" name="email">
+    <input type="hidden" id="step3-token" name="token">
+    <div class="form-group">
+        <label for="newPassword" class="form-label">
             <i class="fas fa-key"></i> New Password
-          </label>
-          <div class="position-relative">
+        </label>
+        <div class="position-relative">
             <input type="password" id="newPassword" class="form-control" placeholder="Create a strong password" required>
             <i class="fas fa-eye password-toggle" id="togglePassword"></i>
-          </div>
-          <div class="mt-2">
+        </div>
+        <div class="mt-2">
             <div class="password-strength d-flex gap-2 mb-2">
-              <div class="strength-bar flex-fill" style="height: 4px; background: #2b2f3a;"></div>
-              <div class="strength-bar flex-fill" style="height: 4px; background: #2b2f3a;"></div>
-              <div class="strength-bar flex-fill" style="height: 4px; background: #2b2f3a;"></div>
-              <div class="strength-bar flex-fill" style="height: 4px; background: #2b2f3a;"></div>
+                <div class="strength-bar flex-fill" style="height: 4px; background: #2b2f3a;"></div>
+                <div class="strength-bar flex-fill" style="height: 4px; background: #2b2f3a;"></div>
+                <div class="strength-bar flex-fill" style="height: 4px; background: #2b2f3a;"></div>
+                <div class="strength-bar flex-fill" style="height: 4px; background: #2b2f3a;"></div>
             </div>
             <small class="text-secondary">Use 8+ characters with a mix of letters, numbers & symbols</small>
-          </div>
         </div>
-        
-        <div class="form-group">
-          <label for="confirmPassword" class="form-label">
+    </div>
+    
+    <div class="form-group">
+        <label for="confirmPassword" class="form-label">
             <i class="fas fa-key"></i> Confirm Password
-          </label>
-          <input type="password" id="confirmPassword" class="form-control" placeholder="Re-enter your new password" required>
-        </div>
-        
-        <button class="btn-gold" id="resetPasswordBtn">
-          <i class="fas fa-sync-alt me-1"></i> Reset Password
-        </button>
-      </div>
-      <a href="http://127.0.0.1:8000/login" class="btn-back" id="backToLogin">
+        </label>
+        <input type="password" id="confirmPassword" class="form-control" placeholder="Re-enter your new password" required>
+    </div>
+    
+    <button class="btn-gold" id="resetPasswordBtn">
+        <i class="fas fa-sync-alt me-1"></i> Reset Password
+    </button>
+</div>
+     <a href="{{ route('login') }}" class="btn-back" id="backToLogin">
     <i class="fas fa-arrow-left me-1"></i> Back to Login
 </a>
 </div>
@@ -490,112 +492,165 @@
       });
       
       // Form submission - Step 1
-      recoveryForm.addEventListener('submit', function(e) {
-        e.preventDefault();
-        
-        const email = document.getElementById('email').value;
-        const role = document.getElementById('role').value;
-        
-        if (!email || !role) {
-          showAlert('Please fill in all required fields', 'error');
-          return;
-        }
-        
-        // Show loading state
-        const submitBtn = recoveryForm.querySelector('button[type="submit"]');
-        const originalBtnText = submitBtn.innerHTML;
-        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Sending...';
-        submitBtn.disabled = true;
-        
-        // Simulate API call
-        setTimeout(() => {
-          // Reset button state
-          submitBtn.innerHTML = originalBtnText;
-          submitBtn.disabled = false;
-          
-          // Show success message
-          showAlert('Password reset link sent to your email!', 'success');
-          
-          // Move to next step
-          goToStep(2);
-          
-          // Start resend timer
-          startResendTimer();
-        }, 1500);
-      });
-      
+     recoveryForm.addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const email = document.getElementById('email').value;
+    const role = document.getElementById('role').value;
+    
+    if (!email || !role) {
+        showAlert('Please fill in all required fields', 'error');
+        return;
+    }
+    
+    const submitBtn = this.querySelector('button[type="submit"]');
+    const originalBtnText = submitBtn.innerHTML;
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Sending...';
+    submitBtn.disabled = true;
+    
+    // Simulate or replace with actual API call
+    setTimeout(() => {
+        submitBtn.innerHTML = originalBtnText;
+        submitBtn.disabled = false;
+        showAlert('Password reset link sent to your email!', 'success');
+        goToStep(2);
+        startResendTimer();
+    }, 1500);
+});
       // Step 2: Verify code
       verifyCodeBtn.addEventListener('click', function() {
-        const code = Array.from(codeInputs).map(input => input.value).join('');
-        
-        if (code.length !== 6) {
-          showAlert('Please enter the full 6-digit code', 'error');
-          return;
+    const code = Array.from(codeInputs).map(input => input.value).join('');
+    const email = document.getElementById('email').value;
+
+    if (code.length !== 6) {
+        showAlert('Please enter the full 6-digit code', 'error');
+        return;
+    }
+
+    // Show loading state
+    const originalBtnText = this.innerHTML;
+    this.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Verifying...';
+    this.disabled = true;
+
+    // Make AJAX request
+    fetch('{{ route('password.verify') }}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+        },
+        body: JSON.stringify({ code, email }),
+    })
+    .then(response => response.json())
+    .then(data => {
+        this.innerHTML = originalBtnText;
+        this.disabled = false;
+
+        if (data.success) {
+            goToStep(3);
+        } else {
+            showAlert('Invalid verification code', 'error');
         }
-        
-        // Show loading state
-        const originalBtnText = this.innerHTML;
-        this.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Verifying...';
-        this.disabled = true;
-        
-        // Simulate verification
-        setTimeout(() => {
-          // Reset button state
-          this.innerHTML = originalBtnText;
-          this.disabled = false;
-          
-          // Move to next step
-          goToStep(3);
-        }, 1000);
-      });
+    })
+    .catch(error => {
+        this.innerHTML = originalBtnText;
+        this.disabled = false;
+        showAlert('An error occurred. Please try again.', 'error');
+    });
+});
       
       // Step 3: Reset password
-      resetPasswordBtn.addEventListener('click', function() {
-        const newPassword = document.getElementById('newPassword').value;
-        const confirmPassword = document.getElementById('confirmPassword').value;
-        
-        if (!newPassword || !confirmPassword) {
-          showAlert('Please fill in both password fields', 'error');
-          return;
+    resetPasswordBtn.addEventListener('click', function() {
+    const newPassword = document.getElementById('newPassword').value;
+    const confirmPassword = document.getElementById('confirmPassword').value;
+    const email = document.getElementById('email').value;
+    // Assume token is stored or passed from previous step
+    const token = 'YOUR_TOKEN_HERE'; // Replace with actual token logic
+
+    if (!newPassword || !confirmPassword) {
+        showAlert('Please fill in both password fields', 'error');
+        return;
+    }
+
+    if (newPassword !== confirmPassword) {
+        showAlert('Passwords do not match', 'error');
+        return;
+    }
+
+    if (newPassword.length < 8) {
+        showAlert('Password must be at least 8 characters', 'error');
+        return;
+    }
+
+    // Show loading state
+    const originalBtnText = this.innerHTML;
+    this.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Resetting...';
+    this.disabled = true;
+
+    // Make AJAX request
+    fetch('{{ route('password.update') }}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+        },
+        body: JSON.stringify({ email, password: newPassword, password_confirmation: confirmPassword, token }),
+    })
+    .then(response => response.json())
+    .then(data => {
+        this.innerHTML = originalBtnText;
+        this.disabled = false;
+
+        if (data.success) {
+            showAlert('Password successfully reset! Redirecting to login...', 'success');
+            setTimeout(() => {
+                window.location.href = '{{ route('login') }}';
+            }, 2000);
+        } else {
+            showAlert(data.error || 'An error occurred. Please try again.', 'error');
         }
-        
-        if (newPassword !== confirmPassword) {
-          showAlert('Passwords do not match', 'error');
-          return;
-        }
-        
-        if (newPassword.length < 8) {
-          showAlert('Password must be at least 8 characters', 'error');
-          return;
-        }
-        
-        // Show loading state
-        const originalBtnText = this.innerHTML;
-        this.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Resetting...';
-        this.disabled = true;
-        
-        // Simulate password reset
-        setTimeout(() => {
-          // Reset button state
-          this.innerHTML = originalBtnText;
-          this.disabled = false;
+    })
+    .catch(error => {
+        this.innerHTML = originalBtnText;
+        this.disabled = false;
+        showAlert('An error occurred. Please try again.', 'error');
+    });
+});
           
-          // Show success message
-          showAlert('Password successfully reset! Redirecting to login...', 'success');
           
-          // Redirect to login after delay
-          setTimeout(() => {
-            window.location.href = 'login.html';
-          }, 2000);
-        }, 1500);
-      });
       
       // Resend code functionality
-      resendCodeLink.addEventListener('click', function(e) {
-        e.preventDefault();
-        startResendTimer();
-        showAlert('New verification code sent to your email!', 'success');
-      });
+     resendCodeLink.addEventListener('click', function(e) {
+    e.preventDefault();
+    const email = document.getElementById('email').value;
+    const role = document.getElementById('role').value;
+
+    if (!email || !role) {
+        showAlert('Email and role are required to resend the code', 'error');
+        return;
+    }
+
+    fetch('{{ route('password.email') }}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+        },
+        body: JSON.stringify({ email, role }),
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showAlert('New verification code sent to your email!', 'success');
+            startResendTimer();
+        } else {
+            showAlert(data.error || 'Failed to resend code. Please try again.', 'error');
+        }
+    })
+    .catch(error => {
+        showAlert('An error occurred. Please try again.', 'error');
+    });
+});
       
       // Back to login
       backToLoginBtn.addEventListener('click', function() {
@@ -644,23 +699,30 @@
       });
       
       // Helper functions
-      function goToStep(step) {
-        document.querySelectorAll('.step-content').forEach(el => {
-          el.classList.add('d-none');
-        });
-        
-        document.querySelector(`.step-content[data-step="${step}"]`).classList.remove('d-none');
-        
-        document.querySelectorAll('.step').forEach((el, index) => {
-          index + 1 === step ? 
+     function goToStep(step) {
+    document.querySelectorAll('.step-content').forEach(el => {
+        el.classList.add('d-none');
+    });
+
+    document.querySelector(`.step-content[data-step="${step}"]`).classList.remove('d-none');
+
+    document.querySelectorAll('.step').forEach((el, index) => {
+        index + 1 === step ? 
             el.classList.add('active') : 
             el.classList.remove('active');
-        });
-        
-        // Focus first input if step 2
-        if (step === 2) {
-          codeInputs[0].focus();
-        }
+    });
+
+    if (step === 2) {
+        codeInputs[0].focus();
+        document.getElementById('step2-email').value = document.getElementById('email').value;
+    } else if (step === 3) {
+        document.getElementById('step3-email').value = document.getElementById('email').value;
+        // Retrieve token from URL or previous step
+        const urlParams = new URLSearchParams(window.location.search);
+        const token = urlParams.get('token') || 'YOUR_TOKEN_HERE'; // Replace 'YOUR_TOKEN_HERE' with fallback if needed
+        document.getElementById('step3-token').value = token;
+    }
+}
       }
       
       function startResendTimer() {
@@ -715,8 +777,7 @@
             alert.remove();
           }, 300);
         }, 3000);
-      }
-    });
+      });
   </script>
 </body>
 </html>

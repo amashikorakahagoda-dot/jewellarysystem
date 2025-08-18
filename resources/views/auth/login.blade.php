@@ -77,37 +77,83 @@
   <div class="login-container p-4 w-100" style="max-width: 400px;">
     <div class="d-flex justify-content-around mb-3 fw-semibold tabs">
       <div class="active">Login</div>
-       <a href="http://127.0.0.1:8000/register" class="text-decoration-none text-white">Register</a>
+       <a href="{{ route('register') }}" class="text-decoration-none text-white">Register</a>
     </div>
 
-    <form id="loginForm">
+    <!-- Display validation errors -->
+    @if ($errors->any())
+        <div class="alert alert-danger">
+            <ul class="mb-0">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
+    <!-- Display success message -->
+    @if (session('success'))
+        <div class="alert alert-success">
+            {{ session('success') }}
+        </div>
+    @endif
+
+    <form id="loginForm" method="POST" action="{{ route('login') }}">
+      @csrf
+      
       <div class="mb-3">
         <label for="email" class="form-label">Email Address</label>
-        <input type="email" id="email" class="form-control" placeholder="admin@luxurygems.com" value="admin@luxurygems.com">
+        <input type="email" 
+               id="email" 
+               name="email" 
+               class="form-control @error('email') is-invalid @enderror" 
+               placeholder="admin@luxurygems.com" 
+               value="{{ old('email', 'admin@luxurygems.com') }}" 
+               required>
+        @error('email')
+            <div class="invalid-feedback">{{ $message }}</div>
+        @enderror
       </div>
 
       <div class="mb-3 position-relative">
         <label for="password" class="form-label">Password</label>
-        <input type="password" id="password" class="form-control pe-5" placeholder="••••••••" value="password123">
+        <input type="password" 
+               id="password" 
+               name="password" 
+               class="form-control pe-5 @error('password') is-invalid @enderror" 
+               placeholder="••••••••" 
+               value="password123" 
+               required>
         <i class="fas fa-eye toggle-password" id="togglePassword"></i>
+        @error('password')
+            <div class="invalid-feedback">{{ $message }}</div>
+        @enderror
       </div>
 
       <div class="mb-3">
         <label for="role" class="form-label">Login As</label>
-        <select id="role" class="form-select">
-          <option>Admin</option>
-          <option>Super Admin</option>
-          <option>Manager</option>
-          <option>Auditor</option>
+        <select id="role" 
+                name="role" 
+                class="form-select @error('role') is-invalid @enderror" 
+                required>
+          <option value="Admin" {{ old('role') == 'admin' ? 'selected' : '' }}>Admin</option>
+          <option value="Super Admin" {{ old('role') == 'super_admin' ? 'selected' : '' }}>Super Admin</option>
         </select>
+        @error('role')
+            <div class="invalid-feedback">{{ $message }}</div>
+        @enderror
       </div>
 
       <div class="d-flex justify-content-between align-items-center mb-3">
         <div class="form-check text-white">
-          <input type="checkbox" class="form-check-input" id="remember" checked>
+          <input type="checkbox" 
+                 class="form-check-input" 
+                 id="remember" 
+                 name="remember" 
+                 {{ old('remember') ? 'checked' : 'checked' }}>
           <label class="form-check-label" for="remember">Remember me</label>
         </div>
-        <a href="http://127.0.0.1:8000/forgot-password" class="text-warning text-decoration-none">Forgot password?</a>
+        <a href="{{ route('password.request') }}" class="text-warning text-decoration-none">Forgot password?</a>
       </div>
 
       <button class="btn btn-custom w-100 d-flex justify-content-center align-items-center" type="submit">
