@@ -4,6 +4,10 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\InventoryItemController;
+use App\Http\Controllers\SalesController;
+use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\VendorController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\ForgotPasswordController;
 use Illuminate\Http\Request;
@@ -32,6 +36,14 @@ Route::post('/login', [AuthenticatedSessionController::class, 'store'])->name('l
 // Admin dashboard (protected)
 Route::middleware(['auth'])->prefix('admin')->group(function () {
     Route::get('/dashboard', [App\Http\Controllers\Admin\DashboardController::class, 'index'])->name('admin.dashboard');
+
+    Route::resource('inventory', InventoryItemController::class);
+
+     Route::get('/sales', [SalesController::class, 'index'])->name('sales.index');
+
+   Route::get('/customers', [CustomerController::class, 'index'])->name('customers.index');
+
+     Route::get('/vendors', [VendorController::class, 'index'])->name('vendors.index');
 });
 
 Route::prefix('password')->name('password.')->group(function () {
@@ -49,4 +61,6 @@ Route::prefix('password')->name('password.')->group(function () {
     
     // Resend verification code
     Route::post('/resend', [ForgotPasswordController::class, 'resendCode'])->name('resend');
+
+    
 });
