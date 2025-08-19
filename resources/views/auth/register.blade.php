@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
   <title>Luxury Gems System - Registration</title>
   <!-- Google Fonts -->
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -33,6 +34,9 @@
       color: #bbb;
     }
     .position-relative { position: relative; }
+    .alert { font-size: 0.9rem; }
+    .is-invalid { border-color: #dc3545 !important; }
+    .invalid-feedback { display: block; color: #dc3545; font-size: 0.8rem; }
     @media (max-width: 576px) {
       .login-container { padding: 1.5rem; }
       .logo { font-size: 36px; }
@@ -56,61 +60,80 @@
     <p class="text-secondary">Admin & Super Admin Management Portal</p>
   </div>
 
+  <!-- Success/Error Messages -->
+  @if(session('success'))
+    <div class="alert alert-success alert-dismissible fade show" role="alert" style="max-width: 400px; width: 100%;">
+      <i class="fas fa-check-circle me-2"></i>{{ session('success') }}
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+  @endif
+
+  @if(session('error'))
+    <div class="alert alert-danger alert-dismissible fade show" role="alert" style="max-width: 400px; width: 100%;">
+      <i class="fas fa-exclamation-triangle me-2"></i>{{ session('error') }}
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+  @endif
+
+  @if($errors->has('general'))
+    <div class="alert alert-danger alert-dismissible fade show" role="alert" style="max-width: 400px; width: 100%;">
+      <i class="fas fa-exclamation-triangle me-2"></i>{{ $errors->first('general') }}
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+  @endif
+
   <!-- Registration Form -->
   <div class="login-container p-4 w-100" style="max-width: 400px;">
     <div class="d-flex justify-content-around mb-3 tabs">
-      <a href="http://127.0.0.1:8000/login" class="text-decoration-none text-white">Login</a>
+      <a href="{{ route('login') }}" class="text-decoration-none text-white">Login</a>
       <div class="tab-btn active">Register</div>
     </div>
 
-    <form id="registerForm">
-      <div class="mb-3">
+    <form action="{{ route('register') }}" method="POST" id="registerForm">
+    @csrf
+
+    <div class="mb-3">
         <label for="name" class="form-label">Full Name</label>
-        <input type="text" class="form-control bg-dark text-white border-0" id="name" placeholder="John Doe">
-      </div>
+        <input type="text" class="form-control bg-dark text-white border-0" id="name" name="name" placeholder="John Doe" required>
+    </div>
 
-      <div class="mb-3">
+    <div class="mb-3">
         <label for="email" class="form-label">Email Address</label>
-        <input type="email" class="form-control bg-dark text-white border-0" id="email" placeholder="admin@luxurygems.com">
-      </div>
+        <input type="email" class="form-control bg-dark text-white border-0" id="email" name="email" placeholder="admin@luxurygems.com" required>
+    </div>
 
-      <div class="mb-3 position-relative">
+    <div class="mb-3 position-relative">
         <label for="password" class="form-label">Password</label>
-        <input type="password" class="form-control bg-dark text-white border-0" id="password" placeholder="Enter your password" required>
+        <input type="password" class="form-control bg-dark text-white border-0" id="password" name="password" placeholder="Enter your password" required>
         <i class="fas fa-eye password-toggle" id="togglePassword"></i>
         <div class="form-text">At least 8 characters</div>
-      </div>
-<div class="mb-3">
-  <label for="password_confirm" class="form-label">Confirm Password</label>
-  <div class="input-group">
-    <input type="password" class="form-control bg-dark text-white border-0" id="password_confirm" placeholder="Confirm your password" required>
-    <button class="btn btn-dark border-0" type="button" id="toggleConfirm">
-      <i class="fas fa-eye"></i>
-    </button>
-  </div>
-</div>
+    </div>
 
+    <div class="mb-3">
+        <label for="password_confirmation" class="form-label">Confirm Password</label>
+        <input type="password" class="form-control bg-dark text-white border-0" id="password_confirmation" name="password_confirmation" placeholder="Confirm your password" required>
+    </div>
 
-      <div class="mb-3">
+    <div class="mb-3">
         <label for="role" class="form-label">Register As</label>
-        <select class="form-select bg-dark text-white border-0" id="role">
-          <option>Admin</option>
-          <option>Super Admin</option>
-          <option>Manager</option>
-          <option>Auditor</option>
+        <select class="form-select bg-dark text-white border-0" id="role" name="role" required>
+            <option value="Admin">Admin</option>
+            <option value="Super Admin">Super Admin</option>
+        
         </select>
-      </div>
+    </div>
 
-      <div class="mb-3">
+    <div class="mb-3">
         <label for="access_code" class="form-label">Access Code</label>
-        <input type="text" class="form-control bg-dark text-white border-0" id="access_code" placeholder="Enter authorization code" required>
+        <input type="text" class="form-control bg-dark text-white border-0" id="access_code" name="access_code" placeholder="Enter authorization code" required>
         <div class="form-text">Required for account creation verification</div>
-      </div>
+    </div>
 
-      <button type="submit" class="btn btn-primary w-100 d-flex justify-content-center align-items-center gap-2">
+    <button type="submit" class="btn btn-primary w-100">
         <i class="fas fa-user-plus"></i> Create Account
-      </button>
-    </form>
+    </button>
+</form>
+
   </div>
 
   <!-- Footer -->
@@ -134,7 +157,7 @@
     }
 
     setupPasswordToggle('password', 'togglePassword');
-    setupPasswordToggle('password_confirm', 'toggleConfirm');
+    setupPasswordToggle('password_confirmation', 'toggleConfirm');
 
     // Logo size adjustment
     const gemLogo = document.getElementById('gem-logo');
@@ -154,6 +177,15 @@
       gemLogo.style.fontSize = logoSize + 'px';
       sizeDisplay.textContent = logoSize + 'px';
     });
+
+    // Auto-dismiss alerts after 5 seconds
+    setTimeout(() => {
+      const alerts = document.querySelectorAll('.alert');
+      alerts.forEach(alert => {
+        const bsAlert = new bootstrap.Alert(alert);
+        bsAlert.close();
+      });
+    }, 5000);
   </script>
 </body>
 </html>

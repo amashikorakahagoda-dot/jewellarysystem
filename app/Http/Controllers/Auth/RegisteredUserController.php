@@ -9,6 +9,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules;
+use Illuminate\Validation\Rules\Password;
+
 
 class RegisteredUserController extends Controller
 {
@@ -17,27 +19,38 @@ class RegisteredUserController extends Controller
         return view('auth.register');
     }
 
-    public function store(Request $request)
-    {
-        $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
-            'password' => ['required', 'confirmed', Rules\Password::defaults()],
-            'access_code' => ['required', 'string', 'in:SECRET_CODE'], // Replace SECRET_CODE with your actual code
-            'role' => ['required', 'in:admin,super_admin'],
-        ]);
+ public function store(Request $request)
 
-        $user = User::create([
-            'name' => $request->name,
-            'email' => $request->email,
-            'password' => Hash::make($request->password),
-            'role' => $request->role,
-        ]);
 
-        event(new Registered($user));
+{ 
+   $request->validate([
+    'name' => 'required|string|max:255',
+    'email' => 'required|string|email|max:255|unique:users',
+    'password' => ['required', 'confirmed', Password::min(8)],
+    'role' => 'required|string',
+]);
 
-        Auth::login($user);
+$user = User::create([
+    'name' => $request->name,
+    'email' => $request->email,
+    'password' => Hash::make($request->password),
+    'role' => $request->role, // make sure this is used
+]);
 
-        return redirect()->route('dashboard');
-    }
+ 
+
+    $accessCodeRoleMap = [
+    'ADMIN123' => 'admin',
+    'SUPERADMIN456' => 'super_admin',
+];
+
+$role = $accessCodeRoleMap[$request->access_code];
+
+
+    $role = $accessCodeRoleMap[$request->access_code];
+
+ 
+return redirect()->route('login')->with('success', 'Account created successfully.');
+}
+
 }

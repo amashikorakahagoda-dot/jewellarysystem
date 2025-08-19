@@ -2,25 +2,51 @@
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
+use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Admin\DashboardController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Auth\ForgotPasswordController;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Password;
+use App\Models\User; // Adjust based on your User model location
+use Illuminate\Support\Facades\Hash;
 
 Route::get('/', function () {
     return view('welcome');
 });
 
-Route::get('/login', [AuthenticatedSessionController::class, 'create'])
-    ->name('login')
-    ->middleware('guest');
+Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
 
-Route::get('/register', [RegisteredUserController::class, 'create'])
-                ->middleware('guest')
-                ->name('register');
+Route::get('/register', [RegisteredUserController::class, 'create'])->name('register');
 
-Route::post('/register', [RegisteredUserController::class, 'store'])
-                ->middleware('guest');
+Route::post('/register', [RegisteredUserController::class, 'store'])->name('register.store');
 
 Route::prefix('admin')->name('admin.')->group(function () {
 
    Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
-});         
+});    
+
+// Handle login POST
+Route::post('/login', [AuthenticatedSessionController::class, 'store'])->name('login.store');
+
+// Admin dashboard (protected)
+Route::middleware(['auth'])->prefix('admin')->group(function () {
+    Route::get('/dashboard', [App\Http\Controllers\Admin\DashboardController::class, 'index'])->name('admin.dashboard');
+});
+
+Route::prefix('password')->name('password.')->group(function () {
+    // Show password recovery form
+    Route::get('/reset', [ForgotPasswordController::class, 'showForgotForm'])->name('request');
+    
+    // Send reset email with verification code
+    Route::post('/email', [ForgotPasswordController::class, 'sendResetLinkEmail'])->name('email');
+    
+    // Verify 6-digit code
+    Route::post('/verify', [ForgotPasswordController::class, 'verifyCode'])->name('verify');
+    
+    // Reset password with new password
+    Route::post('/reset', [ForgotPasswordController::class, 'resetPassword'])->name('update');
+    
+    // Resend verification code
+    Route::post('/resend', [ForgotPasswordController::class, 'resendCode'])->name('resend');
+});
