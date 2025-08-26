@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Luxury Gems - Accounts management</title>
+    <title>Luxury Gems - Accounts Management</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
     <style>
@@ -31,9 +31,10 @@
             --alert-bg: var(--alert-bg-dark);
             --event-bg: var(--event-bg-dark);
             --table-row-hover: var(--table-row-hover-dark);
-             .text-light-gray {
-              color: #545454ff; 
-  }
+        }
+
+        .text-light-gray {
+            color: #545454ff; 
         }
 
         body {
@@ -66,7 +67,7 @@
             border-bottom: 1px solid #070c17ff;
             margin-bottom: 15px;
         }
-        .sidebar-header h5 { color:#fff; }
+        .sidebar-header h5 { color: #fff; }
         .sidebar-header small { color: var(--accent); }
         .sidebar-menu { padding: 0 15px; }
         .sidebar-menu .nav-link {
@@ -82,11 +83,11 @@
         .sidebar-menu .nav-link:hover,
         .sidebar-menu .nav-link.active {
             color: var(--accent);
-            background-color:#070c17ff;
+            background-color: #070c17ff;
             border-left: 3px solid var(--accent);
         }
         .sidebar-menu .nav-link i { margin-right: 12px; font-size: 1.1rem; width: 24px; text-align: center; }
-        .sidebar-divider { border-top: 2px solid #333; margin: 15px 0; padding:0px; }
+        .sidebar-divider { border-top: 2px solid #333; margin: 15px 0; padding: 0px; }
         .sidebar-logout .nav-link { color: #070c17ff; transition: all 0.3s; }
         .sidebar-logout .nav-link:hover { color: #adb5bd; background-color: rgba(255, 255, 255, 0.05); }
 
@@ -96,7 +97,7 @@
             position: fixed;
             top: 0;
             right: 0;
-             left: calc(var(--sidebar-width) + 0px);
+            left: calc(var(--sidebar-width) + 0px);
             background-color: var(--sidebar-bg);
             z-index: 999;
             box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
@@ -131,8 +132,7 @@
             right: 0;
             height: 60px;
         }
-        
-        
+
         /* Main content */
         .main-content {
             margin-left: var(--sidebar-width);
@@ -143,30 +143,31 @@
             padding-bottom: 25px;
             transition: all 0.3s ease;
         }
-         
+
         /* Normal button style */
-.header-btn {
-    background-color: transparent; /* no background */
-    color: #545454ff; /* normal text color */
-    border: none;
-    border-bottom: 2px solid transparent; /* bottom line initially hidden */
-    padding: 7px 15px;
-    cursor: pointer;
-    transition: color 0.3s, border-color 0.3s;
-    font-size: 16px;
-    width: auto; /* normal width */
-}
+        .header-btn {
+            background-color: transparent;
+            color: #545454ff;
+            border: none;
+            border-bottom: 2px solid transparent;
+            padding: 7px 15px;
+            cursor: pointer;
+            transition: color 0.3s, border-color 0.3s;
+            font-size: 16px;
+            width: auto;
+        }
 
-.header-btn.active {
-    color: #f1c40f; /* text turns yellow */
-    border-bottom: 2px solid yellow; /* small line under text */
-}
+        .header-btn.active {
+            color: #f1c40f;
+            border-bottom: 2px solid yellow;
+        }
 
-.header-btn:hover {
-    color: #f1c40f;
-    border-bottom: 2px solid yellow;
-}
-    .page-title { 
+        .header-btn:hover {
+            color: #f1c40f;
+            border-bottom: 2px solid yellow;
+        }
+
+        .page-title { 
             color: var(--text-color);
             font-weight: 600; 
             margin-bottom: 25px; 
@@ -214,93 +215,84 @@
         .table tbody tr:not(:last-child) {
             border-bottom: 1px solid #555; 
         }
-        
-td.contact-info i {
-  color: #424242ff !important; /* bright highlight color */
-  margin-right: 5px;
-}
 
-/* Contact Info, Purchases, Last Purchase text color */
-td.contact-info,
-td:nth-child(3),  /* Purchases column */
-td:nth-child(5)   /* Last Purchase column */
-{
-  color: #545454ff !important;
-}
+        td.contact-info i {
+            color: #424242ff !important;
+            margin-right: 5px;
+        }
+
+        td.contact-info,
+        td:nth-child(3),
+        td:nth-child(5) {
+            color: #545454ff !important;
+        }
 
         /* Customer info */
-.customer-info {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
+        .customer-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
 
-.customer-avatar {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background-color: #fff; /* white background */
-  color: purple;          /* purple letters */
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  font-weight: bold;
-}
+        .customer-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #fff;
+            color: purple;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+        }
 
-.customer-name {
-  color: #fff; /* white text */
-  font-weight: 500;
-}
+        .customer-name {
+            color: #fff;
+            font-weight: 500;
+        }
 
-.customer-sub {
-  color: #888; /* gray text */
-  font-size: 0.85rem;
-}
+        .customer-sub {
+            color: #888;
+            font-size: 0.85rem;
+        }
 
-/* Contact info icons */
-.contact-info i {
-  margin-right: 5px;
-}
+        .contact-info i {
+            margin-right: 5px;
+        }
 
-td.spent {
-  color: green;
-  font-weight: 500;
-}
+        td.spent {
+            color: green;
+            font-weight: 500;
+        }
 
-/* Action buttons */
-.action-btn {
-  border: none;
-  padding: 5px 8px;
-  border-radius: 5px;
-  cursor: pointer;
-  color: #fff;
-}
+        .action-btn {
+            border: none;
+            padding: 5px 8px;
+            border-radius: 5px;
+            cursor: pointer;
+            color: #fff;
+        }
 
-/* Icon-only action buttons */
-.action-btn {
-  background: none !important; /* remove background */
-  border: none !important;     /* remove border */
-  padding: 0 !important;       /* remove extra padding */
-  cursor: pointer;
-}
+        .action-btn {
+            background: none !important;
+            border: none !important;
+            padding: 0 !important;
+            cursor: pointer;
+        }
 
-/* Edit icon → blue */
-.action-edit i {
-  color: #007bff !important; /* blue */
-  font-size: 1.2rem;
-}
+        .action-edit i {
+            color: #007bff !important;
+            font-size: 1.2rem;
+        }
 
-/* Delete icon → red */
-.action-delete i {
-  color: #dc3545 !important; /* red */
-  font-size: 1.2rem;
-}
+        .action-delete i {
+            color: #dc3545 !important;
+            font-size: 1.2rem;
+        }
 
-
-        
-.footer-text {
-  color: #545454ff !important;
-}
+        .footer-text {
+            color: #545454ff !important;
+        }
 
         .pagination-container {
             display: flex;
@@ -349,7 +341,6 @@ td.spent {
         }
 
         .item-with-icon {
-            /* display:flex; */
             align-items: center;
         }
 
@@ -449,7 +440,7 @@ td.spent {
             margin: 25px 0 15px;
             padding-left: 5px;
         }
-  
+
         .action-btn {
             width: 32px;
             height: 32px;
@@ -471,41 +462,150 @@ td.spent {
             font-size: 0.9rem;
             margin-top: 15px;
         }
-     input::placeholder {
-    color: #ffffff; 
-    opacity: 1;     
-  }
 
-    .custom-input {
-    color: #ccc; /* Light text color inside the input */
-    background-color: #1a1a1a; /* Optional: dark background to contrast the light text */
-    border: 1px solid #444; /* Optional: subtle border */
-  }
+        input::placeholder {
+            color: #ffffff; 
+            opacity: 1;     
+        }
 
-  .custom-input::placeholder {
-    color: #888; /* Lighter color for placeholder text */
-    opacity: 1; /* Ensure placeholder color is applied consistently */
-  }
+        .custom-input {
+            color: #ccc;
+            background-color: #1a1a1a;
+            border: 1px solid #444;
+        }
 
-.custom-input {
-  background-color: #b0b0b0;  
-  color: #ffffff;              
-  border: 1px solid #888888;  
-  border-radius: 6px;
-  font-size: 0.85rem;
-  transition: 0.3s;
-}
+        .custom-input::placeholder {
+            color: #888;
+            opacity: 1;
+        }
 
-.custom-input:focus {
-  outline: none;              
-  border: 1px solid #888888;   
-  box-shadow: none;           
-}
-     
-/* Mobile optimizations - Enhanced for better mobile experience */
+        .custom-input {
+            background-color: #b0b0b0;  
+            color: #ffffff;              
+            border: 1px solid #888888;  
+            border-radius: 6px;
+            font-size: 0.85rem;
+            transition: 0.3s;
+        }
+
+        .custom-input:focus {
+            outline: none;              
+            border: 1px solid #888888;   
+            box-shadow: none;           
+        }
+
+        /* UI Updates to match the image */
+        .customer-table-container {
+            background-color: #000;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-top: 20px;
+        }
+        
+        .customer-table-header {
+            background-color: #121212;
+            padding: 15px;
+            border-bottom: 1px solid #2a2a2a;
+        }
+        
+        .customer-table-title {
+            font-weight: 600;
+            font-size: 1.2rem;
+            margin-bottom: 0;
+            color: #fff;
+        }
+        
+        .table-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .search-input {
+            background-color: #1a1a1a;
+            border: 1px solid #333;
+            color: #fff;
+            padding: 7px 12px;
+            border-radius: 6px;
+            width: 200px;
+        }
+        
+        .filter-btn {
+            background-color: #000;
+            color: #fff;
+            border: 1px solid #444;
+            padding: 7px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .add-customer-btn {
+            background-color: #ffc107;
+            color: #000;
+            border: none;
+            padding: 7px 12px;
+            border-radius: 7px;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .customer-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .customer-table th {
+            text-align: left;
+            padding: 12px 15px;
+            color: #545454ff;
+            font-weight: 600;
+            border-bottom: 2px solid #2a2a2a;
+        }
+        
+        .customer-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #2a2a2a;
+        }
+        
+        .customer-table tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .customer-email, .customer-phone {
+            color: #545454ff;
+        }
+        
+        .customer-purchases, .customer-last-purchase {
+            color: #545454ff;
+        }
+        
+        .customer-total-spent {
+            color: green;
+            font-weight: 500;
+        }
+        
+        .table-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background-color: #121212;
+            border-top: 1px solid #2a2a2a;
+        }
+        
+        .footer-text {
+            color: #545454ff;
+            margin: 0;
+        }
+
+        /* Mobile optimizations */
         @media (max-width: 768px) {
             .sidebar {
-                width: ;
+                width: 0;
                 overflow: hidden;
                 transition: all 0.3s ease;
                 z-index: 1002;
@@ -515,7 +615,7 @@ td.spent {
                 overflow: visible;
             }
             .topbar {
-                left: ;
+                left: 0;
                 display: none;
             }
             .mobile-topbar {
@@ -580,8 +680,6 @@ td.spent {
             .card {
                 margin-bottom: 15px;
             }
-            
-            /* Optimize table columns for mobile */
             .table th:nth-child(3),
             .table td:nth-child(3),
             .table th:nth-child(4),
@@ -590,8 +688,6 @@ td.spent {
             .table td:nth-child(5) {
                 display: none;
             }
-            
-            /* Keep actions column sticky */
             .table th:nth-child(6),
             .table td:nth-child(6) {
                 position: sticky;
@@ -599,53 +695,64 @@ td.spent {
                 background-color: #000;
                 z-index: 1;
             }
-            
-            /* Adjust header buttons for mobile */
             .header-btn {
                 padding: 5px 8px;
                 font-size: 14px;
             }
-            
-            /* Vendor accounts section adjustments */
             .vendor-accounts-section {
                 flex-direction: column;
                 gap: 10px;
             }
-            
-            /* Search and filter controls */
             .vendor-controls {
                 flex-direction: column;
                 gap: 10px;
                 width: 100%;
             }
-            
             .vendor-controls .search-container {
                 width: 100%;
             }
-            
             .vendor-controls .btn {
                 width: 100%;
             }
-            
-            /* Modal adjustments */
             .modal-dialog {
                 margin: 10px;
             }
-            
-            /* Footer adjustments */
             .footer-text {
                 font-size: 0.8rem;
                 text-align: center;
                 width: 100%;
             }
-            
             .pagination {
                 flex-wrap: wrap;
                 justify-content: center;
             }
-            
             .pagination .page-item {
                 margin: 2px;
+            }
+            
+            /* Mobile specific for new UI */
+            .customer-table-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            
+            .table-controls {
+                width: 100%;
+                justify-content: space-between;
+            }
+            
+            .search-input {
+                width: 65%;
+            }
+            
+            .customer-table th:nth-child(3),
+            .customer-table td:nth-child(3),
+            .customer-table th:nth-child(4),
+            .customer-table td:nth-child(4),
+            .customer-table th:nth-child(5),
+            .customer-table td:nth-child(5) {
+                display: none;
             }
         }
 
@@ -664,42 +771,37 @@ td.spent {
         @media (max-width: 576px) {
             .card-body { padding: 1rem; }
             .page-title { font-size: 1.4rem; }
-            
-            /* Further reduce table cell padding */
             .table>:not(caption)>*>* {
                 padding: 0.4rem 0.3rem;
             }
-            
-            /* Hide more columns on very small screens */
             .table th:nth-child(2),
             .table td:nth-child(2) {
                 display: none;
             }
-            
-            /* Adjust customer info display */
             .customer-info {
                 flex-direction: column;
                 align-items: flex-start;
                 gap: 2px;
             }
-            
             .customer-avatar {
                 width: 30px;
                 height: 30px;
                 font-size: 0.8rem;
             }
-            
             .customer-name {
                 font-size: 0.9rem;
             }
-            
             .customer-sub {
                 font-size: 0.7rem;
             }
-            
-            /* Adjust action buttons */
             .action-btn i {
                 font-size: 1rem;
+            }
+            
+            /* Mobile specific for new UI */
+            .customer-table th:nth-child(2),
+            .customer-table td:nth-child(2) {
+                display: none;
             }
         }
     </style>
@@ -709,18 +811,18 @@ td.spent {
 <div class="mobile-topbar">
     <div class="d-flex align-items-center">
         <button class="btn btn-dark me-2" id="mobileSidebarToggle"><i class="bi bi-list"></i></button>
-        <h5 class="mb-0 text-white">AccountsManagement(Supper Admin)</h5>
+        <h5 class="mb-0 text-white">Accounts Management (Super Admin)</h5>
     </div>
     <div class="d-flex align-items-center">
         <div class="topbar-icon me-2" style="background: none;">
             <i class="bi bi-bell fs-5 text-white"></i>
             <span class="notification-badge d-inline-block rounded-circle" 
-                style="width: 10px; height: 10px; background-color: #ffc107; position: absolute; top: 0; right: 0;"></span>
+                  style="width: 10px; height: 10px; background-color: #ffc107; position: absolute; top: 0; right: 0;"></span>
         </div>
         <div class="dropdown">
             <a href="#" class="d-flex align-items-center text-white text-decoration-none dropdown-toggle" id="dropdownUserMobile" data-bs-toggle="dropdown" aria-expanded="false">
                 <div class="d-flex justify-content-center align-items-center rounded-circle" 
-                    style="width:35px; height:35px; background-color:#070c17ff; color: #ffc107;">
+                     style="width:35px; height:35px; background-color:#070c17ff; color: #ffc107;">
                     <i class="bi bi-person-fill" style="font-size:20px;"></i>
                 </div>
             </a>
@@ -744,17 +846,17 @@ td.spent {
                 </div>
                 <div>
                     <h5 class="mb-0">Luxury Gems</h5>
-                    <small>Supper Admin Panel</small>
+                    <small>Super Admin Panel</small>
                 </div>
             </div>
         </div>
 
         <div class="sidebar-menu px-2">
             <ul class="nav flex-column">
-                <li class="nav-item"><a class="nav-link" href="http://127.0.0.1:8000/admin/dashboard#"><i class="bi bi-house me-2"></i>Dashboard</a></li>
-                <li class="nav-item"><a class="nav-link  active" href="http://127.0.0.1:8000/admin/customers#"><i class="bi bi-person me-2"></i>Accounts</a></li>
-                <li class="nav-item"><a class="nav-link" href="http://127.0.0.1:8000/admin/inventory">   <i class="bi bi-box me-2"></i>Inventory</a></li>
-                <li class="nav-item"><a class="nav-link" href="http://127.0.0.1:8000/admin/sales?#"> <i class="bi bi-cart me-2"></i>Sales</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url('/admin/dashboard') }}"><i class="bi bi-house me-2"></i>Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link active" href="{{ url('/admin/customers') }}"><i class="bi bi-person me-2"></i>Accounts</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url('/admin/inventory') }}"><i class="bi bi-box me-2"></i>Inventory</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url('/admin/sales') }}"><i class="bi bi-cart me-2"></i>Sales</a></li>
             </ul>
         </div>
     </div>
@@ -762,7 +864,7 @@ td.spent {
         <div class="sidebar-divider my-2"></div>
         <ul class="nav flex-column">
             <li class="nav-item">
-                <a class="nav-link text-secondary fw-semibold" href="http://127.0.0.1:8000/login">
+                <a class="nav-link text-secondary fw-semibold" href="{{ url('/login') }}">
                     <i class="bi bi-box-arrow-right me-3"></i>Logout
                 </a>
             </li>
@@ -773,27 +875,19 @@ td.spent {
 <!-- Topbar -->
 <div class="topbar d-flex align-items-center justify-content-between px-3 px-lg-4">
     <div class="d-flex align-items-center">
-        <!-- Sidebar toggle for mobile -->
         <button class="btn btn-dark d-lg-none me-3" id="sidebarToggle"><i class="bi bi-list"></i></button>
-        <h4 class="mb-0 text-white d-none d-lg-block">Accounts Management(Super Admin)</h4>
+        <h4 class="mb-0 text-white d-none d-lg-block">Accounts Management (Super Admin)</h4>
     </div>
 
     <div class="d-flex align-items-center ms-auto gap-2 gap-lg-3">
-        <!-- Search Box -->
         <form class="d-flex w-100 w-md-auto d-mobile-none">
-            <input type="text" class="form-control form-control-sm text-white border-0" 
-                   value="Search" 
-                   style="min-width: 150px; background-color: #070c17ff;">
+          
         </form>
-
-        <!-- Notification Icon -->
         <div class="topbar-icon position-relative" style="background: none;">
             <i class="bi bi-bell fs-5 text-white"></i>
             <span class="notification-badge d-inline-block rounded-circle" 
                   style="width: 10px; height: 10px; background-color: #ffc107; position: absolute; top: 0; right: 0;"></span>
         </div>
-
-        <!-- User Dropdown -->
         <div class="dropdown">
             <a href="#" class="d-flex align-items-center text-white text-decoration-none dropdown-toggle" id="dropdownUser" data-bs-toggle="dropdown" aria-expanded="false">
                 <div class="d-flex justify-content-center align-items-center rounded-circle" 
@@ -818,285 +912,502 @@ td.spent {
 <!-- Main Content -->
 <main class="main-content">
     <div class="container-fluid">
-<!-- Inventory Header -->
-<div class="inventory-header rounded" style="background-color: #000; color: #fff;">
-    <div class="d-flex justify-content-start align-items-center flex-wrap gap-3">
+        <!-- Inventory Header -->
+        <div class="inventory-header rounded" style="background-color: #000; color: #fff;">
+            <div class="d-flex justify-content-start align-items-center flex-wrap gap-3">
+                <button class="header-btn active">
+                    <i class="bi bi-person-fill"></i> Customers
+                </button>
+                <a href="{{ url('/admin/vendors') }}">
+                    <button class="header-btn">
+                        <i class="bi bi-building me-1"></i> Vendors
+                    </button>
+                </a>
+            </div>
+        </div>
 
-        <!-- Customers Button -->
-        <button class="header-btn">
-              <i class="bi bi-person-fill"></i> Customers
-        </button>
+        <!-- Success/Error Messages -->
+        @if (session('success'))
+            <div class="alert alert-success alert-dismissible fade show mt-3" role="alert">
+                {{ session('success') }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        @endif
+        @if ($errors->any())
+            <div class="alert alert-danger alert-dismissible fade show mt-3" role="alert">
+                <ul>
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        @endif
 
-     <a href="http://127.0.0.1:8000/admin/vendors">
-    <button class="header-btn">
-        <i class="bi bi-building me-1"></i> Vendors
-    </button>
-</a>
-
-    </div>
-    <!-- Horizontal Line Divider -->
-    <div style="border-top: 1px solid #444; padding: 3px 10px;"></div>
-<!-- Customer Accounts Section -->
-<div class="d-flex justify-content-between align-items-center gap-3 mt-4" style="max-width: 100%;">
-
-    <!-- Section Title -->
-    <h5 class="text-white mb-0">Customer Accounts</h5>
-
-   
-<div class="d-flex align-items-center" style="gap: 5px;"> <!-- gap eka adu karala -->
-
-    <!-- Search Bar -->
-<div style="width: 200px; padding: 2px; border-radius: 2px;">
-    <input type="text" class="form-control form-control-sm text-white" 
-           value="Search customer..." 
-           style="min-width: 150px; background-color:#000; border: 1px solid #444;">
-</div>
-
-
-  <!-- Icon Button with centered icon -->
-<button class="btn d-flex align-items-center justify-content-center" 
-        style="background-color: #000; color: #fff; border: 1px solid #444; padding: 7px; border-radius: 7px;"> 
-     <i class="bi bi-funnel"></i> <!-- ms-2 remove karala -->
-</button>
-
-<!-- Add Customer Button -->
-<button class="btn d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#addCustomerModal"
-        style="background-color: #ffc107; color: #000; border: none; padding: 7px 12px; border-radius: 7px; white-space: nowrap;">
-    <i class="bi bi-plus ms-1"></i> Add Customer
-</button>
-
-<!-- Modal (your existing code) -->
-<div class="modal fade" id="addCustomerModal" tabindex="-1">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content" style="background-color:#1a2035; color:white; border-radius:12px;">
-
-      <!-- Header -->
-      <div class="modal-header" style="border: none;">
-        <h5 class="modal-title">Add New Customer</h5>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-
-      <!-- Body -->
-      <div class="modal-body">
-        <form>
-          <div class="mb-3">
-            <label for="fullname" class="form-label" style="color:#ccc;">Full Name</label>
-            <input type="text" class="form-control form-control-sm custom-input" id="fullname" placeholder="">
-          </div>
-
-          <div class="mb-3">
-            <label for="email" class="form-label" style="color:#ccc;">Email Address</label>
-            <input type="email" class="form-control form-control-sm custom-input" id="email" placeholder="">
-          </div>
-
-          <div class="mb-3">
-            <label for="phone" class="form-label" style="color:#ccc;">Phone Number</label>
-            <input type="text" class="form-control form-control-sm custom-input" id="phone" placeholder="">
-          </div>
-        </form>
-      </div>
-
-      <!-- Footer -->
-      <div class="modal-footer" style="border: none;">
-        <button type="button" class="btn" data-bs-dismiss="modal" 
-                style="background-color:#1a2035; color:white; border:1px solid #444;">Cancel</button>
-        <button type="submit" class="btn" style="background-color:#ffc107; color:black;">Save</button>
-      </div>
-
-    </div>
-  </div>
-</div>
-
-</div>
-    </div>
-
-
-
-        <!-- Table -->
-      <div class="table-responsive mt-3">
-        <table class="table align-middle">
-          <thead>
-            <tr>
-              <th>Customer</th>
-              <th>Contact Info</th>
-              <th>Purchases</th>
-              <th>Total Spent</th>
-              <th>Last Purchase</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>
-                <div class="customer-info">
-                  <div class="customer-avatar">EJ</div>
-                  <div>
-                    <div class="customer-name">Emma Johnson</div>
-                    <div class="customer-sub">Customer #1</div>
-                  </div>
+        <!-- Add Customer Modal -->
+        <div class="modal fade" id="addCustomerModal" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content" style="background-color:#1a2035; color:white; border-radius:12px;">
+                    <!-- Header -->
+                    <div class="modal-header" style="border: none;">
+                        <h5 class="modal-title">Add New Customer</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <!-- Body -->
+                    <div class="modal-body">
+                        <form action="{{ route('admin.customers.store') }}" method="POST" id="addCustomerForm">
+                            @csrf
+                            <div class="mb-3">
+                                <label for="fullname" class="form-label" style="color:#ccc;">Full Name</label>
+                                <input type="text" class="form-control form-control-sm custom-input" id="fullname" name="name" placeholder="">
+                                @error('name')
+                                    <div class="text-danger">{{ $message }}</div>
+                                @enderror
+                            </div>
+                            <div class="mb-3">
+                                <label for="email" class="form-label" style="color:#ccc;">Email Address</label>
+                                <input type="email" class="form-control form-control-sm custom-input" id="email" name="email" placeholder="">
+                                @error('email')
+                                    <div class="text-danger">{{ $message }}</div>
+                                @enderror
+                            </div>
+                            <div class="mb-3">
+                                <label for="phone" class="form-label" style="color:#ccc;">Phone Number</label>
+                                <input type="text" class="form-control form-control-sm custom-input" id="phone" name="phone" placeholder="">
+                                @error('phone')
+                                    <div class="text-danger">{{ $message }}</div>
+                                @enderror
+                            </div>
+                            <!-- Footer -->
+                            <div class="modal-footer" style="border: none;">
+                                <button type="button" class="btn" data-bs-dismiss="modal" style="background-color:#1a2035; color:white; border:1px solid #444;">Cancel</button>
+                                <button type="submit" class="btn" style="background-color:#ffc107; color:black;">Save</button>
+                            </div>
+                        </form>
+                    </div>
                 </div>
-              </td>
-              <td class="contact-info">
-                <div><i class="bi bi-envelope"></i> emma@example.com</div>
-                <div><i class="bi bi-telephone"></i> (555) 123-4567</div>
-              </td>
-              <td>12</td>
-              <td class="spent">$8,450</td>
-              <td>2023-04-28</td>
-     <td>
-  <button class="action-btn action-edit"><i class="bi bi-pencil-square"></i></button>
-  <button class="action-btn action-delete"><i class="bi bi-trash"></i></button>
-</td>
+            </div>
+        </div>
 
-            </tr>
-            <tr>
-              <td>
-                <div class="customer-info">
-                  <div class="customer-avatar">MS</div>
-                  <div>
-                    <div class="customer-name">Michael Smith</div>
-                    <div class="customer-sub">Customer #2</div>
-                  </div>
+         <!-- Edit Customer Modal -->
+        <div class="modal fade" id="editCustomerModal" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content" style="background-color:#1a2035; color:white; border-radius:12px;">
+                    <!-- Header -->
+                    <div class="modal-header" style="border: none;">
+                        <h5 class="modal-title">Edit Customer</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <!-- Body -->
+                    <div class="modal-body">
+                        <form id="editCustomerForm" method="POST">
+                            @csrf
+                            @method('PUT')
+                            <input type="hidden" id="edit_customer_id" name="id">
+                            <div class="mb-3">
+                                <label for="edit_fullname" class="form-label" style="color:#ccc;">Full Name</label>
+                                <input type="text" class="form-control form-control-sm custom-input" id="edit_fullname" name="name" placeholder="">
+                                @error('name')
+                                    <div class="text-danger">{{ $message }}</div>
+                                @enderror
+                            </div>
+                            <div class="mb-3">
+                                <label for="edit_email" class="form-label" style="color:#ccc;">Email Address</label>
+                                <input type="email" class="form-control form-control-sm custom-input" id="edit_email" name="email" placeholder="">
+                                @error('email')
+                                    <div class="text-danger">{{ $message }}</div>
+                                @enderror
+                            </div>
+                            <div class="mb-3">
+                                <label for="edit_phone" class="form-label" style="color:#ccc;">Phone Number</label>
+                                <input type="text" class="form-control form-control-sm custom-input" id="edit_phone" name="phone" placeholder="">
+                                @error('phone')
+                                    <div class="text-danger">{{ $message }}</div>
+                                @enderror
+                            </div>
+                            <!-- Footer -->
+                            <div class="modal-footer" style="border: none;">
+                                <button type="button" class="btn" data-bs-dismiss="modal" style="background-color:#1a2035; color:white; border:1px solid #444;">Cancel</button>
+                                <button type="submit" class="btn" style="background-color:#ffc107; color:black;">Update</button>
+                            </div>
+                        </form>
+                    </div>
                 </div>
-              </td>
-              <td class="contact-info">
-                <div><i class="bi bi-envelope"></i> michael@example.com</div>
-                <div><i class="bi bi-telephone"></i> (555) 234-5678</div>
-              </td>
-              <td>8</td>
-              <td class="spent">$5,320</td>
-              <td>2023-05-01</td>
-              <td>
-                <button class="action-btn action-edit"><i class="bi bi-pencil-square"></i></button>
-                <button class="action-btn action-delete"><i class="bi bi-trash"></i></button>
-              </td>
-            </tr>
-            <tr>
-              <td>
-                <div class="customer-info">
-                  <div class="customer-avatar">SW</div>
-                  <div>
-                    <div class="customer-name">Sophia Williams</div>
-                    <div class="customer-sub">Customer #3</div>
-                  </div>
-                </div>
-              </td>
-              <td class="contact-info">
-                <div><i class="bi bi-envelope"></i> sophia@example.com</div>
-                <div><i class="bi bi-telephone"></i> (555) 345-6789</div>
-              </td>
-              <td>15</td>
-              <td class="spent">$12,750</td>
-              <td>2023-04-30</td>
-              <td>
-                <button class="action-btn action-edit"><i class="bi bi-pencil-square"></i></button>
-                <button class="action-btn action-delete"><i class="bi bi-trash"></i></button>
-              </td>
-            </tr>
-             <tr>
-              <td>
-                <div class="customer-info">
-                  <div class="customer-avatar">JB</div>
-                  <div>
-                    <div class="customer-name">James Brown</div>
-                    <div class="customer-sub">Customer #4</div>
-                  </div>
-                </div>
-              </td>
-              <td class="contact-info">
-                <div><i class="bi bi-envelope"></i> james@example.com</div>
-                <div><i class="bi bi-telephone"></i> (555) 456-7890</div>
-              </td>
-              <td>5</td>
-              <td class="spent">$3,280</td>
-              <td>2023-04-15</td>
-              <td>
-                <button class="action-btn action-edit"><i class="bi bi-pencil-square"></i></button>
-                <button class="action-btn action-delete"><i class="bi bi-trash"></i></button>
-              </td>
-            </tr>
-             <tr>
-              <td>
-                <div class="customer-info">
-                  <div class="customer-avatar">OD</div>
-                  <div>
-                    <div class="customer-name">Olivia Davis</div>
-                    <div class="customer-sub">Customer #5</div>
-                  </div>
-                </div>
-              </td>
-              <td class="contact-info">
-                <div><i class="bi bi-envelope"></i> olivia@example.com</div>
-                <div><i class="bi bi-telephone"></i> (555) 567-8901</div>
-              </td>
-              <td>9</td>
-              <td class="spent">$6,890</td>
-              <td>2023-04-22</td>
-              <td>
-                <button class="action-btn action-edit"><i class="bi bi-pencil-square"></i></button>
-                <button class="action-btn action-delete"><i class="bi bi-trash"></i></button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+            </div>
+        </div>
 
-      <!-- Footer -->
-      <div class="d-flex justify-content-between align-items-center flex-wrap mt-3">
-        <div class="footer-text">Showing 5 of 24 customers</div>
-        <nav>
-          <ul class="pagination mb-0">
-            <li class="page-item active"><a class="page-link" href="#">Previous</a></li>
-            <li class="page-item active"><a class="page-link" href="#">1</a></li>
-            <li class="page-item"><a class="page-link" href="#">2</a></li>
-            <li class="page-item"><a class="page-link" href="#">3</a></li>
-            <li class="page-item"><a class="page-link" href="#">Next</a></li>
-          </ul>
-        </nav>
-      </div>
-    </div>
-      
+        <!-- Delete Confirmation Modal -->
+        <div class="modal fade" id="deleteCustomerModal" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content" style="background-color:#1a2035; color:white; border-radius:12px;">
+                    <!-- Header -->
+                    <div class="modal-header" style="border: none;">
+                        <h5 class="modal-title">Delete Customer</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <!-- Body -->
+                    <div class="modal-body">
+                        <p>Are you sure you want to delete this customer? This action cannot be undone.</p>
+                        <form id="deleteCustomerForm" method="POST">
+                            @csrf
+                            @method('DELETE')
+                            <input type="hidden" id="delete_customer_id" name="id">
+                        </form>
+                    </div>
+                    <!-- Footer -->
+                    <div class="modal-footer" style="border: none;">
+                        <button type="button" class="btn" data-bs-dismiss="modal" style="background-color:#1a2035; color:white; border:1px solid #444;">Cancel</button>
+                        <button type="button" class="btn btn-danger" id="confirmDelete">Delete</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Customer Table Container -->
+        <div class="customer-table-container mt-3">
+            <!-- Table Header -->
+            <div class="customer-table-header d-flex justify-content-between align-items-center">
+                <h5 class="customer-table-title mb-0">Customer Accounts</h5>
+                <div class="table-controls">
+                    <input type="text" class="search-input" placeholder="Search customers...">
+                    <button class="filter-btn">
+                        <i class="bi bi-funnel"></i>
+                    </button>
+                    <button class="add-customer-btn" data-bs-toggle="modal" data-bs-target="#addCustomerModal">
+                        <i class="bi bi-plus"></i> Add Customer
+                    </button>
+                </div>
+            </div>
+
+            <!-- Table -->
+            <div class="table-responsive">
+                <table class="customer-table">
+                    <thead>
+                        <tr>
+                            <th>Customer</th>
+                            <th>Contact Info</th>
+                            <th>Purchases</th>
+                            <th>Total Spent</th>
+                            <th>Last Purchase</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($customers as $customer)
+                            <tr>
+                                <td>
+                                    <div class="customer-info">
+                                        <div class="customer-avatar">{{ strtoupper(substr($customer->name, 0, 2)) }}</div>
+                                        <div>
+                                            <div class="customer-name">{{ $customer->name }}</div>
+                                            <div class="customer-sub">{{ $customer->customer_number }}</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="contact-info">
+                                    <div class="customer-email"><i class="bi bi-envelope"></i> {{ $customer->email }}</div>
+                                    <div class="customer-phone"><i class="bi bi-telephone"></i> {{ $customer->phone ?? 'N/A' }}</div>
+                                </td>
+                                <td class="customer-purchases">{{ $customer->purchases }}</td>
+                                <td class="customer-total-spent">${{ number_format($customer->total_spent, 2) }}</td>
+                                <td class="customer-last-purchase">{{ $customer->last_purchase ?? 'N/A' }}</td>
+                                <td>
+                                    <button class="action-btn action-edit" data-id="{{ $customer->id }}" data-name="{{ $customer->name }}" data-email="{{ $customer->email }}" data-phone="{{ $customer->phone }}" aria-label="Edit customer"><i class="bi bi-pencil-square"></i></button>
+                                    <button class="action-btn action-delete" data-id="{{ $customer->id }}" aria-label="Delete customer"><i class="bi bi-trash"></i></button>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Table Footer -->
+            <div class="table-footer">
+                <p class="footer-text">Showing {{ $showingCount }} of {{ $totalCustomers }} customers</p>
+                <nav>
+                    {{ $customers->links('pagination::bootstrap-5') }}
+                </nav>
+            </div>
+        </div>
     </div>
 </main>
 
 <!-- Bootstrap 5 JS Bundle with Popper -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    
+
 <script>
-// Mobile sidebar toggle
-document.getElementById('mobileSidebarToggle').addEventListener('click', function() {
-    document.querySelector('.sidebar').classList.toggle('active');
-});
-
-// Desktop sidebar toggle
-document.getElementById('sidebarToggle').addEventListener('click', function() {
-    document.querySelector('.sidebar').classList.toggle('active');
-});
-
-// Stock indicators - removed theme toggle code since no theme switch exists
-document.querySelectorAll('.table tbody tr').forEach(row => {
-    const stockCell = row.querySelector('td:nth-child(4)');
-    if (!stockCell) return;
-    
-    const stockValue = parseInt(stockCell.textContent);
-    if (isNaN(stockValue)) return;
-    
-    if (stockValue <= 2) {
-        stockCell.classList.add('stock-low');
-    } else if (stockValue <= 5) {
-        stockCell.classList.add('stock-medium');
-    } else {
-        stockCell.classList.add('stock-high');
-    }
-});
- // Toggle active class on click
- const buttons = document.querySelectorAll('.header-btn');
-buttons.forEach(btn => {
-    btn.addEventListener('click', () => {
-        buttons.forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
+    // Mobile sidebar toggle
+    document.getElementById('mobileSidebarToggle').addEventListener('click', function() {
+        document.querySelector('.sidebar').classList.toggle('active');
     });
-});
+
+    // Desktop sidebar toggle
+    document.getElementById('sidebarToggle').addEventListener('click', function() {
+        document.querySelector('.sidebar').classList.toggle('active');
+    });
+
+    // Toggle active class on header buttons
+    const buttons = document.querySelectorAll('.header-btn');
+    buttons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            buttons.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        });
+    });
+
+    // AJAX form submission for adding customer
+    document.querySelector('#addCustomerForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const form = this;
+        const formData = new FormData(form);
+        
+        // Show loading state
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
+        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Adding...';
+        submitBtn.disabled = true;
+
+        fetch(form.action, {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-CSRF-TOKEN': document.querySelector('input[name="_token"]').value,
+                'Accept': 'application/json'
+            }
+        })
+        .then(response => {
+            // Check if response is JSON
+            const contentType = response.headers.get('content-type');
+            if (contentType && contentType.includes('application/json')) {
+                return response.json();
+            } else {
+                return response.text().then(text => {
+                    throw new Error('Server returned non-JSON response: ' + text);
+                });
+            }
+        })
+        .then(data => {
+            if (data.success) {
+                // Show success message
+                const successAlert = document.createElement('div');
+                successAlert.className = 'alert alert-success alert-dismissible fade show mt-3';
+                successAlert.innerHTML = `
+                    ${data.message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                `;
+                document.querySelector('.container-fluid').insertBefore(successAlert, document.querySelector('.inventory-header'));
+                
+                // Close modal and reset form
+                bootstrap.Modal.getInstance(document.getElementById('addCustomerModal')).hide();
+                form.reset();
+                
+                // Reload page after a short delay to see the new customer
+                setTimeout(() => {
+                    window.location.reload();
+                }, 1500);
+            } else {
+                // Show validation errors
+                let errorHtml = '<ul>';
+                for (const field in data.errors) {
+                    data.errors[field].forEach(error => {
+                        errorHtml += `<li>${error}</li>`;
+                    });
+                }
+                errorHtml += '</ul>';
+                
+                alert('Error: ' + errorHtml);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            // Even if there's an error, if the customer was added, we can just reload
+            alert('Customer may have been added successfully. Page will refresh.');
+            setTimeout(() => {
+                window.location.reload();
+            }, 1000);
+        })
+        .finally(() => {
+            // Restore button state
+            submitBtn.innerHTML = originalText;
+            submitBtn.disabled = false;
+        });
+    });
+
+    // Edit customer functionality
+    document.querySelectorAll('.action-edit').forEach(button => {
+        button.addEventListener('click', function() {
+            const customerId = this.getAttribute('data-id');
+            const customerName = this.getAttribute('data-name');
+            const customerEmail = this.getAttribute('data-email');
+            const customerPhone = this.getAttribute('data-phone');
+            
+            // Populate the edit form
+            document.getElementById('edit_customer_id').value = customerId;
+            document.getElementById('edit_fullname').value = customerName;
+            document.getElementById('edit_email').value = customerEmail;
+            document.getElementById('edit_phone').value = customerPhone || '';
+            
+            // Set the form action
+            document.getElementById('editCustomerForm').action = `/admin/customers/${customerId}`;
+            
+            // Show the modal
+            const editModal = new bootstrap.Modal(document.getElementById('editCustomerModal'));
+            editModal.show();
+        });
+    });
+
+    // AJAX form submission for editing customer
+    document.querySelector('#editCustomerForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const form = this;
+        const formData = new FormData(form);
+        const customerId = document.getElementById('edit_customer_id').value;
+        
+        // Show loading state
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
+        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Updating...';
+        submitBtn.disabled = true;
+
+        fetch(form.action, {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-CSRF-TOKEN': document.querySelector('input[name="_token"]').value,
+                'Accept': 'application/json',
+                'X-HTTP-Method-Override': 'PUT'
+            }
+        })
+        .then(response => {
+            const contentType = response.headers.get('content-type');
+            if (contentType && contentType.includes('application/json')) {
+                return response.json();
+            } else {
+                return response.text().then(text => {
+                    throw new Error('Server returned non-JSON response: ' + text);
+                });
+            }
+        })
+        .then(data => {
+            if (data.success) {
+                // Show success message
+                const successAlert = document.createElement('div');
+                successAlert.className = 'alert alert-success alert-dismissible fade show mt-3';
+                successAlert.innerHTML = `
+                    ${data.message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                `;
+                document.querySelector('.container-fluid').insertBefore(successAlert, document.querySelector('.inventory-header'));
+                
+                // Close modal
+                bootstrap.Modal.getInstance(document.getElementById('editCustomerModal')).hide();
+                
+                // Reload page after a short delay to see the updated customer
+                setTimeout(() => {
+                    window.location.reload();
+                }, 1500);
+            } else {
+                // Show validation errors
+                let errorHtml = '<ul>';
+                for (const field in data.errors) {
+                    data.errors[field].forEach(error => {
+                        errorHtml += `<li>${error}</li>`;
+                    });
+                }
+                errorHtml += '</ul>';
+                
+                alert('Error: ' + errorHtml);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('An error occurred while updating the customer.');
+        })
+        .finally(() => {
+            // Restore button state
+            submitBtn.innerHTML = originalText;
+            submitBtn.disabled = false;
+        });
+    });
+
+    // Delete customer functionality
+    document.querySelectorAll('.action-delete').forEach(button => {
+        button.addEventListener('click', function() {
+            const customerId = this.getAttribute('data-id');
+            
+            // Set the customer ID in the delete form
+            document.getElementById('delete_customer_id').value = customerId;
+            
+            // Set the form action
+document.getElementById('deleteCustomerForm').action = `/admin/customers/${customerId}`;            
+            // Show the modal
+            const deleteModal = new bootstrap.Modal(document.getElementById('deleteCustomerModal'));
+            deleteModal.show();
+        });
+    });
+
+    // Confirm delete action
+    document.getElementById('confirmDelete').addEventListener('click', function() {
+        const form = document.getElementById('deleteCustomerForm');
+        const customerId = document.getElementById('delete_customer_id').value;
+        
+        // Show loading state
+        const deleteBtn = this;
+        const originalText = deleteBtn.innerHTML;
+        deleteBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Deleting...';
+        deleteBtn.disabled = true;
+
+        fetch(form.action, {
+            method: 'POST',
+            body: new FormData(form),
+            headers: {
+                'X-CSRF-TOKEN': document.querySelector('input[name="_token"]').value,
+                'Accept': 'application/json',
+                'X-HTTP-Method-Override': 'DELETE'
+            }
+        })
+        .then(response => {
+            const contentType = response.headers.get('content-type');
+            if (contentType && contentType.includes('application/json')) {
+                return response.json();
+            } else {
+                return response.text().then(text => {
+                    throw new Error('Server returned non-JSON response: ' + text);
+                });
+            }
+        })
+        .then(data => {
+            if (data.success) {
+                // Show success message
+                const successAlert = document.createElement('div');
+                successAlert.className = 'alert alert-success alert-dismissible fade show mt-3';
+                successAlert.innerHTML = `
+                    ${data.message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                `;
+                document.querySelector('.container-fluid').insertBefore(successAlert, document.querySelector('.inventory-header'));
+                
+                // Close modal
+                bootstrap.Modal.getInstance(document.getElementById('deleteCustomerModal')).hide();
+                
+                // Reload page after a short delay to see the updated list
+                setTimeout(() => {
+                    window.location.reload();
+                }, 1500);
+            } else {
+                alert('Error: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('An error occurred while deleting the customer.');
+        })
+        .finally(() => {
+            // Restore button state
+            deleteBtn.innerHTML = originalText;
+            deleteBtn.disabled = false;
+        });
+    });
 </script>
 </body>
 </html>
