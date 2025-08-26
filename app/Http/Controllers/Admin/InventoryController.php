@@ -1,0 +1,242 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\InventoryItem;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
+
+class InventoryController extends Controller
+{
+    public function index(Request $request)
+    {
+        $query = InventoryItem::query();
+
+        // Search by item_name or sku
+        if ($search = $request->query('search')) {
+            $query->where(function ($q) use ($search) {
+                $q->where('item_name', 'like', "%{$search}%")
+                  ->orWhere('sku', 'like', "%{$search}%");
+            });
+        }
+
+        // Filter by category
+        if ($category = $request->query('category')) {
+            $query->where('category', $category);
+        }
+
+        $items = $query->paginate(10);
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'data' => $items->items(),
+                'total' => $items->total(),
+                'links' => $items->links('pagination::bootstrap-5')->toHtml(),
+            ]);
+        }
+
+        return view('inventory.index', compact('items'));
+    }
+
+    public function store(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'item_name' => 'required|string|max:255',
+            'category' => 'required|string|in:Rings,Necklaces,Bracelets,Earrings',
+            'stock' => 'required|integer|min:0',
+            'price' => 'required|numeric|min:0',
+            'supplier' => 'nullable|string|max:255',
+        ]);
+
+        if ($validator->fails()) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'errors' => $validator->errors(),
+                ], 422);
+            }
+            return redirect()->back()->withErrors($validator)->withInput();
+        }
+
+        // Generate a unique SKU
+        do {
+            $sku = 'JWL-' . Str::upper(Str::random(6));
+        } while (InventoryItem::where('sku', $sku)->exists());
+
+        $item = InventoryItem::create([
+            'sku' => $sku,
+            'item_name' => $request->item_name,
+            'category' => $request->category,
+            'stock' => $request->stock,
+            'price' => $request->price,
+            'supplier' => $request->supplier ?? null,
+        ]);
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Item added successfully!',
+                'item' => $item,
+            ]);
+        }
+
+        return redirect()->route('admin.inventory.index')->with('success', 'Item added successfully!');
+    }
+
+    public function edit(InventoryItem $inventory)
+    {
+        return view('admin.inventory.edit', compact('inventory'));
+    }
+
+    public function update(Request $request, InventoryItem $inventory)
+    {
+        $validator = Validator::make($request->all(), [
+            'item_name' => 'required|string|max:255',
+            'category' => 'required|string|in:Rings,Necklaces,Bracelets,Earrings',
+            'stock' => 'required|integer|min:0',
+            'price' => 'required|numeric|min:0',
+            'supplier' => 'nullable|string|max:255',
+        ]);
+
+        if ($validator->fails()) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'errors' => $validator->errors(),
+                ], 422);
+            }
+            return redirect()->back()->withErrors($validator)->withInput();
+        }
+
+        $inventory->update([
+            'item_name' => $request->item_name,
+            'category' => $request->category,
+            'stock' => $request->stock,
+            'price' => $request->price,
+            'supplier' => $request->supplier ?? null,
+        ]);
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Item updated successfully!',
+                'item' => $inventory,
+            ]);
+        }
+
+        return redirect()->route('admin.inventory.index')->with('success', 'Item updated successfully!');
+    }
+
+    public function destroy(InventoryItem $inventory)
+    {
+        try {
+            $inventory->delete();
+            return response()->json([
+                'success' => true,
+                'message' => 'Item deleted successfully!',
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to delete item: ' . $e->getMessage(),
+            ], 500);
+        }
+    }
+
+    public function export()
+    {
+        try {
+            $items = InventoryItem::all();
+            $csv = fopen('php://temp', 'w+');
+            fputcsv($csv, ['SKU', 'Item', 'Category', 'Stock', 'Price', 'Supplier']);
+            foreach ($items as $item) {
+                fputcsv($csv, [
+                    $item->sku,
+                    $item->item_name,
+                    $item->category,
+                    $item->stock,
+                    $item->price,
+                    $item->supplier ?? 'N/A',
+                ]);
+            }
+            rewind($csv);
+            $csvContent = stream_get_contents($csv);
+            fclose($csv);
+
+            return response($csvContent, 200, [
+                'Content-Type' => 'text/csv',
+                'Content-Disposition' => 'attachment; filename="jewellery_inventory.csv"',
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to export inventory: ' . $e->getMessage(),
+            ], 500);
+        }
+    }
+
+    public function import(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'import_file' => 'required|file|mimes:csv,txt|max:2048',
+        ]);
+
+        if ($validator->fails()) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'errors' => $validator->errors(),
+                ], 422);
+            }
+            return redirect()->back()->withErrors($validator)->withInput();
+        }
+
+        try {
+            $file = $request->file('import_file');
+            $csv = array_map('str_getcsv', file($file->getRealPath()));
+            $header = array_shift($csv); // Remove header row
+
+            if ($header !== ['SKU', 'Item', 'Category', 'Stock', 'Price', 'Supplier']) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Invalid CSV format. Expected headers: SKU, Item, Category, Stock, Price, Supplier',
+                ], 422);
+            }
+
+            foreach ($csv as $row) {
+                if (count($row) < 5) continue; // Skip incomplete rows
+                $sku = $row[0];
+                if (InventoryItem::where('sku', $sku)->exists()) {
+                    $sku = 'JWL-' . Str::upper(Str::random(6));
+                }
+                InventoryItem::create([
+                    'sku' => $sku,
+                    'item_name' => $row[1],
+                    'category' => in_array($row[2], ['Rings', 'Necklaces', 'Bracelets', 'Earrings']) ? $row[2] : null,
+                    'stock' => (int)$row[3],
+                    'price' => (float)$row[4],
+                    'supplier' => $row[5] ?? null,
+                ]);
+            }
+
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Inventory imported successfully!',
+                ]);
+            }
+            return redirect()->route('admin.inventory.index')->with('success', 'Inventory imported successfully!');
+        } catch (\Exception $e) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Failed to import inventory: ' . $e->getMessage(),
+                ], 500);
+            }
+            return redirect()->back()->with('error', 'Failed to import inventory: ' . $e->getMessage());
+        }
+    }
+}
