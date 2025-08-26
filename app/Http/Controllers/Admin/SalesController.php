@@ -1,0 +1,181 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Sale;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Carbon;
+
+class SalesController extends Controller
+{
+    public function index(Request $request)
+    {
+        $status = $request->query('status');
+        $search = $request->query('search');
+        $dateFilter = $request->query('date_filter');
+
+        $query = Sale::query();
+
+        if ($status && $status !== 'All Statuses') {
+            $query->where('status', $status);
+        }
+
+        if ($search) {
+            $query->where(function ($q) use ($search) {
+                $q->where('order_id', 'LIKE', "%{$search}%")
+                  ->orWhere('customer', 'LIKE', "%{$search}%")
+                  ->orWhere('items', 'LIKE', "%{$search}%");
+            });
+        }
+
+        if ($dateFilter && $dateFilter !== 'All Time') {
+            if ($dateFilter === 'Last 30 Days') {
+                $query->where('date', '>=', Carbon::now()->subDays(30));
+            } elseif ($dateFilter === 'Last 7 Days') {
+                $query->where('date', '>=', Carbon::now()->subDays(7));
+            } elseif ($dateFilter === 'Today') {
+                $query->whereDate('date', Carbon::today());
+            }
+        }
+
+        $sales = $query->paginate(10);
+
+        return view('sales.index', compact('sales'));
+    }
+
+    public function store(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'customer' => 'required|string|max:255',
+            'date' => 'required|date',
+            'items' => 'required|string',
+            'total' => 'required|numeric|min:0',
+            'payment' => 'required|string|in:PayPal,Credit Card,Cash',
+            'status' => 'required|string|in:Completed,Pending,Cancelled',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'errors' => $validator->errors(),
+            ], 422);
+        }
+
+        // Generate unique order_id
+        $lastSale = Sale::latest('id')->first();
+        $nextId = $lastSale ? $lastSale->id + 1 : 1;
+        $orderId = 'ORD' . str_pad($nextId, 4, '0', STR_PAD_LEFT);
+
+        $sale = Sale::create([
+            'order_id' => $orderId,
+            'customer' => $request->customer,
+            'date' => $request->date,
+            'items' => $request->items,
+            'total' => $request->total,
+            'payment' => $request->payment,
+            'status' => $request->status,
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'sale' => $sale,
+            'message' => 'Sale added successfully!',
+        ]);
+    }
+
+    public function update(Request $request, Sale $sale)
+    {
+        $validator = Validator::make($request->all(), [
+            'customer' => 'required|string|max:255',
+            'date' => 'required|date',
+            'items' => 'required|string',
+            'total' => 'required|numeric|min:0',
+            'payment' => 'required|string|in:PayPal,Credit Card,Cash',
+            'status' => 'required|string|in:Completed,Pending,Cancelled',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'errors' => $validator->errors(),
+            ], 422);
+        }
+
+        $sale->update([
+            'customer' => $request->customer,
+            'date' => $request->date,
+            'items' => $request->items,
+            'total' => $request->total,
+            'payment' => $request->payment,
+            'status' => $request->status,
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'sale' => $sale,
+            'message' => 'Sale updated successfully!',
+        ]);
+    }
+
+    public function destroy(Sale $sale)
+    {
+        $sale->delete();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Sale deleted successfully!',
+        ]);
+    }
+
+    public function edit(Sale $sale)
+    {
+        return response()->json([
+            'success' => true,
+            'sale' => $sale,
+        ]);
+    }
+
+    public function stats()
+    {
+        $totalSales = Sale::where('status', 'Completed')->sum('total');
+        $totalOrders = Sale::count();
+        $pendingSales = Sale::where('status', 'Pending')->sum('total');
+
+        return response()->json([
+            'total_sales' => number_format($totalSales, 0),
+            'total_orders' => $totalOrders,
+            'pending_sales' => number_format($pendingSales, 0),
+        ]);
+    }
+
+    public function export()
+    {
+        $sales = Sale::all();
+        $csvFileName = 'sales_export.csv';
+        $headers = [
+            'Content-Type' => 'text/csv',
+            'Content-Disposition' => "attachment; filename=\"$csvFileName\"",
+        ];
+
+        $handle = fopen('php://output', 'w');
+        fputcsv($handle, ['Order ID', 'Customer', 'Date', 'Items', 'Total', 'Payment', 'Status']);
+
+        foreach ($sales as $sale) {
+            fputcsv($handle, [
+                $sale->order_id,
+                $sale->customer,
+                $sale->date->format('Y-m-d'),
+                $sale->items,
+                number_format($sale->total, 2),
+                $sale->payment,
+                $sale->status,
+            ]);
+        }
+
+        fclose($handle);
+        return response()->streamDownload(function() {}, $csvFileName, $headers);
+    }
+    
+}

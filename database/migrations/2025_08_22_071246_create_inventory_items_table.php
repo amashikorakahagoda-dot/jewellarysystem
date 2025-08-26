@@ -6,31 +6,21 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     *
-     * @return void
-     */
-    public function up()
+    public function up(): void
     {
         Schema::create('inventory_items', function (Blueprint $table) {
             $table->id();
             $table->string('sku')->unique();
-            $table->string('name');
+            $table->string('item_name');
             $table->string('category');
             $table->integer('stock');
-            $table->decimal('price', 10, 2);
-            $table->string('supplier');
+            $table->decimal('price', 8, 2);
+            $table->string('supplier')->nullable();
             $table->timestamps();
         });
     }
 
-    /**
-     * Reverse the migrations.
-     *
-     * @return void
-     */
-    public function down()
+    public function down(): void
     {
         Schema::dropIfExists('inventory_items');
     }
