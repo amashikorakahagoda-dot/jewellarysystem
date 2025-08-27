@@ -208,6 +208,7 @@
     </style>
 </head>
 <body>
+
 <!-- Mobile Topbar -->
 <div class="mobile-topbar">
     <div class="d-flex align-items-center">
@@ -312,6 +313,26 @@
         </div>
         <div class="card mt-3">
             <div class="card-body">
+
+                <!-- GLOBAL ERROR MESSAGES -->
+                @if(session('success'))
+                    <div class="alert alert-success">{{ session('success') }}</div>
+                @endif
+
+                @if(session('error'))
+                    <div class="alert alert-danger">{{ session('error') }}</div>
+                @endif
+
+                @if ($errors->any())
+                    <div class="alert alert-danger">
+                        <ul class="mb-0">
+                            @foreach ($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+
                 <form action="{{ route('accounts.update', $customer->id) }}" method="POST">
                     @csrf
                     @method('PUT')
