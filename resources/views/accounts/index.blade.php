@@ -881,7 +881,12 @@
 
     <div class="d-flex align-items-center ms-auto gap-2 gap-lg-3">
         <form class="d-flex w-100 w-md-auto d-mobile-none">
-          
+                                       <div class="search-container" style="position: relative; display: inline-block;">
+    <input type="text" name="search" class="form-control form-control-sm" id="searchInput"
+           placeholder="Search customer..."
+           value="{{ request()->query('search') }}"
+           style="background-color: #070c17ff; color: #fff; border: 1px solid #333; padding: 5px 5px 5px 28px; border-radius: 5px; width: 200px;">
+</div>
         </form>
         <div class="topbar-icon position-relative" style="background: none;">
             <i class="bi bi-bell fs-5 text-white"></i>
@@ -924,7 +929,10 @@
                     </button>
                 </a>
             </div>
-        </div>
+          <!-- Horizontal Line Divider -->
+    <div style="border-top: 1px solid #444; padding: 3px 10px;"></div>
+
+    
 
         <!-- Success/Error Messages -->
         @if (session('success'))
@@ -1063,22 +1071,35 @@
             </div>
         </div>
 
-        <!-- Customer Table Container -->
-        <div class="customer-table-container mt-3">
-            <!-- Table Header -->
-            <div class="customer-table-header d-flex justify-content-between align-items-center">
-                <h5 class="customer-table-title mb-0">Customer Accounts</h5>
-                <div class="table-controls">
-                    <input type="text" class="search-input" placeholder="Search customers...">
-                    <button class="filter-btn">
-                        <i class="bi bi-funnel"></i>
-                    </button>
-                    <button class="add-customer-btn" data-bs-toggle="modal" data-bs-target="#addCustomerModal">
-                        <i class="bi bi-plus"></i> Add Customer
-                    </button>
-                </div>
-            </div>
+      <!-- Customer Accounts Section -->
+<div class="d-flex justify-content-between align-items-center gap-3 mt-4" style="max-width: 100%;">
 
+    <!-- Section Title -->
+    <h5 class="text-white mb-0">Customer Accounts</h5>
+
+   
+<div class="d-flex align-items-center" style="gap: 5px;"> <!-- gap eka adu karala -->
+
+    <!-- Search Bar -->
+<div style="width: 200px; padding: 2px; border-radius: 2px;">
+    <input type="text" id="searchBox" class="form-control form-control-sm text-white" 
+           placeholder="Search customer..." 
+           style="min-width: 150px; background-color:#000; border: 1px solid #444; color: #fff;">
+</div>
+
+  <!-- Icon Button with centered icon -->
+<button class="btn d-flex align-items-center justify-content-center" 
+        style="background-color: #000; color: #fff; border: 1px solid #444; padding: 7px; border-radius: 7px;"> 
+     <i class="bi bi-funnel"></i> <!-- ms-2 remove karala -->
+</button>
+
+<!-- Add Customer Button -->
+<button class="btn d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#addCustomerModal"
+        style="background-color: #ffc107; color: #000; border: none; padding: 7px 12px; border-radius: 7px; white-space: nowrap;">
+    <i class="bi bi-plus ms-1"></i> Add Customer
+</button>
+    </div>
+    </div>
             <!-- Table -->
             <div class="table-responsive">
                 <table class="customer-table">
@@ -1122,12 +1143,12 @@
             </div>
 
             <!-- Table Footer -->
-            <div class="table-footer">
-                <p class="footer-text">Showing {{ $showingCount }} of {{ $totalCustomers }} customers</p>
-                <nav>
-                    {{ $customers->links('pagination::bootstrap-5') }}
-                </nav>
-            </div>
+                 <div class="d-flex justify-content-between align-items-center flex-wrap mt-3">
+       <p class="footer-text">Showing {{ $showingCount }} of {{ $totalCustomers }} customers</p>
+        <nav>
+           {{ $customers->links('pagination::bootstrap-5') }}
+        </nav>
+      </div>
         </div>
     </div>
 </main>
@@ -1408,6 +1429,15 @@ document.getElementById('deleteCustomerForm').action = `/admin/customers/${custo
             deleteBtn.disabled = false;
         });
     });
+
+    //search
+    document.getElementById('searchBox').addEventListener('keyup', function () {
+    let value = this.value.toLowerCase();
+    document.querySelectorAll('.customer-table tbody tr').forEach(function (row) {
+        let text = row.innerText.toLowerCase();
+        row.style.display = text.includes(value) ? '' : 'none';
+    });
+});
 </script>
 </body>
 </html>

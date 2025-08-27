@@ -522,6 +522,7 @@
     </div>
 </div>
 
+
     <!-- Main Content -->
     <div class="main-content flex-grow-1">
       <!-- Add Product Card -->
