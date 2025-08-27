@@ -519,10 +519,13 @@
     </div>
     <div class="d-flex align-items-center ms-auto gap-2 gap-lg-3">
         <form class="d-flex w-100 w-md-auto d-mobile-none">
-            <div class="search-container">
-                <i class="bi bi-search"></i>
-                <input type="text" class="form-control form-control-sm" id="searchInput" placeholder="Search inventory..." value="{{ request()->query('search') }}" style="background-color: #070c17ff; color: #fff; border: 1px solid #333; padding: 5px; border-radius: 5px; min-width: 150px;">
-            </div>
+                             <div class="search-container" style="position: relative; display: inline-block;">
+    <i class="bi bi-search" style="position: absolute; left: 8px; top: 50%; transform: translateY(-50%); color: #aaa;"></i>
+    <input type="text" name="search" class="form-control form-control-sm" id="searchInput"
+           placeholder="Search inventory..."
+           value="{{ request()->query('search') }}"
+           style="background-color: #070c17ff; color: #fff; border: 1px solid #333; padding: 5px 5px 5px 28px; border-radius: 5px; width: 200px;">
+</div>
         </form>
         <div class="topbar-icon position-relative" style="background: none;">
             <i class="bi bi-bell fs-5 text-white"></i>
@@ -595,10 +598,14 @@
             <div class="d-flex align-items-center justify-content-between gap-2 mt-4 search-categories-container" style="max-width: 800px; width: 100%;">
                 <div class="d-flex align-items-center gap-2">
                     <form id="searchForm" action="{{ route('admin.inventory.index') }}" method="GET" class="d-flex align-items-center gap-2">
-                        <div class="search-container">
-                            <i class="bi bi-search"></i>
-                            <input type="text" name="search" class="form-control form-control-sm" id="searchInput" placeholder="Search inventory..." value="{{ request()->query('search') }}" style="background-color: #070c17ff; color: #fff; border: 1px solid #333; padding: 5px; border-radius: 5px; width: 200px;">
-                        </div>
+                        <div class="search-container" style="position: relative; display: inline-block;">
+    <i class="bi bi-search" style="position: absolute; left: 8px; top: 50%; transform: translateY(-50%); color: #aaa;"></i>
+    <input type="text" name="search" class="form-control form-control-sm" id="searchInput"
+           placeholder="Search inventory..."
+           value="{{ request()->query('search') }}"
+           style="background-color: #070c17ff; color: #fff; border: 1px solid #333; padding: 5px 5px 5px 28px; border-radius: 5px; width: 200px;">
+</div>
+
                         <div class="dropdown">
                             <button class="btn dropdown-toggle d-flex align-items-center" type="button" id="categoryDropdown" data-bs-toggle="dropdown" aria-expanded="false" style="background-color: #070c17ff; color: #fff; border: none; padding: 7px 12px; border-radius: 7px;">
                                 <span id="categoryText">{{ request()->query('category', 'All Categories') }}</span> <i class="bi bi-funnel ms-1"></i>
@@ -620,7 +627,7 @@
                     <span id="itemsCount">{{ $items->total() }} items found</span>
                 </div>
             </div>
-        </div>
+        
 
         <!-- Inventory Table -->
         <div class="card">
@@ -900,22 +907,21 @@ document.getElementById('sidebarToggle').addEventListener('click', function() {
 // Toast functions
 function showSuccessToast(message) {
     document.getElementById('toastMessage').textContent = message;
-    const toast = new bootstrap.Toast(document.getElementById('successToast'));
-    toast.show();
+    new bootstrap.Toast(document.getElementById('successToast')).show();
 }
 function showErrorToast(message) {
     document.getElementById('errorToastMessage').textContent = message;
-    const toast = new bootstrap.Toast(document.getElementById('errorToast'));
-    toast.show();
+    new bootstrap.Toast(document.getElementById('errorToast')).show();
 }
 
 // Clear form validation errors
 function clearFormErrors(formId) {
     const form = document.getElementById(formId);
+    if (!form) return;
     const errorContainer = form.querySelector('.alert-danger');
     const errorList = form.querySelector('.alert-danger ul');
-    errorContainer.classList.add('d-none');
-    errorList.innerHTML = '';
+    if (errorContainer) errorContainer.classList.add('d-none');
+    if (errorList) errorList.innerHTML = '';
     form.querySelectorAll('.form-control, .form-select').forEach(field => {
         field.classList.remove('is-invalid');
         const feedback = field.nextElementSibling;
@@ -928,10 +934,11 @@ function clearFormErrors(formId) {
 // Display form validation errors
 function displayFormErrors(formId, errors) {
     const form = document.getElementById(formId);
+    if (!form) return;
     const errorContainer = form.querySelector('.alert-danger');
     const errorList = form.querySelector('.alert-danger ul');
-    errorContainer.classList.remove('d-none');
-    errorList.innerHTML = '';
+    if (errorContainer) errorContainer.classList.remove('d-none');
+    if (errorList) errorList.innerHTML = '';
     Object.keys(errors).forEach(field => {
         const fieldElement = form.querySelector(`[name="${field}"]`);
         if (fieldElement) {
@@ -944,63 +951,20 @@ function displayFormErrors(formId, errors) {
         errors[field].forEach(error => {
             const li = document.createElement('li');
             li.textContent = error;
-            errorList.appendChild(li);
+            if (errorList) errorList.appendChild(li);
         });
     });
 }
 
-// Search and filter functionality
-let searchTimeout;
-document.getElementById('searchInput').addEventListener('input', function() {
-    clearTimeout(searchTimeout);
-    searchTimeout = setTimeout(fetchInventory, 300);
-});
-document.querySelectorAll('#categoryDropdown + .dropdown-menu .dropdown-item').forEach(item => {
-    item.addEventListener('click', function(e) {
-        e.preventDefault();
-        const category = this.getAttribute('data-category');
-        document.getElementById('categoryText').textContent = category || 'All Categories';
-        fetchInventory();
-    });
-});
-
-// Fetch inventory data with search and filter
-function fetchInventory(page = 1) {
-    const search = document.getElementById('searchInput').value;
-    const category = document.getElementById('categoryText').textContent === 'All Categories' ? '' : document.getElementById('categoryText').textContent;
-    const url = new URL('{{ route("admin.inventory.index") }}');
-    url.searchParams.append('search', search);
-    url.searchParams.append('category', category);
-    url.searchParams.append('page', page);
-
-    fetch(url, {
-        headers: {
-            'Accept': 'application/json',
-            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
-        }
-    })
-    .then(response => {
-        if (!response.ok) {
-            return response.json().then(err => {
-                throw new Error(err.message || `HTTP error! Status: ${response.status}`);
-            });
-        }
-        return response.json();
-    })
-    .then(data => {
-        updateInventoryTable(data);
-    })
-    .catch(error => {
-        console.error('Error fetching inventory:', error);
-        showErrorToast('Failed to load inventory: ' + error.message);
-    });
-}
-
+// --------------------
 // Update inventory table
-function updateInventoryTable(data) {
+// --------------------
+window.updateInventoryTable = function(data) {
     const tbody = document.getElementById('inventoryTableBody');
+    if (!tbody) return;
+
     tbody.innerHTML = '';
-    if (data.data.length === 0) {
+    if (!data.data || data.data.length === 0) {
         tbody.innerHTML = `
             <tr>
                 <td colspan="7" class="text-center text-muted py-4">
@@ -1017,16 +981,11 @@ function updateInventoryTable(data) {
                 <tr data-id="${item.id}">
                     <td class="text-light-gray">${item.sku}</td>
                     <td class="item-with-icon" style="color: white;">
-                        <span class="item-icon-wrapper">
-                            <i class="bi bi-box"></i>
-                        </span>
+                        <span class="item-icon-wrapper"><i class="bi bi-box"></i></span>
                         ${item.item_name}
                     </td>
                     <td class="text-light-gray d-none d-md-table-cell">${item.category}</td>
-                    <td>
-                        <span class="${stockClass}">${item.stock}</span>
-                        ${lowStockButton}
-                    </td>
+                    <td><span class="${stockClass}">${item.stock}</span> ${lowStockButton}</td>
                     <td style="color: white;">$${parseFloat(item.price).toFixed(2)}</td>
                     <td class="text-light-gray d-none d-md-table-cell">${item.supplier || 'N/A'}</td>
                     <td class="text-end">
@@ -1041,80 +1000,43 @@ function updateInventoryTable(data) {
             `;
         });
     }
+
+    // Pagination info
     document.getElementById('paginationInfo').textContent = `Showing ${data.data.length} of ${data.total} items`;
     document.getElementById('itemsCount').textContent = `${data.total} items found`;
-    document.getElementById('paginationLinks').innerHTML = data.links;
-}
+    document.getElementById('paginationLinks').innerHTML = data.links || '';
+};
 
-// Delete item
-function deleteItem(id) {
-    if (!id || isNaN(id) || id <= 0) {
-        console.error('Invalid item ID:', id);
-        showErrorToast('Invalid item ID');
-        return;
-    }
-    if (confirm('Are you sure you want to delete this item?')) {
-        const url = `{{ route('admin.inventory.destroy', ':id') }}`.replace(':id', id);
-        fetch(url, {
-            method: 'DELETE',
-            headers: {
-                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
-                'Accept': 'application/json'
-            }
-        })
-        .then(response => {
-            if (!response.ok) {
-                return response.json().then(err => {
-                    throw new Error(err.message || `HTTP error! Status: ${response.status}`);
-                });
-            }
-            return response.json();
-        })
-        .then(data => {
-            if (data.success) {
-                document.querySelector(`tr[data-id="${id}"]`)?.remove();
-                showSuccessToast(data.message || 'Item deleted successfully');
-                fetchInventory(); // Refresh table
-            } else {
-                showErrorToast(data.message || 'Failed to delete item');
-            }
-        })
-        .catch(error => {
-            console.error('Error deleting item:', error);
-            showErrorToast('Failed to delete item: ' + error.message);
-        });
-    }
-}
+// --------------------
+// Fetch inventory table
+// --------------------
+window.fetchInventory = function(page = 1) {
+    const search = document.getElementById('searchInput')?.value || '';
+    const category = document.getElementById('categoryText')?.textContent === 'All Categories' ? '' : document.getElementById('categoryText')?.textContent || '';
+    const url = new URL('{{ route("admin.inventory.index") }}', window.location.origin);
+    url.searchParams.append('search', search);
+    url.searchParams.append('category', category);
+    url.searchParams.append('page', page);
 
-// Export items
-function exportItems() {
-    fetch('{{ route("admin.inventory.export") }}')
-    .then(response => {
-        if (!response.ok) {
-            return response.json().then(err => {
-                throw new Error(err.message || `HTTP error! Status: ${response.status}`);
-            });
+    fetch(url, {
+        headers: {
+            'Accept': 'application/json',
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
         }
-        return response.blob();
     })
-    .then(blob => {
-        const url = window.URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = 'jewellery_inventory.csv';
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        window.URL.revokeObjectURL(url);
-        showSuccessToast('Inventory exported successfully');
+    .then(response => response.json())
+    .then(data => {
+        window.updateInventoryTable(data); // call global function
     })
     .catch(error => {
-        console.error('Export error:', error);
-        showErrorToast('Failed to export inventory: ' + error.message);
+        console.error('Error fetching inventory:', error);
+        showErrorToast('Failed to load inventory: ' + error.message);
     });
-}
+};
 
-// Handle form submissions (Add and Edit)
+// --------------------
+// Add/Save item AJAX
+// --------------------
 document.getElementById('addItemForm').addEventListener('submit', function(e) {
     e.preventDefault();
     const form = this;
@@ -1126,33 +1048,23 @@ document.getElementById('addItemForm').addEventListener('submit', function(e) {
     submitBtn.classList.add('btn-loading');
 
     const formData = new FormData(form);
+
     fetch(form.action, {
         method: 'POST',
         body: formData,
-        headers: {
-            'Accept': 'application/json'
-        }
+        headers: { 'Accept': 'application/json' }
     })
-    .then(response => {
-        if (!response.ok) {
-            return response.json().then(err => {
-                throw new Error(err.message || `HTTP error! Status: ${response.status}`);
-            });
-        }
-        return response.json();
-    })
+    .then(response => response.json())
     .then(data => {
         if (data.success) {
             bootstrap.Modal.getInstance(document.getElementById('addItemModal')).hide();
             form.reset();
             clearFormErrors('addItemForm');
             showSuccessToast(data.message || 'Item added successfully');
-            fetchInventory();
+            window.fetchInventory(); // refresh table
         } else {
             showErrorToast(data.message || 'Failed to add item');
-            if (data.errors) {
-                displayFormErrors('addItemForm', data.errors);
-            }
+            if (data.errors) displayFormErrors('addItemForm', data.errors);
         }
     })
     .catch(error => {
@@ -1166,82 +1078,71 @@ document.getElementById('addItemForm').addEventListener('submit', function(e) {
     });
 });
 
-// Handle edit form submissions
-document.querySelectorAll('[id^="editItemForm"]').forEach(form => {
-    form.addEventListener('submit', function(e) {
-        e.preventDefault();
-        const formId = this.id;
-        const submitBtn = this.querySelector(`#${formId.replace('Form', 'SubmitBtn')}`);
-        const originalText = submitBtn.textContent;
-        clearFormErrors(formId);
-        submitBtn.disabled = true;
-        submitBtn.textContent = 'Updating...';
-        submitBtn.classList.add('btn-loading');
-
-        const formData = new FormData(this);
-        fetch(this.action, {
-            method: 'POST',
-            body: formData,
-            headers: {
-                'Accept': 'application/json'
-            }
-        })
-        .then(response => {
-            if (!response.ok) {
-                return response.json().then(err => {
-                    throw new Error(err.message || `HTTP error! Status: ${response.status}`);
-                });
-            }
-            return response.json();
-        })
-        .then(data => {
-            if (data.success) {
-                bootstrap.Modal.getInstance(document.querySelector(`#${formId.replace('Form', '')}`)).hide();
-                clearFormErrors(formId);
-                showSuccessToast(data.message || 'Item updated successfully');
-                fetchInventory();
-            } else {
-                showErrorToast(data.message || 'Failed to update item');
-                if (data.errors) {
-                    displayFormErrors(formId, data.errors);
-                }
-            }
-        })
-        .catch(error => {
-            console.error('Error updating item:', error);
-            showErrorToast('Failed to update item: ' + error.message);
-        })
-        .finally(() => {
-            submitBtn.disabled = false;
-            submitBtn.textContent = originalText;
-            submitBtn.classList.remove('btn-loading');
-        });
-    });
-});
-
-// Stock indicators
-document.addEventListener('DOMContentLoaded', function() {
-    fetchInventory();
-    document.querySelectorAll('.table tbody tr').forEach(row => {
-        updateStockIndicators(row);
-    });
-});
-
-// Update stock indicators
-function updateStockIndicators(row) {
-    const stockCell = row.querySelector('td:nth-child(4)');
-    if (!stockCell) return;
-    const stockValue = parseInt(stockCell.textContent);
-    if (isNaN(stockValue)) return;
-    stockCell.querySelector('span').classList.remove('text-danger', 'text-warning', 'text-success', 'fw-bold');
-    if (stockValue <= 2) {
-        stockCell.querySelector('span').classList.add('text-danger', 'fw-bold');
-    } else if (stockValue <= 5) {
-        stockCell.querySelector('span').classList.add('text-warning', 'fw-bold');
-    } else {
-        stockCell.querySelector('span').classList.add('text-success', 'fw-bold');
+// --------------------
+// Delete item
+// --------------------
+window.deleteItem = function(id) {
+    if (!id || isNaN(id) || id <= 0) {
+        showErrorToast('Invalid item ID');
+        return;
     }
-}
+
+    if (!confirm('Are you sure you want to delete this item?')) return;
+
+    // Use data attribute or Blade route placeholder
+    const url = `{{ route('admin.inventory.destroy', ':id') }}`.replace(':id', id);
+
+    fetch(url, {
+        method: 'DELETE',
+        headers: {
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+            'Accept': 'application/json'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            document.querySelector(`tr[data-id="${id}"]`)?.remove();
+            showSuccessToast(data.message || 'Item deleted successfully');
+            window.fetchInventory(); // Refresh table
+        } else {
+            showErrorToast(data.message || 'Failed to delete item');
+        }
+    })
+    .catch(error => {
+        console.error('Error deleting item:', error);
+        showErrorToast('Failed to delete item: ' + error.message);
+    });
+};
+
+// --------------------
+// Export items
+// --------------------
+window.exportItems = function() {
+    const url = '{{ route("admin.inventory.export") }}';
+
+    fetch(url)
+    .then(response => {
+        if (!response.ok) throw new Error('Network response was not ok');
+        return response.blob();
+    })
+    .then(blob => {
+        const link = document.createElement('a');
+        const fileUrl = window.URL.createObjectURL(blob);
+        link.href = fileUrl;
+        link.download = 'jewellery_inventory.csv';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        window.URL.revokeObjectURL(fileUrl);
+        showSuccessToast('Inventory exported successfully');
+    })
+    .catch(error => {
+        console.error('Export error:', error);
+        showErrorToast('Failed to export inventory: ' + error.message);
+    });
+};
 </script>
+
 </body>
 </html>

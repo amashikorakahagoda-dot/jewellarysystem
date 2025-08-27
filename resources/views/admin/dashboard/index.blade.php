@@ -79,7 +79,7 @@ body {
     top: 0;
     right: 0;
     left: var(--sidebar-width);
-    background-color: #121212;
+    background-color: #000000ff;
     z-index: 999;
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
     display: flex;
@@ -150,7 +150,7 @@ body {
 }
 .table thead th {
     border-bottom: 2px solid #2a2a2a;
-    color: #f1c40f;
+    color: #575757ff;
     font-weight: 600;
 }
 .table tbody tr {
@@ -160,6 +160,26 @@ body {
     background-color: rgba(255, 255, 255, 0.05);
 }
 
+.custom-table-header th {
+    background-color: #000; /* black */
+    color: #848484ff; /* white text */
+}
+/* Button outline color change */
+.custom-outline {
+    border: 1px solid #ffcc00; /* Change to any color you want */
+    color: #ffcc00;
+}
+
+.custom-outline:hover {
+    background-color: #ffcc00;
+    color: #000;
+}
+
+/* Table header background black */
+.custom-table-header th {
+    background-color: #000;
+    color: #fff;
+}
 /* Modal styles */
 .modal-content {
     background-color: #121212;
@@ -249,21 +269,41 @@ body {
 </div>
 
 <!-- Topbar -->
-<div class="topbar d-flex align-items-center justify-content-between px-4" style="height: 70px; background-color: #000; color: #fff;">
+<div class="topbar d-flex align-items-center justify-content-between px-5 px-lg-4" id="topbar">
+    <button class="sidebar-toggle" id="sidebarToggle"><i class="bi bi-list"></i></button>
     <div class="d-flex align-items-center">
-        <button class="btn btn-dark d-lg-none me-3" id="sidebarToggle"><i class="bi bi-list"></i></button>
-        <h4 class="mb-0 text-white d-none d-lg-block">Admin Dashboard</h4>
+        <h4 class="mb-0 text-white">Super Admin Dashboard</h4>
     </div>
-    <div class="d-flex align-items-center ms-auto gap-3">
-        <input type="text" class="form-control form-control-sm bg-dark border-0 text-white" placeholder="Search..." style="min-width: 250px;">
-        <div class="topbar-icon position-relative"><i class="bi bi-bell fs-5 text-white"></i></div>
+
+    <div class="d-flex align-items-center ms-auto gap-2 gap-lg-3">
+        <!-- Search Box -->
+         <form class="d-flex w-100 w-md-auto d-mobile-none">
+            <input type="text" class="form-control form-control-sm text-white border-0" 
+                   value="Search" 
+                   style="min-width: 150px; background-color: #070c17ff;">
+        </form>
+
+        <!-- Notification Icon -->
+        <div class="topbar-icon position-relative" style="background: none;">
+            <i class="bi bi-bell fs-5 text-white"></i>
+            <span class="notification-badge d-inline-block rounded-circle" 
+                  style="width: 10px; height: 10px; background-color: #ffc107; position: absolute; top: 0; right: 0;"></span>
+        </div>
+
+        <!-- User Dropdown -->
         <div class="dropdown">
             <a href="#" class="d-flex align-items-center text-white text-decoration-none dropdown-toggle" id="dropdownUser" data-bs-toggle="dropdown" aria-expanded="false">
-                <img src="https://ui-avatars.com/api/?name=Main+Arjasingpa&background=4e73df&color=fff" alt="User" class="rounded-circle" style="width:35px; height:35px; margin-right:8px;">
-                <span>Mihin Ariyasingha</span>
+                <div class="d-flex justify-content-center align-items-center rounded-circle" 
+                     style="width:35px; height:35px; background-color:#070c17ff; color: #ffc107; margin-right:8px;">
+                    <i class="bi bi-person-fill" style="font-size:20px;"></i>
+                </div>
+                <div class="d-flex flex-column">
+                    <span class="d-none d-md-inline">Yashy Silva</span>
+                    <small class="text-warning" style="font-size:0.75rem;">superadmin</small>
+                </div>
             </a>
             <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end" aria-labelledby="dropdownUser">
-                <li><a class="dropdown-item" href="#"><i class="bi bi-person me-2"></i>Profile</a></li>
+                
                 <li><a class="dropdown-item" href="#"><i class="bi bi-gear me-2"></i>Settings</a></li>
                 <li><hr class="dropdown-divider"></li>
                 <li><a class="dropdown-item" href="#"><i class="bi bi-box-arrow-right me-2"></i>Sign out</a></li>
@@ -271,7 +311,6 @@ body {
         </div>
     </div>
 </div>
-
 <!-- Main Content -->
 <main class="main-content">
     <div class="container-fluid">
@@ -335,34 +374,32 @@ body {
                     <div class="card-header d-flex justify-content-between align-items-center">
                         <h6 class="card-title m-0">Recent Sales</h6>
                         <div class="d-flex gap-2">
-                            <button class="btn btn-sm btn-outline-warning" id="filterSalesBtn">
-                                <i class="bi bi-funnel"></i> Filter
-                            </button>
-                            <button class="btn btn-sm btn-outline-secondary" id="refreshSalesBtn">
-                                <i class="bi bi-arrow-clockwise"></i>
-                            </button>
+                           <button class="btn btn-sm custom-outline" id="filterSalesBtn">
+   View All
+</button>
+                            
                         </div>
                     </div>
-                    <div class="card-body p-0">
-                        <div class="table-responsive">
-                            <table class="table table-hover mb-0">
-                                <thead>
-                                    <tr>
-                                        <th>Item</th>
-                                        <th>Customer</th>
-                                        <th>Date</th>
-                                        <th class="text-end">Amount</th>
-                                        <th class="text-end">Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="salesTableBody">
-                                    <!-- Sales data will be populated here -->
-                                </tbody>
+
+                      <hr class="my-2" style="border-top: 1px solid #ccc;">
+                    <!-- Table -->
+<table class="table table-hover mb-0">
+    <thead class="custom-table-header">
+        <tr>
+            <th>Item</th>
+            <th>Customer</th>
+            <th>Date</th>
+            <th class="text-end">Amount</th>
+            <th class="text-end">Actions</th>
+        </tr>
+    </thead>
+    <tbody id="salesTableBody">
+        <!-- Sales data will be populated here -->
+                                </tbody>    
                             </table>
                         </div>
                     </div>
-                </div>
-            </div>
+         
 
             <!-- Alerts & Events -->
             <div class="col-lg-4">
