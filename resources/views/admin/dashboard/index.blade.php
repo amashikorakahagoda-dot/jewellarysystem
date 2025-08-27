@@ -234,9 +234,9 @@ body {
         <div class="sidebar-menu px-2">
             <ul class="nav flex-column">
                 <li class="nav-item"><a class="nav-link active" href="#"><i class="bi bi-speedometer2 me-2"></i>Dashboard</a></li>
-                <li class="nav-item"><a class="nav-link" href="{{ route('admin.customers.index') }}"><i class="bi bi-people me-2"></i>Accounts</a></li>
-                <li class="nav-item"><a class="nav-link" href="{{ route('admin.inventory.index') }}"><i class="bi bi-boxes me-2"></i>Inventory</a></li>
-                <li class="nav-item"><a class="nav-link" href="{{ route('admin.sales.index') }}"><i class="bi bi-graph-up me-2"></i>Sales</a></li>
+                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-people me-2"></i>Accounts</a></li>
+                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-boxes me-2"></i>Inventory Management</a></li>
+                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-graph-up me-2"></i>Sales</a></li>
             </ul>
         </div>
     </div>
@@ -481,7 +481,19 @@ body {
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     
 <script>
-
+// Database simulation for sales records
+let salesDatabase = [
+    { id: 1, item: "Diamond Engagement Ring", customer: "Emma Johnson", date: "2023-05-01", amount: 2499 },
+    { id: 2, item: "Gold Chain Necklace", customer: "Michael Smith", date: "2023-04-30", amount: 889 },
+    { id: 3, item: "Sapphire Earrings", customer: "Sophia Williams", date: "2023-04-29", amount: 1250 },
+    { id: 4, item: "Pearl Bracelet", customer: "James Brown", date: "2023-04-28", amount: 850 },
+    { id: 5, item: "Silver Watch", customer: "Olivia Davis", date: "2023-04-27", amount: 1190 },
+    { id: 6, item: "Ruby Ring", customer: "William Taylor", date: "2023-04-26", amount: 1750 },
+    { id: 7, item: "Emerald Pendant", customer: "Ava Martinez", date: "2023-04-25", amount: 950 },
+    { id: 8, item: "Diamond Tennis Bracelet", customer: "Benjamin Anderson", date: "2023-04-24", amount: 3200 },
+    { id: 9, item: "Gold Hoop Earrings", customer: "Charlotte Thomas", date: "2023-04-23", amount: 750 },
+    { id: 10, item: "Platinum Wedding Band", customer: "Henry Jackson", date: "2023-04-22", amount: 1500 }
+];
 
 // DOM Elements
 const salesTableBody = document.getElementById('salesTableBody');

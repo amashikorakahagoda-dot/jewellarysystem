@@ -7,20 +7,16 @@ use Illuminate\Database\Eloquent\Model;
 
 class Sale extends Model
 {
-    use HasFactory;
-
     protected $fillable = [
         'order_id',
         'customer',
         'date',
+        'amount', // Add this
         'items',
         'total',
         'payment',
         'status',
     ];
 
-    protected $casts = [
-        'date' => 'date',
-        'total' => 'decimal:2',
-    ];
+    protected $dates = ['date'];
 }

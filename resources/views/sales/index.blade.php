@@ -510,10 +510,14 @@
     </div>
     <div class="d-flex align-items-center ms-auto gap-2 gap-lg-3">
         <form class="d-flex w-100 w-md-auto d-mobile-none">
-            <div class="search-container">
-                <i class="bi bi-search"></i>
-                <input type="text" class="form-control form-control-sm" placeholder="Search orders..." value="{{ request()->query('search') }}" style="background-color: #070c17ff; color: #fff; border: 1px solid #333; padding: 5px; border-radius: 5px; width: 200px;">
-            </div>
+                             <div class="search-container position-relative" style="width: 200px;">
+    <i class="bi bi-search" style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: #fff;"></i>
+    <input type="text" name="search" class="form-control form-control-sm" 
+           placeholder="Search orders..." 
+           value="{{ request()->query('search') }}"
+           style="background-color: #070c17ff; color: #fff; border: 1px solid #333; 
+                  padding: 5px 5px 5px 30px; border-radius: 5px; width: 100%;">
+</div>
         </form>
         <div class="topbar-icon position-relative" style="background: none;">
             <i class="bi bi-bell fs-5 text-white"></i>
@@ -637,10 +641,15 @@
                         </div>
                         <div style="border-top: 1px solid #444; padding: 3px 10px;"></div>
                         <form action="{{ route('admin.sales.index') }}" method="GET" class="search-categories-container d-flex align-items-center gap-2 mt-4" style="max-width: 600px;">
-                            <div class="search-container flex-grow-1">
-                                <i class="bi bi-search"></i>
-                                <input type="text" name="search" class="form-control form-control-sm" placeholder="Search orders..." value="{{ request()->query('search') }}" style="background-color: #070c17ff; color: #fff; border: 1px solid #333; padding: 5px; border-radius: 5px; width: 200px;">
-                            </div>
+                            <div class="search-container position-relative" style="width: 200px;">
+    <i class="bi bi-search" style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: #fff;"></i>
+    <input type="text" name="search" class="form-control form-control-sm" 
+           placeholder="Search orders..." 
+           value="{{ request()->query('search') }}"
+           style="background-color: #070c17ff; color: #fff; border: 1px solid #333; 
+                  padding: 5px 5px 5px 30px; border-radius: 5px; width: 100%;">
+</div>
+
                             <div class="dropdown">
                                 <button class="btn dropdown-toggle d-flex align-items-center" type="button" id="statusDropdown" data-bs-toggle="dropdown" aria-expanded="false" style="background-color: #070c17ff; color: #fff; border: none; padding: 7px 12px; border-radius: 7px;">
                                     {{ request()->query('status', 'All Statuses') }} <i class="bi bi-funnel ms-1"></i>
@@ -704,9 +713,8 @@
                                         </td>
                                         <td class="text-end">
                                             <i class="bi bi-eye text-info me-2" style="cursor: pointer;" title="View Details"></i>
-                                            <i class="bi bi-pencil text-warning me-2" style="cursor: pointer;" title="Edit" onclick="editSale({{ $sale->id }})"></i>
                                             <i class="bi bi-trash text-danger me-2" style="cursor: pointer;" title="Delete" onclick="deleteSale({{ $sale->id }})"></i>
-                                            <i class="bi bi-printer-fill printer-icon" style="cursor: pointer;" title="Print"></i>
+                                            <i class="bi bi-printer-fill printer-icon" style="cursor: pointer;" title="Print"onclick="window.print()"></i>
                                         </td>
                                     </tr>
                                 @empty
@@ -992,7 +1000,6 @@ document.getElementById('newSaleForm').addEventListener('submit', function(e) {
                 <td>${getStatusBadgeHtml(data.sale.status)}</td>
                 <td class="text-end">
                     <i class="bi bi-eye text-info me-2" style="cursor: pointer;" title="View Details"></i>
-                    <i class="bi bi-pencil text-warning me-2" style="cursor: pointer;" title="Edit" onclick="editSale(${data.sale.id})"></i>
                     <i class="bi bi-trash text-danger me-2" style="cursor: pointer;" title="Delete" onclick="deleteSale(${data.sale.id})"></i>
                     <i class="bi bi-printer-fill printer-icon" style="cursor: pointer;" title="Print"></i>
                 </td>
@@ -1031,57 +1038,7 @@ document.getElementById('newSaleForm').addEventListener('submit', function(e) {
         submitBtn.classList.remove('btn-loading');
     });
 });
-function editSale(id) {
-    if (!id || isNaN(id) || id <= 0) {
-        console.error('Invalid sale ID:', id);
-        showErrorToast('Invalid sale ID');
-        return;
-    }
-    const url = `{{ route('admin.sales.edit', '') }}/${id}`;
-    console.log('Fetching edit URL:', url);
-    fetch(url, {
-        headers: {
-            'Accept': 'application/json',
-            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
-        }
-    })
-        .then(response => {
-            console.log('Edit response status:', response.status);
-            if (!response.ok) {
-                return response.json().then(err => {
-                    console.error('Edit error response:', err);
-                    throw new Error(err.message || `HTTP error! Status: ${response.status}`);
-                });
-            }
-            return response.json();
-        })
-        .then(data => {
-            if (data.success) {
-                document.getElementById('customer').value = data.sale.customer;
-                document.getElementById('date').value = data.sale.date;
-                document.getElementById('items').value = data.sale.items;
-                document.getElementById('total').value = data.sale.total;
-                document.getElementById('payment').value = data.sale.payment;
-                document.getElementById('status').value = data.sale.status;
 
-                const form = document.getElementById('newSaleForm');
-                form.action = `{{ route('admin.sales.update', '') }}/${id}`;
-                form.method = 'POST';
-                if (!form.querySelector('input[name="_method"]')) {
-                    form.insertAdjacentHTML('beforeend', `<input type="hidden" name="_method" value="PUT">`);
-                }
-
-                document.querySelector('#addItemModal .modal-title').textContent = 'Edit Sale';
-                bootstrap.Modal.getOrCreateInstance(document.getElementById('addItemModal')).show();
-            } else {
-                showErrorToast(data.message || 'Failed to load sale data');
-            }
-        })
-        .catch(error => {
-            console.error('Error:', error);
-            showErrorToast('Failed to load sale data: ' + error.message);
-        });
-}
 // Delete sale
 function deleteSale(id) {
     if (confirm('Are you sure you want to delete this sale?')) {

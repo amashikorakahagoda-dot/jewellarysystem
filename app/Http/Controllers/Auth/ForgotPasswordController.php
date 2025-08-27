@@ -216,5 +216,4 @@ class ForgotPasswordController extends Controller
     {
         return $this->sendResetLinkEmail($request);
     }
-
 }

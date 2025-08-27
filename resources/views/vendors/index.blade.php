@@ -53,7 +53,7 @@
                 </button>
             </div>
         </div>
-    </div>
+    
 
     <!-- Success/Error Messages -->
     @if (session('success'))
