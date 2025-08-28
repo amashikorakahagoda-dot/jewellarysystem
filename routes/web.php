@@ -83,7 +83,7 @@ Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () 
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
 });
 
-Route::middleware(['auth'])->prefix('superadmin')->name('superadmin.')->group(function () {
+    Route::middleware(['auth'])->prefix('superadmin')->name('superadmin.')->group(function () {
     Route::get('/dashboard', [SuperDashboardController::class, 'index'])->name('dashboard');
 
     Route::get('/accounts', [AccountsController::class, 'index'])->name('accounts');
@@ -91,6 +91,11 @@ Route::middleware(['auth'])->prefix('superadmin')->name('superadmin.')->group(fu
     Route::get('/vendors', [AccountVendorController::class, 'index'])->name('vendors.index');
 
     Route::get('/staff', [AccountStaffController::class, 'index'])->name('staff.index');
+    Route::post('/staff', [AccountStaffController::class, 'store'])->name('staff.store');
+     Route::get('/staff/{id}/edit', [AccountStaffController::class, 'edit'])->name('staff.edit');
+    Route::put('/staff/{id}', [AccountStaffController::class, 'update'])->name('staff.update');
+    Route::delete('/staff/{id}', [AccountStaffController::class, 'destroy'])->name('staff.destroy');
+    
 
     // FIXED PRODUCTS ROUTES
     Route::get('/products', [ProductsController::class, 'index'])->name('products.index');

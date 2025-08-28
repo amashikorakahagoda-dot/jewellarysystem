@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Luxury Gems - vendors Accounts management</title>
+    <title>Luxury Gems - Staff Accounts Management</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
     <style>
@@ -31,9 +31,9 @@
             --alert-bg: var(--alert-bg-dark);
             --event-bg: var(--event-bg-dark);
             --table-row-hover: var(--table-row-hover-dark);
-             .text-light-gray {
-              color: #545454ff; 
-  }
+            .text-light-gray {
+                color: #545454ff; 
+            }
         }
 
         body {
@@ -113,7 +113,7 @@
             position: fixed;
             top: 0;
             right: 0;
-             left: calc(var(--sidebar-width) + 0px);
+            left: calc(var(--sidebar-width) + 0px);
             background-color: var(--sidebar-bg);
             z-index: 999;
             box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
@@ -161,7 +161,6 @@
             z-index: 1000;
         }
         
-        
         /* Main content */
         .main-content {
             margin-left: var(--sidebar-width);
@@ -174,28 +173,28 @@
         }
          
         /* Normal button style */
-.header-btn {
-    background-color: transparent; /* no background */
-    color: #545454ff; /* normal text color */
-    border: none;
-    border-bottom: 2px solid transparent; /* bottom line initially hidden */
-    padding: 7px 15px;
-    cursor: pointer;
-    transition: color 0.3s, border-color 0.3s;
-    font-size: 16px;
-    width: auto; /* normal width */
-}
+        .header-btn {
+            background-color: transparent; /* no background */
+            color: #545454ff; /* normal text color */
+            border: none;
+            border-bottom: 2px solid transparent; /* bottom line initially hidden */
+            padding: 7px 15px;
+            cursor: pointer;
+            transition: color 0.3s, border-color 0.3s;
+            font-size: 16px;
+            width: auto; /* normal width */
+        }
 
-.header-btn.active {
-    color: #f1c40f; /* text turns yellow */
-    border-bottom: 2px solid yellow; /* small line under text */
-}
+        .header-btn.active {
+            color: #f1c40f; /* text turns yellow */
+            border-bottom: 2px solid yellow; /* small line under text */
+        }
 
-.header-btn:hover {
-    color: #f1c40f;
-    border-bottom: 2px solid yellow;
-}
-    .page-title { 
+        .header-btn:hover {
+            color: #f1c40f;
+            border-bottom: 2px solid yellow;
+        }
+        .page-title { 
             color: var(--text-color);
             font-weight: 600; 
             margin-bottom: 25px; 
@@ -244,92 +243,90 @@
             border-bottom: 1px solid #555; 
         }
         
-td.contact-info i {
-  color: #424242ff !important; /* bright highlight color */
-  margin-right: 5px;
-}
+        td.contact-info i {
+            color: #424242ff !important; /* bright highlight color */
+            margin-right: 5px;
+        }
 
-/* Contact Info, Purchases, Last Purchase text color */
-td.contact-info,
-td:nth-child(3),  /* Purchases column */
-td:nth-child(5)   /* Last Purchase column */
-{
-  color: #545454ff !important;
-}
+        /* Contact Info, Purchases, Last Purchase text color */
+        td.contact-info,
+        td:nth-child(3),  /* Purchases column */
+        td:nth-child(5)   /* Last Purchase column */
+        {
+            color: #545454ff !important;
+        }
 
         /* Customer info */
-.customer-info {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
+        .customer-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
 
-.customer-avatar {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background-color: #fff; /* white background */
-  color: purple;          /* purple letters */
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  font-weight: bold;
-}
+        .customer-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #fff; /* white background */
+            color: purple;          /* purple letters */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+        }
 
-.customer-name {
-  color: #fff; /* white text */
-  font-weight: 500;
-}
+        .customer-name {
+            color: #fff; /* white text */
+            font-weight: 500;
+        }
 
-.customer-sub {
-  color: #888; /* gray text */
-  font-size: 0.85rem;
-}
+        .customer-sub {
+            color: #888; /* gray text */
+            font-size: 0.85rem;
+        }
 
-/* Contact info icons */
-.contact-info i {
-  margin-right: 5px;
-}
+        /* Contact info icons */
+        .contact-info i {
+            margin-right: 5px;
+        }
 
-td.spent {
-  color: green;
-  font-weight: 500;
-}
+        td.spent {
+            color: green;
+            font-weight: 500;
+        }
 
-/* Action buttons */
-.action-btn {
-  border: none;
-  padding: 5px 8px;
-  border-radius: 5px;
-  cursor: pointer;
-  color: #fff;
-}
+        /* Action buttons */
+        .action-btn {
+            border: none;
+            padding: 5px 8px;
+            border-radius: 5px;
+            cursor: pointer;
+            color: #fff;
+        }
 
-/* Icon-only action buttons */
-.action-btn {
-  background: none !important; /* remove background */
-  border: none !important;     /* remove border */
-  padding: 0 !important;       /* remove extra padding */
-  cursor: pointer;
-}
+        /* Icon-only action buttons */
+        .action-btn {
+            background: none !important; /* remove background */
+            border: none !important;     /* remove border */
+            padding: 0 !important;       /* remove extra padding */
+            cursor: pointer;
+        }
 
-/* Edit icon → blue */
-.action-edit i {
-  color: #007bff !important; /* blue */
-  font-size: 1.2rem;
-}
+        /* Edit icon → blue */
+        .action-edit i {
+            color: #007bff !important; /* blue */
+            font-size: 1.2rem;
+        }
 
-/* Delete icon → red */
-.action-delete i {
-  color: #dc3545 !important; /* red */
-  font-size: 1.2rem;
-}
+        /* Delete icon → red */
+        .action-delete i {
+            color: #dc3545 !important; /* red */
+            font-size: 1.2rem;
+        }
 
-
-        
-.footer-text {
-  color: #545454ff !important;
-}
+        .footer-text {
+            color: #545454ff !important;
+        }
 
         .pagination-container {
             display: flex;
@@ -500,69 +497,69 @@ td.spent {
             font-size: 0.9rem;
             margin-top: 15px;
         }
-     input::placeholder {
-    color: #ffffff; /* really light / bright placeholder */
-    opacity: 1;     /* make fully visible */
-  }
- input::placeholder {
-    color: #ffffff; 
-    opacity: 1;     
-  }
+        input::placeholder {
+            color: #ffffff; /* really light / bright placeholder */
+            opacity: 1;     /* make fully visible */
+        }
+        input::placeholder {
+            color: #ffffff; 
+            opacity: 1;     
+        }
 
-    .custom-input {
-    color: #ccc; /* Light text color inside the input */
-    background-color: #1a1a1a; /* Optional: dark background to contrast the light text */
-    border: 1px solid #444; /* Optional: subtle border */
-  }
+        .custom-input {
+            color: #ccc; /* Light text color inside the input */
+            background-color: #1a1a1a; /* Optional: dark background to contrast the light text */
+            border: 1px solid #444; /* Optional: subtle border */
+        }
 
-  .custom-input::placeholder {
-    color: #888; /* Lighter color for placeholder text */
-    opacity: 1; /* Ensure placeholder color is applied consistently */
-  }
+        .custom-input::placeholder {
+            color: #888; /* Lighter color for placeholder text */
+            opacity: 1; /* Ensure placeholder color is applied consistently */
+        }
 
-.custom-input {
-  background-color:  #1a2332;  
-  color: #ffffff;              
-  border: 1px solid #888888;  
-  border-radius: 6px;
-  font-size: 0.85rem;
-  transition: 0.3s;
-}
+        .custom-input {
+            background-color: #1a2332;  
+            color: #ffffff;              
+            border: 1px solid #888888;  
+            border-radius: 6px;
+            font-size: 0.85rem;
+            transition: 0.3s;
+        }
 
-.custom-input:focus {
-  outline: none;              
-  border: 1px solid #888888;   
-  box-shadow: none;           
-}
+        .custom-input:focus {
+            outline: none;              
+            border: 1px solid #888888;   
+            box-shadow: none;           
+        }
 
-.customer-avatar1{
-    width: 50px;               /* size eka adjust karanna puluwan */
-    height: 50px;
-    background-color: #d4f7d4; /* light green background */
-    color: #28a745;            /* letters green */
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 50%;        /* round shape */
-    font-weight: bold;
-    font-size: 18px;
-    font-family: Arial, sans-serif;
-}
+        .customer-avatar1 {
+            width: 50px;               /* size eka adjust karanna puluwan */
+            height: 50px;
+            background-color: #d4f7d4; /* light green background */
+            color: #28a745;            /* letters green */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;        /* round shape */
+            font-weight: bold;
+            font-size: 18px;
+            font-family: Arial, sans-serif;
+        }
 
-.customer-avatar2 {
-    width: 50px;                /* size eka adjust karanna puluwan */
-    height: 50px;
-    background-color: #ffffff;  /* white background */
-    color: #700139ff;             /* pink letters (#ff69b4 = hot pink) */
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 50%;         /* round shape */
-    font-weight: bold;
-    font-size: 18px;
-    font-family: Arial, sans-serif;
-    border: 1px solid #ff69b4; /* optional, pink border */
-}
+        .customer-avatar2 {
+            width: 50px;                /* size eka adjust karanna puluwan */
+            height: 50px;
+            background-color: #ffffff;  /* white background */
+            color: #700139ff;          /* pink letters (#ff69b4 = hot pink) */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;         /* round shape */
+            font-weight: bold;
+            font-size: 18px;
+            font-family: Arial, sans-serif;
+            border: 1px solid #ff69b4; /* optional, pink border */
+        }
 
         /* Mobile optimizations */
         @media (max-width: 768px) {
@@ -823,7 +820,7 @@ td.spent {
 
         <div class="sidebar-menu px-2">
             <ul class="nav flex-column">
-                <li class="nav-item"><a class="nav-link " href="#"><i class="bi bi-house"></i><span>Dashboard</span></a></li>
+                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-house"></i><span>Dashboard</span></a></li>
                 <li class="nav-item"><a class="nav-link active" href="#"><i class="bi bi-person"></i><span>Accounts</span></a></li>
                 <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-box"></i><span>Inventory</span></a></li>
                 <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-cart"></i><span>Sales</span></a></li>
@@ -862,10 +859,10 @@ td.spent {
     <div class="d-flex align-items-center ms-auto gap-2 gap-lg-3">
         <!-- Search Box -->
         <form class="d-flex w-100 w-md-auto d-mobile-none">
-            <input type="text" class="form-control form-control-sm text-white border-0" 
-                   value="Search" 
-                   style="min-width: 150px; background-color: #070c17ff;">
-        </form>
+    <input type="text" class="form-control form-control-sm text-white border-0 topbar-search" 
+           placeholder="Search staff..." 
+           style="min-width: 150px; background-color: #070c17ff;">
+</form>
 
         <!-- Notification Icon -->
         <div class="topbar-icon position-relative" style="background: none;">
@@ -887,7 +884,6 @@ td.spent {
                 </div>
             </a>
             <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end" aria-labelledby="dropdownUser">
-                
                 <li><a class="dropdown-item" href="#"><i class="bi bi-gear me-2"></i>Settings</a></li>
                 <li><hr class="dropdown-divider"></li>
                 <li><a class="dropdown-item" href="#"><i class="bi bi-box-arrow-right me-2"></i>Sign out</a></li>
@@ -896,363 +892,333 @@ td.spent {
     </div>
 </div>
 
-
 <!-- Main Content -->
 <main class="main-content">
     <div class="container-fluid">
+        @if (session('success'))
+            <div class="alert alert-success" style="background-color: #1a1a1a; color: #fff; border: 1px solid #28a745; border-radius: 8px; padding: 10px; margin-bottom: 20px;">
+                {{ session('success') }}
+            </div>
+        @endif
+       
 <!-- Inventory Header -->
 <div class="inventory-header rounded" style="background-color: #000; color: #fff;">
     <div class="d-flex justify-content-start align-items-center flex-wrap gap-3">
-
         <!-- Customers Button -->
-          <a href="http://127.0.0.1:8000/superadmin/accounts">
-        <button class="header-btn">
-              <i class="bi bi-person-fill"></i> Customers
-        </button>
-
+        <a href="http://127.0.0.1:8000/superadmin/accounts">
+            <button class="header-btn">
+                <i class="bi bi-person-fill"></i> Customers
+            </button>
+        </a>
         <!-- Vendors Button -->
-        <a href=" http://127.0.0.1:8000/superadmin/vendors">
-    <button class="header-btn">
-        <i class="bi bi-building me-1"></i> Vendors
-    </button>
-</a>
-
-<a href="#">
-    <button class="header-btn">
-        <i class="bi bi-people me-1"></i> Staff
-    </button>
-</a>
-
+        <a href="http://127.0.0.1:8000/superadmin/vendors">
+            <button class="header-btn">
+                <i class="bi bi-building me-1"></i> Vendors
+            </button>
+        </a>
+        <a href="#">
+            <button class="header-btn active">
+                <i class="bi bi-people me-1"></i> Staff
+            </button>
+        </a>
     </div>
     <!-- Horizontal Line Divider -->
     <div style="border-top: 1px solid #444; padding: 3px 10px;"></div>
-<!-- Customer Accounts Section -->
-<div class="d-flex justify-content-between align-items-center gap-3 mt-4 mobile-controls" style="max-width: 100%;">
-
-    <!-- Section Title -->
-    <h5 class="text-white mb-0">Staff Accounts</h5>
-
-   
-<div class="d-flex align-items-center" style="gap: 5px;"> 
-
-    <!-- Search Bar -->
-<div style="position: relative; width: 200px; padding: 2px; border-radius: 2px;">
-    <i class="bi bi-search" 
-       style="position: absolute; left: 8px; top: 50%; transform: translateY(-50%); color: white; pointer-events: none;"></i>
-    <input type="text" class="form-control form-control-sm text-white" 
-           value="Search staff..." 
-           style="min-width: 150px; padding-left: 28px; background-color:#000; border: 1px solid #444;">
-</div>
-
-  <!-- Icon Button with centered icon -->
-<button class="btn d-flex align-items-center justify-content-center" 
-        style="background-color: #000; color: #fff; border: 1px solid #444; padding: 7px; border-radius: 7px;"> 
-     <i class="bi bi-funnel"></i> 
-</button>
-
-<!-- Add Customer Button -->
-<button class="btn d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#addvendorModal"
-        style="background-color: #ffc107; color: #000; border: none; padding: 7px 12px; border-radius: 7px; white-space: nowrap;">
-    <i class="bi bi-plus ms-1"></i> Add Staff
-</button>
-
-<!-- Modal -->
-<div class="modal fade" id="addvendorModal" tabindex="-1">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content" style="background-color:#1a2035; color:white; border-radius:12px;">
-
-      <!-- Header -->
-      <div class="modal-header" style="border: none;">
-        <h5 class="modal-title">Add New Staff Member</h5>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-
-<!-- Body -->
-<div class="modal-body">
-  <form>
-    <div class="mb-3">
-      <label for="fullname" class="form-label" style="color:#ccc;">Full Name</label>
-      <input type="text" class="form-control form-control-sm custom-input" id="fullname" placeholder="">
-    </div>
-
-    <div class="mb-3">
-      <label for="email" class="form-label" style="color:#ccc;">Email Address</label>
-      <input type="email" class="form-control form-control-sm custom-input" id="email" placeholder="">
-    </div>
-
-    <div class="mb-3">
-      <label for="phone" class="form-label" style="color:#ccc;">Phone Number</label>
-      <input type="text" class="form-control form-control-sm custom-input" id="phone" placeholder="">
-    </div>
-
-   <!-- Role select dropdown -->
-<div class="mb-3">
-  <label for="role" class="form-label" style="color:#ccc;">Role</label>
-  <select class="form-select form-select-sm" id="role" style="background-color: #1a2332; color: #fff; border: 1px solid #333;">
-    <option value="" selected disabled>Sales Associate</option>
-    <option value="store_manager">Store Manager</option>
-    <option value="sales_associated">Sales Associated</option>
-  </select>
-</div>
-
-
-  </form>
-</div>
-
-      <!-- Footer -->
-      <div class="modal-footer" style="border: none;">
-        <button type="button" class="btn" data-bs-dismiss="modal" 
-                style="background-color:#1a2035; color:white; border:1px solid #444;">Cancel</button>
-        <button type="submit" class="btn" style="background-color:#ffc107; color:black;">Save</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-</div>
-    </div>
-
-        <!-- Table -->
-      <div class="table-responsive mt-3">
-        <table class="table align-middle">
-          <thead>
-            <tr>
-              <th>Employee</th>
-              <th>Role</th>
-              <th>Contact Info</th>
-              <th>Store</th>
-              <th>Status</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>
-              <div class="customer-info">
-             <div class="customer-info">
-                  <div class="customer-avatar1">JD</div>
-                  <div>
-                    <div class="customer-name">John Doe</div>
-                    <div class="customer-sub">Employee # 101</div>
-                  </div>
+    <!-- Customer Accounts Section -->
+    <div class="d-flex justify-content-between align-items-center gap-3 mobile-controls" style="max-width: 100%;">
+        <!-- Section Title -->
+        <h5 class="text-white mb-0">Staff Accounts</h5>
+        <div class="d-flex align-items-center" style="gap: 5px;"> 
+            <!-- Search Bar -->
+            <div style="position: relative; width: 200px; padding: 2px; border-radius: 2px;">
+                <i class="bi bi-search" 
+                   style="position: absolute; left: 8px; top: 50%; transform: translateY(-50%); color: white; pointer-events: none;"></i>
+                <input type="text" class="form-control form-control-sm text-white search-input" 
+                       placeholder="Search staff..." 
+                       style="min-width: 150px; padding-left: 28px; background-color:#000; border: 1px solid #444;">
+            </div>
+            <!-- Filter Button with Dropdown -->
+            <div class="dropdown">
+                <button class="btn d-flex align-items-center justify-content-center" 
+                        type="button" 
+                        data-bs-toggle="dropdown" 
+                        aria-expanded="false"
+                        style="background-color: #000; color: #fff; border: 1px solid #444; padding: 7px; border-radius: 7px;"> 
+                    <i class="bi bi-funnel"></i> 
+                </button>
+                <ul class="dropdown-menu dropdown-menu-dark" style="background-color: #000; border: 1px solid #444;">
+                    <li><button class="dropdown-item filter-option" data-role="">All Roles</button></li>
+                    <li><button class="dropdown-item filter-option" data-role="store_manager">Store Manager</button></li>
+                    <li><button class="dropdown-item filter-option" data-role="sales_associate">Sales Associate</button></li>
+                </ul>
+            </div>
+            <!-- Add Staff Button -->
+            <button class="btn d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#addStaffModal"
+                    style="background-color: #ffc107; color: #000; border: none; padding: 7px 12px; border-radius: 7px; white-space: nowrap;">
+                <i class="bi bi-plus ms-1"></i> Add Staff
+            </button>
+            <!-- Add Staff Modal -->
+            <div class="modal fade" id="addStaffModal" tabindex="-1">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content" style="background-color:#1a2035; color:white; border-radius:12px;">
+                        <!-- Header -->
+                        <div class="modal-header" style="border: none;">
+                            <h5 class="modal-title">Add New Staff Member</h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <!-- Body -->
+                        <div class="modal-body">
+                            <form action="{{ route('superadmin.staff.store') }}" method="POST">
+                                @csrf
+                                <div class="mb-3">
+                                    <label for="add-fullname" class="form-label" style="color:#ccc;">Full Name</label>
+                                    <input type="text" class="form-control form-control-sm custom-input" id="add-fullname" name="name" placeholder="" value="{{ old('name') }}">
+                                    @error('name')
+                                        <div class="text-danger" style="font-size: 0.85rem;">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                                <div class="mb-3">
+                                    <label for="add-email" class="form-label" style="color:#ccc;">Email Address</label>
+                                    <input type="email" class="form-control form-control-sm custom-input" id="add-email" name="email" placeholder="" value="{{ old('email') }}">
+                                    @error('email')
+                                        <div class="text-danger" style="font-size: 0.85rem;">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                                <div class="mb-3">
+                                    <label for="add-phone" class="form-label" style="color:#ccc;">Phone Number</label>
+                                    <input type="text" class="form-control form-control-sm custom-input" id="add-phone" name="phone" placeholder="" value="{{ old('phone') }}">
+                                    @error('phone')
+                                        <div class="text-danger" style="font-size: 0.85rem;">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                                <div class="mb-3">
+                                    <label for="add-role" class="form-label" style="color:#ccc;">Role</label>
+                                    <select class="form-select form-select-sm" id="add-role" name="role" style="background-color: #1a2332; color: #fff; border: 1px solid #333;">
+                                        <option value="" disabled {{ old('role') ? '' : 'selected' }}>Select Role</option>
+                                        <option value="store_manager" {{ old('role') == 'store_manager' ? 'selected' : '' }}>Store Manager</option>
+                                        <option value="sales_associate" {{ old('role') == 'sales_associate' ? 'selected' : '' }}>Sales Associate</option>
+                                    </select>
+                                    @error('role')
+                                        <div class="text-danger" style="font-size: 0.85rem;">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                                <div class="modal-footer" style="border: none;">
+                                    <button type="button" class="btn" data-bs-dismiss="modal" 
+                                            style="background-color:#1a2035; color:white; border:1px solid #444;">Cancel</button>
+                                    <button type="submit" class="btn" style="background-color:#ffc107; color:black;">Save</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
                 </div>
-              </div>
-              </td>
-              <td>Store Manager</td>
-               <td class="contact-info">
-                <div><i class="bi bi-envelope"></i> jhon@luxurygems.com</div>
-                <div><i class="bi bi-telephone"></i> (555) 123-4567</div>
-              </td>
-              <td>New York Flagship</td>
-              <td>
-  <span class="badge rounded-circle text-success bg-light" style="width:55px; height:30px; display:inline-flex; align-items:center; justify-content:center; font-size:14px;">
-    Active
-  </span>
-</td>
-              <td>
-              <button class="action-btn action-edit"><i class="bi bi-pencil-square"></i></button>
-              <button class="action-btn action-delete"><i class="bi bi-trash"></i></button>
-               </td>
-             </tr>
-             <tr>
-            <td>
-            <div class="customer-info">
-             <div class="customer-avatar2">EJ</div>
-                  <div>
-                    <div class="customer-name">Amanda Smith</div>
-                    <div class="customer-sub">Employee # 102</div>
-                  </div>
             </div>
+            <!-- Edit Staff Modal -->
+            <div class="modal fade" id="editStaffModal" tabindex="-1">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content" style="background-color:#1a2035; color:white; border-radius:12px;">
+                        <!-- Header -->
+                        <div class="modal-header" style="border: none;">
+                            <h5 class="modal-title">Edit Staff Member</h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <!-- Body -->
+                        <div class="modal-body">
+                            <form id="edit-staff-form" method="POST">
+                                @csrf
+                                @method('PUT')
+                                <input type="hidden" name="id" id="edit-id">
+                                <div class="mb-3">
+                                    <label for="edit-fullname" class="form-label" style="color:#ccc;">Full Name</label>
+                                    <input type="text" class="form-control form-control-sm custom-input" id="edit-fullname" name="name" placeholder="">
+                                    @error('name')
+                                        <div class="text-danger" style="font-size: 0.85rem;">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                                <div class="mb-3">
+                                    <label for="edit-email" class="form-label" style="color:#ccc;">Email Address</label>
+                                    <input type="email" class="form-control form-control-sm custom-input" id="edit-email" name="email" placeholder="">
+                                    @error('email')
+                                        <div class="text-danger" style="font-size: 0.85rem;">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                                <div class="mb-3">
+                                    <label for="edit-phone" class="form-label" style="color:#ccc;">Phone Number</label>
+                                    <input type="text" class="form-control form-control-sm custom-input" id="edit-phone" name="phone" placeholder="">
+                                    @error('phone')
+                                        <div class="text-danger" style="font-size: 0.85rem;">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                                <div class="mb-3">
+                                    <label for="edit-role" class="form-label" style="color:#ccc;">Role</label>
+                                    <select class="form-select form-select-sm" id="edit-role" name="role" style="background-color: #1a2332; color: #fff; border: 1px solid #333;">
+                                        <option value="" disabled>Select Role</option>
+                                        <option value="store_manager">Store Manager</option>
+                                        <option value="sales_associate">Sales Associate</option>
+                                    </select>
+                                    @error('role')
+                                        <div class="text-danger" style="font-size: 0.85rem;">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                                <div class="modal-footer" style="border: none;">
+                                    <button type="button" class="btn" data-bs-dismiss="modal" 
+                                            style="background-color:#1a2035; color:white; border:1px solid #444;">Cancel</button>
+                                    <button type="submit" class="btn" style="background-color:#ffc107; color:black;">Update</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
             </div>
-            </td>
-              <td>Sales Associate</td>
-               <td class="contact-info">
-                <div><i class="bi bi-envelope"></i> amanda@luxurygems.com</div>
-                <div><i class="bi bi-telephone"></i> (555) 234-5678</div>
-              </td>
-              <td >Los Angeles</td>
-            <td>
-  <span class="badge rounded-circle text-success bg-light" style="width:55px; height:30px; display:inline-flex; align-items:center; justify-content:center; font-size:14px;">
-    Active
-  </span>
-</td>
-
-     <td>
-  <button class="action-btn action-edit"><i class="bi bi-pencil-square"></i></button>
-  <button class="action-btn action-delete"><i class="bi bi-trash"></i></button>
-</td>
-
-            </tr>    
-          </tbody>
-        </table>
-      </div>
-
-      <!-- Footer -->
-      <div class="d-flex justify-content-between align-items-center flex-wrap mt-3">
-        <div class="footer-text">Showing 2 of 8 staff</div>
-        <nav>
-          <ul class="pagination mb-0">
-            <li class="page-item active"><a class="page-link" href="#">Previous</a></li>
-            <li class="page-item active"><a class="page-link" href="#">1</a></li>
-            <li class="page-item"><a class="page-link" href="#">2</a></li>
-            <li class="page-item"><a class="page-link" href="#">3</a></li>
-            <li class="page-item"><a class="page-link" href="#">Next</a></li>
-          </ul>
-        </nav>
-      </div>
+            <!-- Delete Confirmation Modal -->
+            <div class="modal fade" id="deleteStaffModal" tabindex="-1">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content" style="background-color:#1a2035; color:white; border-radius:12px;">
+                        <div class="modal-header" style="border: none;">
+                            <h5 class="modal-title">Confirm Deletion</h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            <p>Are you sure you want to delete this staff member?</p>
+                            <form id="delete-staff-form" method="POST">
+                                @csrf
+                                @method('DELETE')
+                                <input type="hidden" name="id" id="delete-id">
+                                <div class="modal-footer" style="border: none;">
+                                    <button type="button" class="btn" data-bs-dismiss="modal" 
+                                            style="background-color:#1a2035; color:white; border:1px solid #444;">Cancel</button>
+                                    <button type="submit" class="btn" style="background-color:#dc3545; color:white;">Delete</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
-      
+    <!-- Table -->
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Employee</th>
+                    <th>Role</th>
+                    <th>Contact Info</th>
+                    <th>Store</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach ($allStaff ?? $staff as $employee)
+                    <tr data-name="{{ $employee->name }}" data-role="{{ $employee->role }}">
+                        <td>
+                            <div class="customer-info">
+                                <div class="customer-avatar{{ $employee->id % 2 == 0 ? '2' : '1' }}">
+                                    {{ strtoupper(substr($employee->name, 0, 2)) }}
+                                </div>
+                                <div>
+                                    <div class="customer-name">{{ $employee->name }}</div>
+                                    <div class="customer-sub">Employee # {{ $employee->id }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>{{ $employee->role == 'store_manager' ? 'Store Manager' : 'Sales Associate' }}</td>
+                        <td class="contact-info">
+                            <div><i class="bi bi-envelope"></i> {{ $employee->email }}</div>
+                            <div><i class="bi bi-telephone"></i> {{ $employee->phone ?? 'N/A' }}</div>
+                        </td>
+                        <td>{{ $employee->store }}</td>
+                        <td>
+                            <span class="badge rounded-circle text-success bg-light" style="width:55px; height:30px; display:inline-flex; align-items:center; justify-content:center; font-size:14px;">
+                                Active
+                            </span>
+                        </td>
+                        <td>
+                            <button class="action-btn action-edit" data-bs-toggle="modal" data-bs-target="#editStaffModal"
+                                    data-id="{{ $employee->id }}"
+                                    data-name="{{ $employee->name }}"
+                                    data-email="{{ $employee->email }}"
+                                    data-phone="{{ $employee->phone ?? '' }}"
+                                    data-role="{{ $employee->role }}">
+                                <i class="bi bi-pencil-square"></i>
+                            </button>
+                            <button class="action-btn action-delete" data-bs-toggle="modal" data-bs-target="#deleteStaffModal"
+                                    data-id="{{ $employee->id }}">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+    </div>
+    <!-- Footer -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap mt-3">
+        <div class="footer-text">Showing {{ $staff->count() }} of {{ $staff->total() }} staff</div>
+        <nav>
+            {{ $staff->links('pagination::bootstrap-5') }}
+        </nav>
+    </div>
+
     </div>
 </main>
 
 <!-- Bootstrap 5 JS Bundle with Popper -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    
-<script>
-// Mobile sidebar toggle
-document.getElementById('mobileSidebarToggle').addEventListener('click', function() {
-    const sidebar = document.querySelector('.sidebar');
-    const overlay = document.getElementById('sidebarOverlay');
-    
-    sidebar.classList.toggle('active');
-    
-    if (sidebar.classList.contains('active')) {
-        overlay.style.display = 'block';
-        setTimeout(() => overlay.classList.add('active'), 10);
-        document.body.style.overflow = 'hidden';
-    } else {
-        overlay.classList.remove('active');
-        setTimeout(() => {
-            overlay.style.display = 'none';
-            document.body.style.overflow = '';
-        }, 300);
-    }
+<script>    
+// Search and filter functionality
+const searchInput = document.querySelector('.search-input');
+const topbarSearch = document.querySelector('.topbar-search');
+const tableRows = document.querySelectorAll('tbody tr');
+let selectedRole = '';
+
+// Search functionality for topbar search box
+topbarSearch.addEventListener('input', function() {
+    const searchTerm = this.value.toLowerCase();
+    filterTable(searchTerm);
 });
 
-// Close sidebar when overlay is clicked
-document.getElementById('sidebarOverlay').addEventListener('click', function() {
-    const sidebar = document.querySelector('.sidebar');
-    const overlay = this;
-    
-    sidebar.classList.remove('active');
-    overlay.classList.remove('active');
-    setTimeout(() => {
-        overlay.style.display = 'none';
-        document.body.style.overflow = '';
-    }, 300);
+// Search functionality for inventory header search box
+searchInput.addEventListener('input', function() {
+    const searchTerm = this.value.toLowerCase();
+    filterTable(searchTerm);
+    topbarSearch.value = searchTerm; // Sync with topbar search
 });
 
-// Close sidebar on window resize if mobile view is exited
-window.addEventListener('resize', function() {
-    if (window.innerWidth > 768) {
-        const sidebar = document.querySelector('.sidebar');
-        const overlay = document.getElementById('sidebarOverlay');
-        
-        sidebar.classList.remove('active');
-        overlay.classList.remove('active');
-        overlay.style.display = 'none';
-        document.body.style.overflow = '';
-    }
-});
+// Update filterTable function to accept search term parameter
+function filterTable(searchTerm = '') {
+    tableRows.forEach(row => {
+        const name = row.getAttribute('data-name').toLowerCase();
+        const role = row.getAttribute('data-role').toLowerCase();
+        const matchesSearch = name.includes(searchTerm);
+        const matchesRole = selectedRole === '' || role === selectedRole;
 
-// Desktop sidebar toggle (if needed)
-const desktopToggle = document.getElementById('sidebarToggle');
-if (desktopToggle) {
-    desktopToggle.addEventListener('click', function() {
-        document.querySelector('.sidebar').classList.toggle('active');
-    });
-}
-
-// Stock indicators - removed theme toggle code since no theme switch exists
-document.querySelectorAll('.table tbody tr').forEach(row => {
-    const stockCell = row.querySelector('td:nth-child(4)');
-    if (!stockCell) return;
-    
-    const stockValue = parseInt(stockCell.textContent);
-    if (isNaN(stockValue)) return;
-    
-    if (stockValue <= 2) {
-        stockCell.classList.add('stock-low');
-    } else if (stockValue <= 5) {
-        stockCell.classList.add('stock-medium');
-    } else {
-        stockCell.classList.add('stock-high');
-    }
-});
-
-// Toggle active class on click
-const buttons = document.querySelectorAll('.header-btn');
-buttons.forEach(btn => {
-    btn.addEventListener('click', () => {
-        buttons.forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-    });
-});
-
-// Handle dropdown menu closing on mobile
-document.addEventListener('click', function(event) {
-    const dropdowns = document.querySelectorAll('.dropdown-menu.show');
-    dropdowns.forEach(dropdown => {
-        if (!dropdown.contains(event.target) && !dropdown.previousElementSibling.contains(event.target)) {
-            dropdown.classList.remove('show');
-        }
-    });
-});
-
-// Improve mobile scrolling performance
-if ('ontouchstart' in window) {
-    document.body.style.webkitOverflowScrolling = 'touch';
-}
-
-// Auto-focus search on mobile when opened
-document.querySelector('.mobile-search input').addEventListener('focus', function() {
-    this.scrollIntoView({ behavior: 'smooth', block: 'center' });
-});
-
-// Handle table row clicks for mobile
-document.querySelectorAll('.table tbody tr').forEach(row => {
-    row.addEventListener('click', function(e) {
-        // Don't trigger if clicking on action buttons
-        if (e.target.closest('.action-btn')) {
-            return;
-        }
-        
-        // Add mobile-specific row click behavior here if needed
-        console.log('Row clicked:', this);
-    });
-});
-
-// Mobile-friendly form validation
-document.querySelectorAll('.custom-input').forEach(input => {
-    input.addEventListener('blur', function() {
-        if (this.value.trim() === '') {
-            this.style.borderColor = '#dc3545';
+        if (matchesSearch && matchesRole) {
+            row.style.display = '';
         } else {
-            this.style.borderColor = '#888888';
+            row.style.display = 'none';
         }
+    });
+
+    // Sync the search input value with topbar search
+    if (searchInput) {
+        searchInput.value = searchTerm;
+    }
+}
+
+// Ensure filter-option click updates both searches
+document.querySelectorAll('.filter-option').forEach(button => {
+    button.addEventListener('click', function() {
+        selectedRole = this.getAttribute('data-role');
+        filterTable(topbarSearch.value.toLowerCase());
+        document.querySelector('.dropdown-menu').classList.remove('show');
+        // Remove active class from all filter options and add to clicked one
+        document.querySelectorAll('.filter-option').forEach(btn => btn.classList.remove('active'));
+        this.classList.add('active');
     });
 });
 
-// Prevent zoom on mobile form inputs
-document.querySelectorAll('input, select, textarea').forEach(element => {
-    element.addEventListener('focus', function() {
-        if (window.innerWidth <= 768) {
-            document.querySelector('meta[name="viewport"]').setAttribute(
-                'content', 
-                'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no'
-            );
-        }
-    });
-    
-    element.addEventListener('blur', function() {
-        if (window.innerWidth <= 768) {
-            document.querySelector('meta[name="viewport"]').setAttribute(
-                'content', 
-                'width=device-width, initial-scale=1.0'
-            );
-        }
-    });
-});
+
 </script>
 </body>
 </html>
