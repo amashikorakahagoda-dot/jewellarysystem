@@ -5,7 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Luxury Gems - Super Admin Dashboard</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">  
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+
    <style>
     :root {
         --sidebar-width: 240px;
@@ -641,9 +645,10 @@
     <div class="d-flex align-items-center ms-auto gap-2 gap-lg-3">
         <!-- Search Box -->
         <form class="d-flex w-100 w-md-auto d-mobile-none">
-    <input type="text" class="form-control form-control-sm text-white border-0" 
-           placeholder="Search..." 
-           style="min-width: 150px; background-color: #070c17ff; color: #fff;">
+    <input type="text" id="searchInput" 
+       class="form-control form-control-sm ms-4" 
+       placeholder="Search users..." 
+       style="background-color: #070c17ff; color: #fff; border: 1px solid #333; padding: 5px; border-radius: 5px; width: 200px;">
 </form>
 
         <!-- Notification Icon -->
@@ -691,17 +696,17 @@
                 <div class="inventory-buttons d-flex gap-2">
                 <div class="d-flex gap-2 mb-3">
                 
-                <!-- Add Item -->
+                <!-- Add users-->
                 <button class="btn btn-warning d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#addItemModal">
                 <i class="bi bi-person-plus me-1"></i> Add New Users
                 </button>          
               </div>
-              <!-- Add Item Modal -->
+              <!--Add usersModal-->
                <div class="modal fade" id="addItemModal" tabindex="-1" aria-hidden="true">
                <div class="modal-dialog modal-dialog-centered">
                <div class="modal-content" style="background-color:#1a2035; color:white; border-radius:12px;">
                <div class="modal-header border-0">
-               <h5 class="modal-title">Add New Item</h5>
+               <h5 class="modal-title">Add New Users</h5>
                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                </div>
     <!-- Modal Body -->
@@ -714,7 +719,7 @@
              style="background-color: #151c29ff; color: #fff; border: 1px solid #333;">
     </div>
 
-    <!-- Email -->
+   <!-- Email -->
     <div class="mb-3">
       <label for="userEmail" class="form-label">Email Address</label>
       <input type="email" class="form-control" id="userEmail" placeholder="" required
@@ -729,25 +734,31 @@
                 style="background-color: #151c29ff; color: #fff; border: 1px solid #333;">
           <option value="">Select Role</option>
           <option value="Admin">Admin</option>
-          <option value="Manager">Manager</option>
-          <option value="User">User</option>
+          <option value="Inventory Manager">Inventory Manager</option>
+          <option value="Super Admin">Super Admin</option>
+          <option value="Sales Associate">Sales Associate</option>
         </select>
       </div>
 
-      <!-- Store -->
+
+     <!-- Store -->
       <div class="col-md-6 mb-3">
         <label for="userStore" class="form-label">Store</label>
         <select class="form-select" id="userStore" required
                 style="background-color: #151c29ff; color: #fff; border: 1px solid #333;">
           <option value="">Select Store</option>
-          <option value="Store A">Store A</option>
-          <option value="Store B">Store B</option>
-          <option value="Store C">Store C</option>
+          <option value="Colombo">Colombo</option>
+          <option value="Kandy">Kandy</option>
+          <option value="Galle">Galle</option>
+          <option value="Kurunagala">Kurunagala</option>
+           <option value="Online Store">Online Store</option>
+            <option value="All Locations">All Locations</option>
         </select>
       </div>
     </div>
 
-    <!-- Temporary Password -->
+
+   <!-- Temporary Password -->
     <div class="mb-3">
       <label for="tempPassword" class="form-label">Temporary Password</label>
       <input type="text" class="form-control" id="tempPassword" placeholder="" required
@@ -755,7 +766,7 @@
       <small class="form-text text-muted">User will be prompted to change password on first login.</small>
     </div>
 
-    <!-- Permissions -->
+     <!-- Permissions -->
     <div class="mb-3">
       <label class="form-label">Permissions</label>
       <div class="form-check">
@@ -799,17 +810,29 @@
 
     <!-- Left: Search Bar + Categories -->
     <div class="d-flex align-items-center gap-2">
-      <!-- Search Bar -->
-<input type="text" class="form-control form-control-sm ms-4" 
+     <!-- Search Bar -->
+<input type="text" id="searchInput" 
+       class="form-control form-control-sm ms-4" 
        placeholder="Search users..." 
        style="background-color: #070c17ff; color: #fff; border: 1px solid #333; padding: 5px; border-radius: 5px; width: 200px;">
 
-
-        <!-- Categories Button -->
-       <button class="btn d-flex align-items-center"
-        style="background-color: #070c17ff; color: #fff; border: 2px solid #fbbf24; padding: 7px 12px; border-radius: 7px;">
-    All Roles <i class="bi bi-funnel ms-1"></i>
-</button>
+<!-- Categories Button -->
+<div class="dropdown d-inline-block ms-2">
+  <button class="btn d-flex align-items-center dropdown-toggle" 
+          id="roleFilterBtn"
+          data-bs-toggle="dropdown"
+          aria-expanded="false"
+          style="background-color: #070c17ff; color: #fff; border: 2px solid #fbbf24; padding: 7px 12px; border-radius: 7px;">
+      All Roles <i class="bi bi-funnel ms-1"></i>
+  </button>
+  <ul class="dropdown-menu">
+    <li><a class="dropdown-item role-option" href="#" data-role="All">All Roles</a></li>
+    <li><a class="dropdown-item role-option" href="#" data-role="Super Admin">Super Admin</a></li>
+    <li><a class="dropdown-item role-option" href="#" data-role="Admin">Admin</a></li>
+    <li><a class="dropdown-item role-option" href="#" data-role="Inventory Manager">Inventory Manager</a></li>
+    <li><a class="dropdown-item role-option" href="#" data-role="Sales Associate">Sales Associate</a></li>
+  </ul>
+</div>
 
 
     </div>
@@ -837,232 +860,113 @@
                     </tr>
                 </thead>
                 <tbody>
-<!-- Row 1 -->
+@foreach($users as $user)
 <tr>
     <td>
-  <div class="customer-info">
-    <div class="customer-avatar">JD</div>
-    <div>
-      <div class="customer-name">John Doe</div>
-      <div class="customer-sub">
-        <i class="bi bi-envelope-fill me-1" style="color:#fff;"></i>
-        john@luxurygems.com
-      </div>
-    </div>
-  </div>
-</td>
-
-   <td>
-    <i class="bi bi-person-fill me-1" style="color:#0d6efd;"></i>
-    <span style="color:#fff;">Admin</span>
-</td>
-    <td>
-        <i class="bi bi-building me-1" style="color:#2e2d2dff;"></i>  <span style="color:#fff;">New York Flagship</span>
-    </td>
-    <td>
-    <span class="status-active">
-       <i class="bi bi-check-lg me-1"></i> Active
-
-    </span>
-</td>
-
-    <td>2 hours ago</td>
-    <td class="action-icons">
-        <i class="bi bi-pencil-square text-primary"></i>
-        <i class="bi bi-key-fill text-warning"></i>
-        <i class="bi bi-trash-fill text-danger"></i>
-    </td>
-</tr>
-
-<!-- Row 2 -->
-<tr>
-    <td>
-  <div class="customer-info">
-    <div class="customer-avatar">AS</div>
-    <div>
-      <div class="customer-name">Amanda Smith</div>
-      <div class="customer-sub">
-        <i class="bi bi-envelope-fill me-1" style="color:#fff;"></i>
-        amanda@luxurygems.com
-      </div>
-    </div>
-  </div>
-</td>
-    <td>
-    <i class="bi bi-person-fill me-1" style="color:#0d6efd;"></i>
-    <span style="color:#fff;">Admin</span>
-</td>
-    <td>
-        <i class="bi bi-building me-1" style="color:#2e2d2dff;"></i>  <span style="color:#fff;">Los Angeles</span>
-    </td>
-    <td>
-    <span class="status-active">
-      <i class="bi bi-check-lg me-1"></i> Active
-
-    </span>
-</td>
-    <td>1 day ago</td>
-    <td class="action-icons">
-        <i class="bi bi-pencil-square text-primary"></i>
-        <i class="bi bi-key-fill text-warning"></i>
-        <i class="bi bi-trash-fill text-danger"></i>
-    </td>
-</tr>
-
-<!-- Row 3 -->
-<tr>
-   <td>
-  <div class="customer-info">
-    <div class="customer-avatar">RW</div>
-    <div>
-      <div class="customer-name">Robert Wilson</div>
-      <div class="customer-sub">
-        <i class="bi bi-envelope-fill me-1" style="color:#fff;"></i>
-        robert@luxurygems.com
-      </div>
-    </div>
-  </div>
-</td>
-
-    <td>
-    <i class="bi bi-shield-lock-fill me-1" style="color:#fbbf24;"></i>
-    <span style="color:#fbbf24;">Super Admin</span>
-</td>
-
-    <td>
-        <i class="bi bi-building me-1" style="color:#2e2d2dff;"></i>  <span style="color:#fff;">All Locations</span>
-    </td>
-    <td>
-    <span class="status-active">
-       <i class="bi bi-check-lg me-1"></i> Active
-
-    </span>
-</td>
-    <td>Just now</td>
-    <td class="action-icons">
-        <i class="bi bi-pencil-square text-primary"></i>
-        <i class="bi bi-key-fill text-warning"></i>
-        <i class="bi bi-trash-fill text-danger"></i>
-    </td>
-</tr>
-
-<!-- Row 4 -->
-<tr>
-   <td>
-  <div class="customer-info">
-    <div class="customer-avatar">SJ</div>
-    <div>
-      <div class="customer-name">Sarah Johnson</div>
-      <div class="customer-sub">
-        <i class="bi bi-envelope-fill me-1" style="color:#fff;"></i>
-        sarah@luxurygems.com
-      </div>
-    </div>
-  </div>
-</td>
-    <td>
-    <i class="bi bi-person-fill me-1" style="color:#adb5bd;"></i>
-    <span style="color:#fff;">Sales Associate</span>
-</td>
-    <td>
-        <i class="bi bi-building me-1" style="color:#2e2d2dff;"></i>  <span style="color:#fff;">Chicago</span>
-    </td>
-    <td>
-    <span class="status-active">
-        <i class="bi bi-check-lg me-1"></i> Active
-
-    </span>
-</td>
-    <td>3 days ago</td>
-    <td class="action-icons">
-        <i class="bi bi-pencil-square text-primary"></i>
-        <i class="bi bi-key-fill text-warning"></i>
-        <i class="bi bi-trash-fill text-danger"></i>
-    </td>
-</tr>
-
-<!-- Row 5 -->
-<tr>
-<td>
-  <div class="customer-info">
-    <div class="customer-avatar">MC</div>
-    <div>
-      <div class="customer-name">Michael Chen</div>
-      <div class="customer-sub">
-        <i class="bi bi-envelope-fill me-1" style="color:#fff;"></i>
-        michael@luxurygems.com
-      </div>
-    </div>
-  </div>
-</td>
-   <td>
-    <i class="bi bi-person-fill me-1" style="color:#adb5bd;"></i>
-    <span style="color:#fff;">Inventory Manager</span>
-</td>
-    <td>
-        <i class="bi bi-building me-1" style="color:#2e2d2dff;"></i> <span style="color:#fff;"> Miami</span>
-    </td>
-    <td>
-    <span class="status-inactive">
-       <i class="bi bi-x-lg me-1"></i> Inactive
-
-    </span>
-</td>
-    <td>2 weeks ago</td>
-    <td class="action-icons">
-        <i class="bi bi-pencil-square text-primary"></i>
-        <i class="bi bi-key-fill text-warning"></i>
-        <i class="bi bi-trash-fill text-danger"></i>
-    </td>
-</tr>
-
-<!-- Row 6 -->
-<tr>
-  <td>
-                <div class="customer-info">
-                  <div class="customer-avatar">JT</div>
-                  <div>
-                    <div class="customer-name">Jessica Taylor</div>
-                    <div class="customer-sub"> <i class="bi bi-envelope-fill me-1" style="color:#fff;"></i>
-        jessica@luxurygems.com</div>
-                  </div>
+        <div class="customer-info">
+            <div class="customer-avatar">
+                @php
+                    $nameParts = explode(' ', $user->name);
+                    $initials = count($nameParts) >= 2 
+                        ? strtoupper($nameParts[0][0] . $nameParts[count($nameParts)-1][0])
+                        : strtoupper(substr($user->name, 0, 2));
+                @endphp
+                {{ $initials }}
+            </div>
+            <div>
+                <div class="customer-name">{{ $user->name }}</div>
+                <div class="customer-sub">
+                    <i class="bi bi-envelope-fill me-1" style="color:#fff;"></i>
+                    {{ $user->email }}
                 </div>
-              </td>
-   <td>
-    <i class="bi bi-person-fill me-1" style="color:#0d6efd;"></i>
-    <span style="color:#fff;">Admin</span>
-</td>
-    <td>
-      <i class="bi bi-building me-1" style="color:#2e2d2dff;"></i> <span style="color:#fff;">Online Store</span>
+            </div>
+        </div>
     </td>
-  <td>
-    <span class="status-active">
-        <i class="bi bi-check-lg me-1"></i> Active
-    </span>
-</td>
-    <td>5 hours ago</td>
+    
+    <td>
+        @if($user->role == 'Super Admin')
+            <i class="bi bi-shield-lock-fill me-1" style="color:#fbbf24;"></i>
+            <span style="color:#fbbf24;">{{ $user->role }}</span>
+        @elseif($user->role == 'Admin')
+            <i class="bi bi-person-fill me-1" style="color:#0d6efd;"></i>
+            <span style="color:#fff;">{{ $user->role }}</span>
+        @else
+            <i class="bi bi-person-fill me-1" style="color:#adb5bd;"></i>
+            <span style="color:#fff;">{{ $user->role }}</span>
+        @endif
+    </td>
+    
+    <td>
+        <i class="bi bi-building me-1" style="color:#2e2d2dff;"></i>
+        <span style="color:#fff;">{{ $user->store }}</span>
+    </td>
+    
+    <td>
+        @if($user->status == 1)
+            <span class="status-active">
+                <i class="bi bi-check-lg me-1"></i> Active
+            </span>
+        @else
+            <span class="status-inactive">
+                <i class="bi bi-x-lg me-1"></i> Inactive
+            </span>
+        @endif
+    </td>
+    
+    <td>{{ $user->created_at->diffForHumans() }}</td>
+    
     <td class="action-icons">
-        <i class="bi bi-pencil-square text-primary"></i>
-        <i class="bi bi-key-fill text-warning"></i>
-        <i class="bi bi-trash-fill text-danger"></i>
+      
+    <!-- Edit User -->
+     <a href="{{ url('superadmin/users/edit/1') }}">
+        <i class="bi bi-pencil-square text-primary" style="cursor: pointer; margin-right: 10px;"></i>
+    </a>
+        <i class="bi bi-key-fill text-warning" style="cursor: pointer; margin-right: 10px;"></i>
+        <i class="bi bi-trash-fill text-danger" style="cursor: pointer;"></i>
     </td>
 </tr>
-
-                </tbody>
+@endforeach
+</tbody>
             </table>
         </div>
 
-        <div class="container my-3 pagination-container">
-            <p>Showing 6 of 6 users</p>
-            <nav aria-label="Page navigation">
-                <ul class="pagination mb-0">
-                    <li class="page-item"><a class="page-link" href="#">Previous</a></li>
-                    <li class="page-item"><a class="page-link" href="#">1</a></li>
-                    <li class="page-item"><a class="page-link" href="#">2</a></li>
-                    <li class="page-item"><a class="page-link" href="#">Next</a></li>
-                </ul>
-            </nav>
-        </div>
+      <div class="container my-3 pagination-container">
+    <p>
+        Showing {{ $users->firstItem() }} to {{ $users->lastItem() }} of {{ $users->total() }} users
+    </p>
+
+    <nav aria-label="Page navigation">
+        <ul class="pagination mb-0">
+            {{-- Previous Page Link --}}
+            @if ($users->onFirstPage())
+                <li class="page-item disabled"><span class="page-link">Previous</span></li>
+            @else
+                <li class="page-item">
+                    <a class="page-link" href="{{ $users->previousPageUrl() }}">Previous</a>
+                </li>
+            @endif
+
+            {{-- Page Numbers --}}
+            @foreach ($users->links()->elements[0] as $page => $url)
+                @if ($page == $users->currentPage())
+                    <li class="page-item active"><span class="page-link">{{ $page }}</span></li>
+                @else
+                    <li class="page-item"><a class="page-link" href="{{ $url }}">{{ $page }}</a></li>
+                @endif
+            @endforeach
+
+            {{-- Next Page Link --}}
+            @if ($users->hasMorePages())
+                <li class="page-item">
+                    <a class="page-link" href="{{ $users->nextPageUrl() }}">Next</a>
+                </li>
+            @else
+                <li class="page-item disabled"><span class="page-link">Next</span></li>
+            @endif
+        </ul>
+    </nav>
+</div>
+
     </div>
 </div>
 </div>
@@ -1127,7 +1031,6 @@
     </button>
 </div>
 </div>
-
 <!-- Recent Activities -->
 <div class="card-dark col-md-5">
     <h5>Recent Activities</h5>
@@ -1135,52 +1038,9 @@
     <!-- Horizontal Line -->
     <hr style="border: 0; height: 2px; background-color: #444; margin: 15px 0;">
 
-    <ul class="list-unstyled recent-activity mt-3" style="padding: 0;">
-        <li style="display: flex; align-items: center; margin-bottom: 12px; gap: 10px;">
-            <span style="background-color: #3b82f6; width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%;">
-                <i class="bi bi-person-plus-fill" style="font-size: 1.3rem; color: #fff;"></i>
-            </span>
-            <div>
-                <span style="color: #3b82f6; font-weight: 500;">Robert Wilson</span> 
-                <span style="color: #fff;">added new user</span> 
-                <span style="color: #facc15; font-weight: 500;">Sarah Johnson</span><br>
-                <small style="color: #6b7280;">2 days ago</small>
-            </div>
-        </li>
-        <li style="display: flex; align-items: center; margin-bottom: 12px; gap: 10px;">
-            <span style="background-color: #483007ff; width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%;">
-                <i class="bi bi-key-fill text-warning" style="font-size: 1.3rem; color: #fff;"></i>
-            </span>
-            <div>
-                <span style="color: #3b82f6; font-weight: 500;">Robert Wilson</span> 
-                <span style="color: #fff;">updated permissions for</span> 
-                <span style="color: #f59e0b; font-weight: 500;">Amanda Smith</span><br>
-                <small style="color: #6b7280;">3 days ago</small>
-            </div>
-        </li>
-        <li style="display: flex; align-items: center; margin-bottom: 12px; gap: 10px;">
-            <span style="background-color: #ef4444; padding: 8px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;">
-                <i class="bi bi-x-lg" style="font-size: 1.3rem; color: #fecaca;"></i>
-            </span>
-            <div>
-                <span style="color: #3b82f6; font-weight: 500;">Jessica Taylor</span> 
-                <span style="color: #fff;">deactivated user</span> 
-                <span style="color: #f59e0b; font-weight: 500;">Michael Chen</span><br>
-                <small style="color: #6b7280;">2 weeks ago</small>
-            </div>
-        </li>
-        <li style="display: flex; align-items: center; margin-bottom: 12px; gap: 10px;">
-            <span style="background-color: #10b981; padding: 8px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;">
-                <i class="bi bi-pencil-square" style="font-size: 1.3rem; color: #a7f3d0;"></i>
-            </span>
-            <div>
-                <span style="color: #3b82f6; font-weight: 500;">Robert Wilson</span> 
-                <span style="color: #fff;">edited user profile for</span> 
-                <span style="color: #f59e0b; font-weight: 500;">John Doe</span><br>
-                <small style="color: #6b7280;">3 weeks ago</small>
-            </div>
-        </li>
-    </ul>
+    <!-- Dynamic Activity List -->
+   <ul id="recentActivityList" class="list-unstyled recent-activity mt-3" style="padding: 0;"></ul>
+
 
     <button class="view-all" style="
         width: 100%;
@@ -1196,7 +1056,295 @@
         View All Activity
     </button>
 </div>
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const addUserForm = document.getElementById('addUserForm');
+    const addItemModal = document.getElementById('addItemModal');
+
+    if (addUserForm) {
+        addUserForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+
+            // Collect form data
+            const userData = {
+                name: document.getElementById('userName').value.trim(),
+                email: document.getElementById('userEmail').value.trim(),
+                role: document.getElementById('userRole').value,
+                store: document.getElementById('userStore').value,
+                temp_password: document.getElementById('tempPassword').value,
+                permissions: []
+            };
+
+            // Collect selected permissions
+            const permissionCheckboxes = addUserForm.querySelectorAll('input[type="checkbox"]:checked');
+            permissionCheckboxes.forEach(checkbox => userData.permissions.push(checkbox.value));
+
+            // Validate required fields
+            if (!userData.name || !userData.email || !userData.role || !userData.store || !userData.temp_password) {
+                alert('Please fill in all required fields.');
+                return;
+            }
+
+            // Prepare FormData for AJAX
+            const formData = new FormData();
+            formData.append('name', userData.name);
+            formData.append('email', userData.email);
+            formData.append('role', userData.role);
+            formData.append('store', userData.store); // Store included here
+            formData.append('temp_password', userData.temp_password);
+            userData.permissions.forEach((permission, i) => formData.append(`permissions[${i}]`, permission));
+            if (csrfToken) formData.append('_token', csrfToken);
+
+            // Send AJAX request
+            fetch('/superadmin/users/store', {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': csrfToken || '',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: formData
+            })
+            .then(async response => {
+                if (response.ok) return response.json().catch(() => ({ success: true }));
+                const text = await response.text();
+                throw new Error(text);
+            })
+            .then(data => {
+                if (data.success) {
+                    addUserToTable(userData);
+                    addUserForm.reset();
+                    const modal = bootstrap.Modal.getInstance(addItemModal);
+                    if (modal) modal.hide();
+                    updateUserCount();
+                    showSuccessMessage('User added successfully!');
+                } else {
+                    alert('Error: ' + (data.message || 'Failed to add user'));
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                alert('Error adding user: ' + err.message);
+            });
+        });
+    }
+});
+
+// Function to dynamically add user row to table
+function addUserToTable(userData) {
+    const tableBody = document.querySelector('table tbody');
+    const initials = userData.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+
+    const roleMap = {
+        'Super Admin': { icon: 'bi-shield-lock-fill', iconColor: '#fbbf24', textColor: '#fbbf24' },
+        'Admin': { icon: 'bi-person-fill', iconColor: '#0d6efd', textColor: '#ffffff' },
+        'Sales Associate': { icon: 'bi-person-fill', iconColor: '#6c757d', textColor: '#ffffff' },
+        'Inventory Manager': { icon: 'bi-person-fill', iconColor: '#6c757d', textColor: '#ffffff' }
+    };
+    const roleData = roleMap[userData.role] || { icon: 'bi-person-fill', iconColor: '#adb5bd', textColor: '#ffffff' };
+
+    const newRow = document.createElement('tr');
+    newRow.innerHTML = `
+        <td>
+            <div class="customer-info">
+                <div class="customer-avatar">${initials}</div>
+                <div>
+                    <div class="customer-name">${userData.name}</div>
+                    <div class="customer-sub">
+                        <i class="bi bi-envelope-fill me-1" style="color:#fff;"></i>
+                        ${userData.email}
+                    </div>
+                </div>
+            </div>
+        </td>
+        <td>
+            <i class="bi ${roleData.icon} me-1" style="color:${roleData.iconColor};"></i>
+            <span style="color:${roleData.textColor};">${userData.role}</span>
+        </td>
+        <td>
+            <i class="bi bi-building me-1" style="color:#2e2d2dff;"></i>
+            <span style="color:#fff;">${userData.store}</span>
+        </td>
+        <td>
+            <span class="status-active">
+                <i class="bi bi-check-lg me-1"></i> Active
+            </span>
+        </td>
+        <td>Just now</td>
+        <td class="action-icons">
+            <i class="bi bi-pencil-square text-primary" style="cursor: pointer; margin-right: 10px;"></i>
+            <i class="bi bi-key-fill text-warning" style="cursor: pointer; margin-right: 10px;"></i>
+            <i class="bi bi-trash-fill text-danger" style="cursor: pointer;"></i>
+        </td>
+    `;
+    tableBody.appendChild(newRow);
+}
+
+// Update user count display
+function updateUserCount() {
+    const userCountElement = document.querySelector('.text-secondary');
+    const rows = document.querySelectorAll('table tbody tr').length;
+    if (userCountElement) userCountElement.textContent = `${rows} users found`;
+
+    const paginationInfo = document.querySelector('.pagination-container p');
+    if (paginationInfo) paginationInfo.textContent = `Showing ${rows} of ${rows} users`;
+}
+
+// Show temporary success message
+function showSuccessMessage(msg) {
+    const alertDiv = document.createElement('div');
+    alertDiv.className = 'alert alert-success alert-dismissible fade show position-fixed';
+    alertDiv.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+    alertDiv.innerHTML = `${msg}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>`;
+    document.body.appendChild(alertDiv);
+    setTimeout(() => alertDiv.remove(), 3000);
+}
+
+
+
+// Handle action icons for edit, reset password, and delete
+document.addEventListener('click', function(e) {
+    const target = e.target;
+
+    // // Edit user
+    // if (target.closest('.bi-pencil-square')) {
+    //     const row = target.closest('tr');
+    //     const name = row.querySelector('.customer-name').textContent;
+    //     const email = row.querySelector('.customer-sub').textContent.trim();
+    //     const role = row.querySelector('td:nth-child(2) span').textContent.trim();
+    //     const store = row.querySelector('td:nth-child(3) span').textContent.trim();
+
+    //     // Pre-fill your modal or prompt with existing data
+    //     const newName = prompt('Edit Name:', name);
+    //     const newEmail = prompt('Edit Email:', email);
+    //     const newRole = prompt('Edit Role:', role);
+    //     const newStore = prompt('Edit Store:', store);
+
+    //     if (newName && newEmail && newRole && newStore) {
+    //         row.querySelector('.customer-name').textContent = newName;
+    //         row.querySelector('.customer-sub').textContent = newEmail;
+    //         row.querySelector('td:nth-child(2) span').textContent = newRole;
+    //         row.querySelector('td:nth-child(3) span').textContent = newStore;
+    //         alert('User updated successfully!');
+    //     }
+    // }
+
+    // Reset password
+    if (target.closest('.bi-key-fill')) {
+        const row = target.closest('tr');
+        const email = row.querySelector('.customer-sub').textContent.trim();
+        const newPassword = prompt(`Enter new temporary password for ${email}:`);
+        if (newPassword) {
+            // Here you can call your backend API to update password
+            alert(`Password for ${email} updated to: ${newPassword}`);
+        }
+    }
+
+    // Delete user
+    if (target.closest('.bi-trash-fill')) {
+        const row = target.closest('tr');
+        const name = row.querySelector('.customer-name').textContent;
+        if (confirm(`Are you sure you want to delete ${name}?`)) {
+            row.remove();
+            updateUserCount(); // Update total users count
+            alert('User deleted successfully!');
+        }
+    }
+});
+
+document.addEventListener("DOMContentLoaded", function() {
+    const searchInput = document.getElementById("searchInput");
+    const roleOptions = document.querySelectorAll(".role-option");
+    const roleFilterBtn = document.getElementById("roleFilterBtn");
+    const rows = document.querySelectorAll("tbody tr");
+
+    let selectedRole = "All";
+
+    // 🔍 Search Function
+    searchInput.addEventListener("keyup", function() {
+        filterUsers();
+    });
+
+    // 🎭 Role Filter Function
+    roleOptions.forEach(option => {
+        option.addEventListener("click", function(e) {
+            e.preventDefault();
+            selectedRole = this.getAttribute("data-role");
+            roleFilterBtn.innerHTML = `${selectedRole} <i class="bi bi-funnel ms-1"></i>`;
+            filterUsers();
+        });
+    });
+
+    function filterUsers() {
+        const searchValue = searchInput.value.toLowerCase();
+
+        rows.forEach(row => {
+            const name = row.querySelector(".customer-name").innerText.toLowerCase();
+            const email = row.querySelector(".customer-sub").innerText.toLowerCase();
+            const role = row.querySelector("td:nth-child(2)").innerText.trim();
+
+            const matchesSearch = name.includes(searchValue) || email.includes(searchValue);
+            const matchesRole = (selectedRole === "All" || role.includes(selectedRole));
+
+            if (matchesSearch && matchesRole) {
+                row.style.display = "";
+            } else {
+                row.style.display = "none";
+            }
+        });
+    }
+});
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    function fetchRecentActivities() {
+        fetch("{{ route('recent.activities') }}")
+            .then(res => res.json())
+            .then(data => {
+                const list = document.getElementById("recentActivityList");
+                list.innerHTML = "";
+
+                if(data.length === 0){
+                    list.innerHTML = `<li style="color:#aaa;">No recent activity</li>`;
+                    return;
+                }
+
+                data.forEach(activity => {
+                    const createdAt = new Date(activity.created_at).toLocaleString();
+                    const target = activity.target ? `<span style="color: #f59e0b; font-weight: 500;">${activity.target}</span>` : '';
+
+                    list.innerHTML += `
+                        <li style="display: flex; align-items: center; margin-bottom: 12px; gap: 10px;">
+                            <span style="background-color: ${activity.color || '#3b82f6'}; width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%;">
+                                <i class="bi ${activity.icon || 'bi-info-circle'}" style="font-size: 1.3rem; color: #fff;"></i>
+                            </span>
+                            <div>
+                                <span style="color: #3b82f6; font-weight: 500;">${activity.actor}</span> 
+                                <span style="color: #fff;"> ${activity.action} </span>
+                                ${target} <br>
+                                <small style="color: #6b7280;">${createdAt}</small>
+                            </div>
+                        </li>
+                    `;
+                });
+            })
+            .catch(err => {
+                console.error("Error fetching activities:", err);
+            });
+    }
+
+    // Initial load
+    fetchRecentActivities();
+
+    // Refresh every 10 seconds
+    setInterval(fetchRecentActivities, 10000);
+
+});
+</script>
+
 
 </body>
 </html>

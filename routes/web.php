@@ -18,6 +18,7 @@ use App\Http\Controllers\SuperAdmin\superSalesController;
 use App\Http\Controllers\SuperAdmin\UsersController;
 use App\Http\Controllers\SuperAdmin\AnalyticsController;
 use App\Http\Controllers\SuperAdmin\SettingController;
+use App\Http\Controllers\ActivityController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\ForgotPasswordController;
 use Illuminate\Http\Request;
@@ -29,6 +30,9 @@ Route::get('/', function () {
     return view('welcome');
 });
 
+Route::get('/superadmin/recent-activities', [ActivityController::class, 'fetchRecent'])
+     ->name('recent.activities');
+     
 Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
 Route::post('/login', [AuthenticatedSessionController::class, 'store'])->name('login.store');
 
@@ -112,7 +116,17 @@ Route::delete('/products/{product}', [ProductsController::class, 'destroy'])
 
     Route::get('/sales', [superSalesController::class, 'index'])->name('sales');
 
-    Route::get('/users', [UsersController::class, 'index'])->name('users');
+    
+    // Users Management Routes
+     Route::get('/users', [UsersController::class, 'index'])->name('users.index');
+Route::get('/users/create', [UsersController::class, 'create'])->name('users.create');
+Route::post('/users/store', [UsersController::class, 'store'])->name('users.store');
+Route::get('/users/edit/{id}', [UsersController::class, 'edit'])->name('users.edit');
+Route::put('/users/update/{id}', [UsersController::class, 'update'])->name('users.update');
+Route::delete('/users/delete/{id}', [UsersController::class, 'destroy'])->name('users.destroy');
+
+
+
 
     Route::get('/analytics', [AnalyticsController::class, 'index'])->name('analytics');
 
