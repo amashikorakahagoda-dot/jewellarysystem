@@ -5,8 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="csrf-token" content="{{ csrf_token() }}">
   <title>Luxury Gems System - Registration</title>
+  <!-- Google Fonts -->
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <!-- Font Awesome -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Bootstrap 5 CSS -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
   <style>
     body { font-family: 'Inter', sans-serif; background: #0f111a; color: #fff; }
@@ -42,6 +45,8 @@
   </style>
 </head>
 <body class="d-flex flex-column justify-content-center align-items-center min-vh-100 px-3">
+
+  <!-- Header -->
   <div class="text-center mb-4">
     <div class="position-relative d-inline-block mb-2 logo-container">
       <div class="logo" id="gem-logo">💎</div>
@@ -55,6 +60,7 @@
     <p class="text-secondary">Admin & Super Admin Management Portal</p>
   </div>
 
+  <!-- Success/Error Messages -->
   @if(session('success'))
     <div class="alert alert-success alert-dismissible fade show" role="alert" style="max-width: 400px; width: 100%;">
       <i class="fas fa-check-circle me-2"></i>{{ session('success') }}
@@ -69,79 +75,79 @@
     </div>
   @endif
 
-  @if($errors->any())
+  @if($errors->has('general'))
     <div class="alert alert-danger alert-dismissible fade show" role="alert" style="max-width: 400px; width: 100%;">
-      <ul class="mb-0">
-        @foreach ($errors->all() as $error)
-          <li><i class="fas fa-exclamation-triangle me-2"></i>{{ $error }}</li>
-        @endforeach
-      </ul>
+      <i class="fas fa-exclamation-triangle me-2"></i>{{ $errors->first('general') }}
       <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
     </div>
   @endif
 
-  <div class="login-container p-4 w-100">
+  <!-- Registration Form -->
+  <div class="login-container p-4 w-100" style="max-width: 400px;">
     <div class="d-flex justify-content-around mb-3 tabs">
       <a href="{{ route('login') }}" class="text-decoration-none text-white">Login</a>
       <div class="tab-btn active">Register</div>
     </div>
 
-    <form action="{{ route('register.store') }}" method="POST" id="registerForm">
-      @csrf
-      <div class="mb-3">
+    <form action="{{ route('register') }}" method="POST" id="registerForm">
+    @csrf
+
+    <div class="mb-3">
         <label for="name" class="form-label">Full Name</label>
-        <input type="text" class="form-control bg-dark text-white border-0 @error('name') is-invalid @enderror" id="name" name="name" placeholder="John Doe" value="{{ old('name') }}" required>
-        @error('name')
-          <div class="invalid-feedback">{{ $message }}</div>
-        @enderror
-      </div>
+        <input type="text" class="form-control bg-dark text-white border-0" id="name" name="name" placeholder="John Doe" required>
+    </div>
 
-      <div class="mb-3">
+    <div class="mb-3">
         <label for="email" class="form-label">Email Address</label>
-        <input type="email" class="form-control bg-dark text-white border-0 @error('email') is-invalid @enderror" id="email" name="email" placeholder="admin@luxurygems.com" value="{{ old('email') }}" required>
-        @error('email')
-          <div class="invalid-feedback">{{ $message }}</div>
-        @enderror
-      </div>
+        <input type="email" class="form-control bg-dark text-white border-0" id="email" name="email" placeholder="admin@luxurygems.com" required>
+    </div>
 
-      <div class="mb-3 position-relative">
+    <div class="mb-3 position-relative">
         <label for="password" class="form-label">Password</label>
-        <input type="password" class="form-control bg-dark text-white border-0 @error('password') is-invalid @enderror" id="password" name="password" placeholder="Enter your password" required>
+        <input type="password" class="form-control bg-dark text-white border-0" id="password" name="password" placeholder="Enter your password" required>
         <i class="fas fa-eye password-toggle" id="togglePassword"></i>
         <div class="form-text">At least 8 characters</div>
-        @error('password')
-          <div class="invalid-feedback">{{ $message }}</div>
-        @enderror
-      </div>
+    </div>
 
-      <div class="mb-3 position-relative">
+    <div class="mb-3">
         <label for="password_confirmation" class="form-label">Confirm Password</label>
         <input type="password" class="form-control bg-dark text-white border-0" id="password_confirmation" name="password_confirmation" placeholder="Confirm your password" required>
-        <i class="fas fa-eye password-toggle" id="toggleConfirm"></i>
-      </div>
+    </div>
 
-      <div class="mb-3">
+    <div class="mb-3">
+        <label for="role" class="form-label">Register As</label>
+        <select class="form-select bg-dark text-white border-0" id="role" name="role" required>
+            <option value="Admin">Admin</option>
+            <option value="Super Admin">Super Admin</option>
+        
+        </select>
+    </div>
+
+    <div class="mb-3">
         <label for="access_code" class="form-label">Access Code</label>
-        <input type="text" class="form-control bg-dark text-white border-0 @error('access_code') is-invalid @enderror" id="access_code" name="access_code" placeholder="Enter authorization code" value="{{ old('access_code') }}" required>
+        <input type="text" class="form-control bg-dark text-white border-0" id="access_code" name="access_code" placeholder="Enter authorization code" required>
         <div class="form-text">Required for account creation verification</div>
-        @error('access_code')
-          <div class="invalid-feedback">{{ $message }}</div>
-        @enderror
-      </div>
+    </div>
 
-      <button type="submit" class="btn btn-primary w-100">
+    <button type="submit" class="btn btn-primary w-100">
         <i class="fas fa-user-plus"></i> Create Account
-      </button>
-    </form>
+    </button>
+</form>
+
   </div>
 
+  <!-- Footer -->
   <div class="page-footer mt-3 text-center w-100">© 2025 Luxury Gems System. All rights reserved.</div>
 
+  <!-- Bootstrap JS & Popper -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  
   <script>
+    // Password toggle function
     function setupPasswordToggle(inputId, toggleId) {
       const input = document.getElementById(inputId);
       const toggle = document.getElementById(toggleId);
+
       toggle.addEventListener('click', () => {
         const isPassword = input.type === 'password';
         input.type = isPassword ? 'text' : 'password';
@@ -153,6 +159,7 @@
     setupPasswordToggle('password', 'togglePassword');
     setupPasswordToggle('password_confirmation', 'toggleConfirm');
 
+    // Logo size adjustment
     const gemLogo = document.getElementById('gem-logo');
     const sizeDisplay = document.getElementById('size-display');
     const increaseBtn = document.getElementById('increase-size');
@@ -171,6 +178,7 @@
       sizeDisplay.textContent = logoSize + 'px';
     });
 
+    // Auto-dismiss alerts after 5 seconds
     setTimeout(() => {
       const alerts = document.querySelectorAll('.alert');
       alerts.forEach(alert => {

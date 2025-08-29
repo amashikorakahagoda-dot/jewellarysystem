@@ -77,7 +77,7 @@
   <div class="login-container p-4 w-100" style="max-width: 400px;">
     <div class="d-flex justify-content-around mb-3 fw-semibold tabs">
       <div class="active">Login</div>
-      <a href="{{ route('register') }}" class="text-decoration-none text-white">Register</a>
+       <a href="{{ route('register') }}" class="text-decoration-none text-white">Register</a>
     </div>
 
     <!-- Display validation errors -->
@@ -107,8 +107,8 @@
                id="email" 
                name="email" 
                class="form-control @error('email') is-invalid @enderror" 
-               placeholder="Enter your email" 
-               value="{{ old('email') }}" 
+               placeholder="admin@luxurygems.com" 
+               value="{{ old('email', 'admin@luxurygems.com') }}" 
                required>
         @error('email')
             <div class="invalid-feedback">{{ $message }}</div>
@@ -121,7 +121,8 @@
                id="password" 
                name="password" 
                class="form-control pe-5 @error('password') is-invalid @enderror" 
-               placeholder="Enter your password" 
+               placeholder="••••••••" 
+               value="password123" 
                required>
         <i class="fas fa-eye toggle-password" id="togglePassword"></i>
         @error('password')
@@ -131,9 +132,12 @@
 
       <div class="mb-3">
         <label for="role" class="form-label">Login As</label>
-        <select id="role" name="role" class="form-select @error('role') is-invalid @enderror" required>
-          <option value="admin" {{ old('role') == 'admin' ? 'selected' : '' }}>Admin</option>
-          <option value="super_admin" {{ old('role') == 'super_admin' ? 'selected' : '' }}>Super Admin</option>
+        <select id="role" 
+                name="role" 
+                class="form-select @error('role') is-invalid @enderror" 
+                required>
+          <option value="Admin" {{ old('role') == 'admin' ? 'selected' : '' }}>Admin</option>
+          <option value="Super Admin" {{ old('role') == 'super_admin' ? 'selected' : '' }}>Super Admin</option>
         </select>
         @error('role')
             <div class="invalid-feedback">{{ $message }}</div>
@@ -146,7 +150,7 @@
                  class="form-check-input" 
                  id="remember" 
                  name="remember" 
-                 {{ old('remember') ? 'checked' : '' }}>
+                 {{ old('remember') ? 'checked' : 'checked' }}>
           <label class="form-check-label" for="remember">Remember me</label>
         </div>
         <a href="{{ route('password.request') }}" class="text-warning text-decoration-none">Forgot password?</a>
