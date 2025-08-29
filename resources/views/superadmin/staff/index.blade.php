@@ -845,9 +845,13 @@
 
 <!-- Mobile Search -->
 <div class="mobile-search">
-    <input type="text" class="form-control form-control-sm text-white border-0" 
-           placeholder="Search staff..." 
-           style="background-color: #070c17ff;">
+    <form method="GET" action="{{ route('superadmin.staff.index') }}">
+        <input type="text" class="form-control form-control-sm text-white border-0 mobile-search-input" 
+               name="search"
+               placeholder="Search staff..." 
+               style="background-color: #070c17ff;"
+               value="{{ request('search') }}">
+    </form>
 </div>
 
 <!-- Topbar -->
@@ -858,11 +862,13 @@
 
     <div class="d-flex align-items-center ms-auto gap-2 gap-lg-3">
         <!-- Search Box -->
-        <form class="d-flex w-100 w-md-auto d-mobile-none">
-    <input type="text" class="form-control form-control-sm text-white border-0 topbar-search" 
-           placeholder="Search staff..." 
-           style="min-width: 150px; background-color: #070c17ff;">
-</form>
+        <form class="d-flex w-100 w-md-auto d-mobile-none" method="GET" action="{{ route('superadmin.staff.index') }}">
+            <input type="text" class="form-control form-control-sm text-white border-0 topbar-search" 
+                   name="search"
+                   placeholder="Search staff..." 
+                   style="min-width: 150px; background-color: #070c17ff;"
+                   value="{{ request('search') }}">
+        </form>
 
         <!-- Notification Icon -->
         <div class="topbar-icon position-relative" style="background: none;">
@@ -924,34 +930,41 @@
     </div>
     <!-- Horizontal Line Divider -->
     <div style="border-top: 1px solid #444; padding: 3px 10px;"></div>
-    <!-- Customer Accounts Section -->
+    <!-- Staff Accounts Section -->
     <div class="d-flex justify-content-between align-items-center gap-3 mobile-controls" style="max-width: 100%;">
         <!-- Section Title -->
         <h5 class="text-white mb-0">Staff Accounts</h5>
-        <div class="d-flex align-items-center" style="gap: 5px;"> 
-            <!-- Search Bar -->
-            <div style="position: relative; width: 200px; padding: 2px; border-radius: 2px;">
-                <i class="bi bi-search" 
-                   style="position: absolute; left: 8px; top: 50%; transform: translateY(-50%); color: white; pointer-events: none;"></i>
-                <input type="text" class="form-control form-control-sm text-white search-input" 
-                       placeholder="Search staff..." 
-                       style="min-width: 150px; padding-left: 28px; background-color:#000; border: 1px solid #444;">
-            </div>
-            <!-- Filter Button with Dropdown -->
-            <div class="dropdown">
-                <button class="btn d-flex align-items-center justify-content-center" 
-                        type="button" 
-                        data-bs-toggle="dropdown" 
-                        aria-expanded="false"
-                        style="background-color: #000; color: #fff; border: 1px solid #444; padding: 7px; border-radius: 7px;"> 
-                    <i class="bi bi-funnel"></i> 
-                </button>
-                <ul class="dropdown-menu dropdown-menu-dark" style="background-color: #000; border: 1px solid #444;">
-                    <li><button class="dropdown-item filter-option" data-role="">All Roles</button></li>
-                    <li><button class="dropdown-item filter-option" data-role="store_manager">Store Manager</button></li>
-                    <li><button class="dropdown-item filter-option" data-role="sales_associate">Sales Associate</button></li>
-                </ul>
-            </div>
+        <div class="d-flex align-items-center" style="gap: 5px;">
+            <!-- Filter Form -->
+            <form method="GET" action="{{ route('superadmin.staff.index') }}" class="d-flex align-items-center" style="gap: 5px;">
+                <!-- Search Bar -->
+                <div style="position: relative; width: 200px; padding: 2px; border-radius: 2px;">
+                    <i class="bi bi-search" 
+                       style="position: absolute; left: 8px; top: 50%; transform: translateY(-50%); color: white; pointer-events: none;"></i>
+                    <input type="text" class="form-control form-control-sm text-white search-input" 
+                           name="search" 
+                           placeholder="Search staff..." 
+                           value="{{ request('search') }}"
+                           style="min-width: 150px; padding-left: 28px; background-color:#000; border: 1px solid #444;">
+                </div>
+                <!-- Role Filter Dropdown -->
+                <div class="dropdown">
+                    <button class="btn d-flex align-items-center justify-content-center" 
+                            type="button" 
+                            data-bs-toggle="dropdown" 
+                            aria-expanded="false"
+                            style="background-color: #000; color: #fff; border: 1px solid #444; padding: 7px; border-radius: 7px;"> 
+                        <i class="bi bi-funnel"></i> 
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-dark" style="background-color: #000; border: 1px solid #444;">
+                        <li><button type="submit" name="role" value="" class="dropdown-item filter-option {{ request('role') == '' ? 'active' : '' }}">All Roles</button></li>
+                        <li><button type="submit" name="role" value="store_manager" class="dropdown-item filter-option {{ request('role') == 'store_manager' ? 'active' : '' }}">Store Manager</button></li>
+                        <li><button type="submit" name="role" value="sales_associate" class="dropdown-item filter-option {{ request('role') == 'sales_associate' ? 'active' : '' }}">Sales Associate</button></li>
+                    </ul>
+                </div>
+                <!-- Hidden submit button for form submission -->
+                <button type="submit" style="display: none;"></button>
+            </form>
             <!-- Add Staff Button -->
             <button class="btn d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#addStaffModal"
                     style="background-color: #ffc107; color: #000; border: none; padding: 7px 12px; border-radius: 7px; white-space: nowrap;">
@@ -1165,60 +1178,100 @@
 
 <!-- Bootstrap 5 JS Bundle with Popper -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-<script>    
+<script>  
 // Search and filter functionality
 const searchInput = document.querySelector('.search-input');
 const topbarSearch = document.querySelector('.topbar-search');
-const tableRows = document.querySelectorAll('tbody tr');
-let selectedRole = '';
+const mobileSearch = document.querySelector('.mobile-search-input');
+const filterForm = document.querySelector('form[action="{{ route('superadmin.staff.index') }}"]');
+let selectedRole = '{{ request("role") }}';
 
 // Search functionality for topbar search box
-topbarSearch.addEventListener('input', function() {
-    const searchTerm = this.value.toLowerCase();
-    filterTable(searchTerm);
-});
-
-// Search functionality for inventory header search box
-searchInput.addEventListener('input', function() {
-    const searchTerm = this.value.toLowerCase();
-    filterTable(searchTerm);
-    topbarSearch.value = searchTerm; // Sync with topbar search
-});
-
-// Update filterTable function to accept search term parameter
-function filterTable(searchTerm = '') {
-    tableRows.forEach(row => {
-        const name = row.getAttribute('data-name').toLowerCase();
-        const role = row.getAttribute('data-role').toLowerCase();
-        const matchesSearch = name.includes(searchTerm);
-        const matchesRole = selectedRole === '' || role === selectedRole;
-
-        if (matchesSearch && matchesRole) {
-            row.style.display = '';
-        } else {
-            row.style.display = 'none';
-        }
+if (topbarSearch) {
+    topbarSearch.addEventListener('input', function() {
+        searchInput.value = this.value; // Sync with inventory header search
+        mobileSearch.value = this.value; // Sync with mobile search
+        filterForm.submit(); // Submit the form to apply backend filtering
     });
-
-    // Sync the search input value with topbar search
-    if (searchInput) {
-        searchInput.value = searchTerm;
-    }
 }
 
-// Ensure filter-option click updates both searches
+// Search functionality for inventory header search box
+if (searchInput) {
+    searchInput.addEventListener('input', function() {
+        topbarSearch.value = this.value; // Sync with topbar search
+        mobileSearch.value = this.value; // Sync with mobile search
+        filterForm.submit(); // Submit the form to apply backend filtering
+    });
+}
+
+// Search functionality for mobile search box
+if (mobileSearch) {
+    mobileSearch.addEventListener('input', function() {
+        searchInput.value = this.value; // Sync with inventory header search
+        topbarSearch.value = this.value; // Sync with topbar search
+        mobileSearch.form.submit(); // Submit the mobile search form
+    });
+}
+
+// Filter option click handler
 document.querySelectorAll('.filter-option').forEach(button => {
-    button.addEventListener('click', function() {
-        selectedRole = this.getAttribute('data-role');
-        filterTable(topbarSearch.value.toLowerCase());
-        document.querySelector('.dropdown-menu').classList.remove('show');
-        // Remove active class from all filter options and add to clicked one
+    button.addEventListener('click', function(e) {
+        e.preventDefault(); // Prevent default button behavior
+        selectedRole = this.getAttribute('value');
+        filterForm.querySelector('input[name="role"]').value = selectedRole; // Update hidden role input
+        filterForm.submit(); // Submit the form to apply backend filtering
+
+        // Update active class for visual feedback
         document.querySelectorAll('.filter-option').forEach(btn => btn.classList.remove('active'));
         this.classList.add('active');
     });
 });
 
+// Ensure the correct role is marked as active on page load
+document.querySelectorAll('.filter-option').forEach(button => {
+    if (button.getAttribute('value') === selectedRole) {
+        button.classList.add('active');
+    }
+});
 
+// Add hidden input for role to the form
+const roleInput = document.createElement('input');
+roleInput.type = 'hidden';
+roleInput.name = 'role';
+roleInput.value = selectedRole;
+filterForm.appendChild(roleInput);
+
+// Edit button click handler
+document.querySelectorAll('.action-edit').forEach(button => {
+    button.addEventListener('click', function() {
+        const id = this.getAttribute('data-id');
+        const name = this.getAttribute('data-name');
+        const email = this.getAttribute('data-email');
+        const phone = this.getAttribute('data-phone');
+        const role = this.getAttribute('data-role');
+
+        // Populate the edit form
+        document.getElementById('edit-id').value = id;
+        document.getElementById('edit-fullname').value = name;
+        document.getElementById('edit-email').value = email;
+        document.getElementById('edit-phone').value = phone;
+        document.getElementById('edit-role').value = role;
+
+        // Set the form action dynamically
+        document.getElementById('edit-staff-form').action = `/superadmin/staff/${id}`;
+    });
+});
+
+// Delete button click handler
+document.querySelectorAll('.action-delete').forEach(button => {
+    button.addEventListener('click', function() {
+        const id = this.getAttribute('data-id');
+
+        // Set the form action and hidden input dynamically
+        document.getElementById('delete-id').value = id;
+        document.getElementById('delete-staff-form').action = `/superadmin/staff/${id}`;
+    });
+});
 </script>
 </body>
 </html>
