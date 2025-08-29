@@ -8,12 +8,44 @@ use Illuminate\Http\Request;
 
 class AccountStaffController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $staff = Staff::paginate(10); // Paginate with 10 items per page
+        // Build the query
+        $query = Staff::query();
+
+        // Apply search filter
+        if ($request->filled('search')) {
+            $search = $request->input('search');
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('email', 'like', "%{$search}%")
+                  ->orWhere('phone', 'like', "%{$search}%")
+                  ->orWhere('store', 'like', "%{$search}%");
+            });
+        }
+
+        // Apply role filter
+        if ($request->filled('role') && $request->input('role') !== '') {
+            $query->where('role', $request->input('role'));
+        }
+
+        // Apply store filter (optional, if you want to add a store filter)
+        if ($request->filled('store') && $request->input('store') !== '') {
+            $query->where('store', $request->input('store'));
+        }
+
+        // Apply status filter (optional, if you want to add a status filter)
+        if ($request->filled('status') && $request->input('status') !== '') {
+            $query->where('status', $request->input('status'));
+        }
+
+        // Paginate the results
+        $staff = $query->paginate(10)->appends($request->query());
+
         return view('superadmin.staff.index', compact('staff'));
     }
 
+    // Other methods (store, edit, update, destroy) remain as provided
     public function store(Request $request)
     {
         $validated = $request->validate([
