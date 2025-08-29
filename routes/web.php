@@ -30,8 +30,7 @@ Route::get('/', function () {
     return view('welcome');
 });
 
-Route::get('/superadmin/recent-activities', [ActivityController::class, 'fetchRecent'])
-     ->name('recent.activities');
+
      
 Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
 Route::post('/login', [AuthenticatedSessionController::class, 'store'])->name('login.store');
@@ -113,6 +112,8 @@ Route::delete('/products/{product}', [ProductsController::class, 'destroy'])
 
 
     Route::get('/inventory', [superInventoryItemController::class,'index'])->name('inventory');
+   Route::post('/inventory/store', [superInventoryItemController::class, 'store'])->name('inventory.store');
+    
 
     Route::get('/sales', [superSalesController::class, 'index'])->name('sales');
 
@@ -124,6 +125,11 @@ Route::post('/users/store', [UsersController::class, 'store'])->name('users.stor
 Route::get('/users/edit/{id}', [UsersController::class, 'edit'])->name('users.edit');
 Route::put('/users/update/{id}', [UsersController::class, 'update'])->name('users.update');
 Route::delete('/users/delete/{id}', [UsersController::class, 'destroy'])->name('users.destroy');
+  Route::get('/activities', [ActivityController::class, 'index'])->name('activities.index');
+    Route::get('/activities/recent', [ActivityController::class, 'fetchRecent'])->name('activities.recent');
+    Route::get('/inventory', [superInventoryItemController::class,'index'])->name('inventory.index');
+    
+
 
 
 

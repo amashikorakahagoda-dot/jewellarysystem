@@ -8,6 +8,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">  
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
 
+
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
    <style>
@@ -918,9 +919,11 @@
     <td class="action-icons">
       
     <!-- Edit User -->
-     <a href="{{ url('superadmin/users/edit/1') }}">
-        <i class="bi bi-pencil-square text-primary" style="cursor: pointer; margin-right: 10px;"></i>
-    </a>
+   <!-- Edit User -->
+<a href="{{ route('superadmin.users.edit', $user->id) }}">
+    <i class="bi bi-pencil-square text-primary" style="cursor: pointer; margin-right: 10px;"></i>
+</a>
+
         <i class="bi bi-key-fill text-warning" style="cursor: pointer; margin-right: 10px;"></i>
         <i class="bi bi-trash-fill text-danger" style="cursor: pointer;"></i>
     </td>
@@ -1032,29 +1035,16 @@
 </div>
 </div>
 <!-- Recent Activities -->
-<div class="card-dark col-md-5">
-    <h5>Recent Activities</h5>
-
-    <!-- Horizontal Line -->
-    <hr style="border: 0; height: 2px; background-color: #444; margin: 15px 0;">
+<div class="card-dark col-md-5 p-3" style="background-color: #000; border-radius:8px;">
+    <h5 style="color:white;">Recent Activities</h5>
+    <hr style="border:0; height:2px; background-color:#444; margin:15px 0;">
 
     <!-- Dynamic Activity List -->
-   <ul id="recentActivityList" class="list-unstyled recent-activity mt-3" style="padding: 0;"></ul>
+    <ul id="recentActivityList" class="list-unstyled recent-activity mt-3" style="padding:0; max-height:250px; overflow-y:auto;"></ul>
 
-
-    <button class="view-all" style="
-        width: 100%;
-        background-color: #1f2937; 
-        color: #fff; 
-        border: none; 
-        padding: 10px; 
-        border-radius: 6px; 
-        cursor: pointer;
-        margin-top: 50px;
-        font-weight: 500;
-    ">
-        View All Activity
-    </button>
+    <a href="{{ route('superadmin.activities.index') }}">
+        <button class="view-all btn btn-sm btn-outline-light mt-2">View All Activity</button>
+    </a>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
@@ -1298,50 +1288,82 @@ document.addEventListener("DOMContentLoaded", function() {
     }
 });
 
-document.addEventListener("DOMContentLoaded", function () {
+document.addEventListener("DOMContentLoaded", function() {
+    const list = document.getElementById('recentActivityList');
 
     function fetchRecentActivities() {
-        fetch("{{ route('recent.activities') }}")
+        fetch("{{ route('superadmin.activities.recent') }}")
             .then(res => res.json())
             .then(data => {
-                const list = document.getElementById("recentActivityList");
-                list.innerHTML = "";
-
-                if(data.length === 0){
-                    list.innerHTML = `<li style="color:#aaa;">No recent activity</li>`;
-                    return;
-                }
+                list.innerHTML = ''; // Clear existing items
 
                 data.forEach(activity => {
-                    const createdAt = new Date(activity.created_at).toLocaleString();
-                    const target = activity.target ? `<span style="color: #f59e0b; font-weight: 500;">${activity.target}</span>` : '';
-
-                    list.innerHTML += `
-                        <li style="display: flex; align-items: center; margin-bottom: 12px; gap: 10px;">
-                            <span style="background-color: ${activity.color || '#3b82f6'}; width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%;">
-                                <i class="bi ${activity.icon || 'bi-info-circle'}" style="font-size: 1.3rem; color: #fff;"></i>
+                    const li = document.createElement('li');
+                    li.className = 'd-flex align-items-start mb-2';
+                    li.innerHTML = `
+                        <span class="me-2" style="color: ${activity.color}; font-size:1.2rem;">
+                            <i class="bi ${activity.icon}"></i>
+                        </span>
+                        <div>
+                            <span style="color:white;">
+                                <strong>${activity.actor}</strong> ${activity.action} 
+                                <strong>${activity.target ?? ''}</strong>
                             </span>
-                            <div>
-                                <span style="color: #3b82f6; font-weight: 500;">${activity.actor}</span> 
-                                <span style="color: #fff;"> ${activity.action} </span>
-                                ${target} <br>
-                                <small style="color: #6b7280;">${createdAt}</small>
-                            </div>
-                        </li>
+                            <br>
+                            <small class="text-muted">${activity.created_at}</small>
+                        </div>
                     `;
+                    list.appendChild(li);
                 });
             })
-            .catch(err => {
-                console.error("Error fetching activities:", err);
-            });
+            .catch(err => console.error(err));
+    }
+
+    fetchRecentActivities(); // initial load
+    setInterval(fetchRecentActivities, 30000); // refresh every 30s
+});
+
+
+$(document).ready(function() {
+    // Function to load recent activities
+    function loadActivityStats() {
+        $.get("{{ route('superadmin.activities.recent') }}", function(data) {
+            var tbody = $('table tbody');
+            tbody.empty();
+
+            if(data.length === 0){
+                tbody.append('<tr><td colspan="4" class="text-center text-muted">No activities found</td></tr>');
+            } else {
+                $.each(data, function(i, activity) {
+                    tbody.append(
+                        `<tr style="background-color:${activity.color}; color:#fff;">
+                            <td><i class="bi ${activity.icon}"></i> ${activity.actor}</td>
+                            <td>${activity.action}</td>
+                            <td>${activity.target}</td>
+                            <td>${activity.created_at}</td>
+                        </tr>`
+                    );
+                });
+            }
+
+            // Update statistics cards dynamically
+            var userCount = data.filter(a => a.action.toLowerCase().includes('user')).length;
+            var salesCount = data.filter(a => a.action.toLowerCase().includes('sale')).length;
+            var inventoryCount = data.filter(a => a.action.toLowerCase().includes('item') || a.action.toLowerCase().includes('inventory')).length;
+            var securityCount = data.filter(a => a.action.toLowerCase().includes('security')).length;
+
+            $('.activity-card').eq(0).find('h4').text(userCount);
+            $('.activity-card').eq(1).find('h4').text(salesCount);
+            $('.activity-card').eq(2).find('h4').text(inventoryCount);
+            $('.activity-card').eq(3).find('h4').text(securityCount);
+        });
     }
 
     // Initial load
-    fetchRecentActivities();
+    loadActivityStats();
 
-    // Refresh every 10 seconds
-    setInterval(fetchRecentActivities, 10000);
-
+    // Optional: refresh every 30 seconds
+    setInterval(loadActivityStats, 30000);
 });
 </script>
 

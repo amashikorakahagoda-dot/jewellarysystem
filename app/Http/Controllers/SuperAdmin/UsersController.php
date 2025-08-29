@@ -4,19 +4,15 @@ namespace App\Http\Controllers\SuperAdmin;
 
 use App\Http\Controllers\Controller;
 use App\Models\UsersManagement;
+use App\Models\RecentActivity;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\Rule;
 
 class UsersController extends Controller
 {
     // Show all users
     public function index()
     {
-        // Get all users from user_management table
-        $users = UsersManagement::all();
-          $users = UsersManagement::paginate(6);
-        // Pass data to view
+        $users = UsersManagement::paginate(6);
         return view('superadmin.users.index', compact('users'));
     }
 
@@ -27,13 +23,13 @@ class UsersController extends Controller
     }
 
     // Store new user
-public function store(Request $request) {
-    try {
+    public function store(Request $request)
+    {
         $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:user_management,email',
             'role' => 'required|string',
-            'store' => 'required|string', 
+            'store' => 'required|string',
             'temp_password' => 'required|string|min:6',
         ]);
 
@@ -47,93 +43,77 @@ public function store(Request $request) {
         $user->status = 1;
         $user->save();
 
-        // Check if it's an AJAX request
-        if ($request->ajax() || $request->wantsJson()) {
-            return response()->json([
-                'success' => true,
-                'message' => 'User added successfully!',
-                'user_id' => $user->id
-            ]);
-        }
+        // Log activity: Add user
+        RecentActivity::create([
+            'actor_id' => auth()->id() ?? null,
+            'action' => 'Added user',
+            'target' => $user->name,
+            'icon' => 'bi-person-plus', // plus icon
+            'color' => '#4299e1',       // blue background
+        ]);
 
         return redirect()->back()->with('success', 'User added successfully!');
-        
-    } catch (\Illuminate\Validation\ValidationException $e) {
-        if ($request->ajax() || $request->wantsJson()) {
-            return response()->json([
-                'success' => false,
-                'errors' => $e->errors()
-            ], 422);
-        }
-        return back()->withErrors($e->errors())->withInput();
-        
-    } catch (\Exception $e) {
-        if ($request->ajax() || $request->wantsJson()) {
-            return response()->json([
-                'success' => false,
-                'message' => 'An error occurred: ' . $e->getMessage()
-            ], 500);
-        }
-        return back()->with('error', 'An error occurred while adding the user.');
     }
-}
+
     // Show edit form
     public function edit($id)
     {
-        $user = UsersManagement::findOrFail($id); // ← Use your model
-
-        $allPermissions = [
-            'view_users',
-            'edit_users',
-            'delete_users',
-            'manage_inventory',
-            'process_sales',
-            // Add all permissions you need
-        ];
-
-        return view('superadmin.users.edit', compact('user', 'allPermissions'));
-
-        $user = User::create($request->all());
-
-    // Log activity
-    ActivityController::log('added new user', $user->name, 'bi-person-plus-fill', '#3b82f6');
-
-    return redirect()->route('users.index')->with('success', 'User added successfully');
-
+        $user = UsersManagement::findOrFail($id);
+        return view('superadmin.users.edit', compact('user'));
     }
-    
-public function update(Request $request, $id)
-{
-    $user = User::findOrFail($id);
 
-    // validate inputs
-    $validated = $request->validate([
-        'name'        => 'required|string|max:255',
-        'email'       => 'required|email|unique:users,email,' . $user->id,
-        'role'        => 'required|string',
-        'store'       => 'required|string',
-        'permissions' => 'nullable|array',
-    ]);
+    // Update user
+    public function update(Request $request, $id)
+    {
+        $user = UsersManagement::findOrFail($id);
 
-    // update values
-    $user->name        = $validated['name'];
-    $user->email       = $validated['email'];
-    $user->role        = $validated['role'];
-    $user->store       = $validated['store'];
-    $user->permissions = json_encode($validated['permissions'] ?? []); // save as JSON
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|unique:user_management,email,' . $user->id,
+            'role' => 'required|string',
+            'store' => 'required|string',
+            'status' => 'required|boolean',
+            'permissions' => 'nullable|array',
+        ]);
 
-    $user->save();
+        $user->update([
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'role' => $validated['role'],
+            'store' => $validated['store'],
+            'status' => $validated['status'],
+            'permissions' => json_encode($validated['permissions'] ?? []),
+        ]);
 
-    return redirect()->route('superadmin.users.index')
-                     ->with('success', 'User updated successfully!');
-}
+        // Log activity: Update user
+        RecentActivity::create([
+            'actor_id' => auth()->id() ?? null,
+            'action' => 'Updated user',
+            'target' => $user->name,
+           'icon' => 'bi-key',       // the icon class
+'color' => '#a52a2a',     // background circle color (brown)
+'icon_color' => '#facc15', // icon color (yellow)
 
+        ]);
+
+        return redirect()->route('superadmin.users.index')->with('success', 'User updated successfully.');
+    }
 
     // Delete user
     public function destroy($id)
     {
         $user = UsersManagement::findOrFail($id);
+        $userName = $user->name;
         $user->delete();
+
+        // Log activity: Delete user
+        RecentActivity::create([
+            'actor_id' => auth()->id() ?? null,
+            'action' => 'Deleted user',
+            'target' => $userName,
+            'icon' => 'bi-x-circle', // cross icon
+            'color' => '#ef4444',     // red background
+        ]);
 
         return redirect()->route('superadmin.users.index')->with('success', 'User deleted successfully.');
     }

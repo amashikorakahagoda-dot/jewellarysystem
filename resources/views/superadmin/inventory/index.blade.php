@@ -564,80 +564,74 @@
                     </button>
                 </div>
             </div>
+            @if($errors->any())
+<div class="alert alert-danger alert-dismissible fade show" role="alert">
+    <strong>Error!</strong> 
+    @foreach($errors->all() as $error)
+        <li>{{ $error }}</li>
+    @endforeach
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+</div>
+@endif
+
+@if(session('success'))
+<div class="alert alert-success alert-dismissible fade show" role="alert">
+    <strong>Success!</strong> {{ session('success') }}
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+</div>
+@endif
 <!-- Add Item Modal -->
 <div class="modal fade" id="addItemModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content" style="background-color:#1a2035; color:white; border-radius:12px;">
-
       <div class="modal-header border-0">
         <h5 class="modal-title">Add New Item</h5>
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
       </div>
-
-      <div class="modal-body">
-        <form id="addItemForm">
+      
+      <!-- Form starts here -->
+    <form method="POST" action="{{ route('superadmin.inventory.store') }}">
+        @csrf
+        <div class="modal-body">
           <div class="mb-3">
             <label for="sku" style="color:#ccc;">SKU</label>
-            <input type="text" class="form-control form-control-sm" id="sku" placeholder="Enter SKU">
+            <input type="text" class="form-control form-control-sm" name="sku" placeholder="Enter SKU" required>
           </div>
           <div class="mb-3">
             <label for="item" style="color:#ccc;">Item</label>
-            <input type="text" class="form-control form-control-sm" id="item" placeholder="Enter Item Name">
+            <input type="text" class="form-control form-control-sm" name="item_name" placeholder="Enter Item Name" required>
           </div>
           <div class="mb-3">
             <label for="category" style="color:#ccc;">Category</label>
-            <select id="category" class="form-select form-select-sm">
+            <select name="category" class="form-select form-select-sm" required>
               <option selected disabled>Select Category</option>
-              <option>Rings</option>
-              <option>Necklaces</option>
-              <option>Bracelets</option>
-              <option>Earrings</option>
+              <option value="Rings">Rings</option>
+              <option value="Necklaces">Necklaces</option>
+              <option value="Bracelets">Bracelets</option>
+              <option value="Earrings">Earrings</option>
             </select>
           </div>
           <div class="mb-3">
             <label for="stock" style="color:#ccc;">Stock</label>
-            <input type="number" class="form-control form-control-sm" id="stock" placeholder="Enter Stock Quantity">
+            <input type="number" class="form-control form-control-sm" name="stock" placeholder="Enter Stock Quantity" required>
           </div>
           <div class="mb-3">
             <label for="price" style="color:#ccc;">Price</label>
-            <input type="number" class="form-control form-control-sm" id="price" placeholder="Enter Price">
+            <input type="number" class="form-control form-control-sm" name="price" placeholder="Enter Price" required>
           </div>
-        </form>
-      </div>
-
-      <div class="modal-footer border-0">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-        <button type="submit" class="btn btn-warning" form="addItemForm">Save</button>
-      </div>
-
+        </div>
+        
+        <div class="modal-footer border-0">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <!-- Submit button is now inside the form -->
+          <button type="submit" class="btn" style="background-color: #ffc107; color: black;">Save</button>
+        </div>
+      </form>
+</div>
     </div>
   </div>
-</div>
 
-<!-- Import Modal -->
-<div class="modal fade" id="importModal" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content" style="background-color:#1a2035; color:white; border-radius:12px;">
-      <div class="modal-header border-0">
-        <h5 class="modal-title">Import Items</h5>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-      </div>
-      <div class="modal-body">
-        <form id="importForm">
-          <div class="mb-3">
-            <label for="importFile" style="color:#ccc;">Select CSV File</label>
-            <input type="file" class="form-control form-control-sm" id="importFile" accept=".csv">
-          </div>
-        </form>
-      </div>
-      <div class="modal-footer border-0">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-       <button type="submit" class="btn" form="importForm" style="background-color: #ffc107; color: black;">Import</button>
 
-      </div>
-    </div>
-  </div>
-</div>
    
         <!-- Horizontal Line Divider -->
         <div class="my-3" style="border-top: 1px solid #444;"></div>
@@ -688,165 +682,39 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr>
-                        <td class="text-light-gray">GN-0034</td>
-                        <td class="item-with-icon" style="color: white;">
-                            <span class="item-icon-wrapper">
-                                <i class="bi bi-box"></i>
-                            </span>
-                            Diamond Ring 1ct
-                        </td>
-                        <td class="text-light-gray d-none d-md-table-cell">Rings</td>
-                        <td><span class="text-success fw-bold">8</span></td>
-                        <td style="color: white;">$2,499</td>
-                        <td class="text-cost">$1250</td> 
-                        <td class="text-light-gray d-none d-md-table-cell">Diamond Suppliers Inc.</td>
-                        <td class="text-end">
-                            <button class="btn bg-transparent border-0 p-0 me-2">
-                                <i class="bi bi-pencil-square text-primary"></i>
-                            </button>
-                            <button class="btn bg-transparent border-0 p-0">
-                                <i class="bi bi-trash text-danger"></i>
-                            </button>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td class="text-light-gray">GN-0034</td>
-                        <td class="item-with-icon" style="color: white;">
-                            <span class="item-icon-wrapper">
-                                <i class="bi bi-box"></i>
-                            </span>
-                            Gold Necklace 18
-                        </td>
-                        <td class="text-light-gray d-none d-md-table-cell">Necklaces</td>
-                        <td><span class="text-success fw-bold">12</span></td>
-                        <td style="color: white;">$869</td>
-                        <td class="text-cost">$450</td>
-                        <td class="text-light-gray d-none d-md-table-cell">Gold & Silver Co.</td>
-                        <td class="text-end">
-                            <button class="btn bg-transparent border-0 p-0 me-2">
-                                <i class="bi bi-pencil-square text-primary"></i>
-                            </button>
-                            <button class="btn bg-transparent border-0 p-0">
-                                <i class="bi bi-trash text-danger"></i>
-                            </button>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td class="text-light-gray">SE-0342</td>
-                        <td class="item-with-icon" style="color: white;">
-                            <span class="item-icon-wrapper">
-                                <i class="bi bi-box"></i>
-                            </span> 
-                            Sapphire Earrings
-                        </td>
-                        <td class="text-light-gray d-none d-md-table-cell">Earrings</td>
-                        <td><span class="text-warning fw-bold">5</span></td>
-                        <td style="color: white;">$1,250</td>
-                        <td class="text-cost">$625</td>
-                        <td class="text-light-gray d-none d-md-table-cell">Gem Traders Ltd.</td>
-                        <td class="text-end">
-                            <button class="btn bg-transparent border-0 p-0 me-2">
-                                <i class="bi bi-pencil-square text-primary"></i>
-                            </button>
-                            <button class="btn bg-transparent border-0 p-0">
-                                <i class="bi bi-trash text-danger"></i>
-                            </button>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td class="text-light-gray">PB-0456</td>
-                        <td class="item-with-icon" style="color: white;">
-                            <span class="item-icon-wrapper">
-                                <i class="bi bi-box"></i>
-                            </span> 
-                            Pearl Bracelet
-                        </td>
-                        <td class="text-light-gray d-none d-md-table-cell">Bracelets</td>
-                        <td><span class="text-warning fw-bold">3</span></td>
-                        <td style="color: white;">$860</td>
-                        <td class="text-cost">$325</td> 
-                        <td class="text-light-gray d-none d-md-table-cell">Ocean Gems Inc.</td>
-                        <td class="text-end">
-                            <button class="btn bg-transparent border-0 p-0 me-2">
-                                <i class="bi bi-pencil-square text-primary"></i>
-                            </button>
-                            <button class="btn bg-transparent border-0 p-0">
-                                <i class="bi bi-trash text-danger"></i>
-                            </button>
-                        </td>
-                    </tr> 
-                    <tr>
-                        <td class="text-light-gray">SW-0507</td>
-                        <td class="item-with-icon" style="color: white;">
-                            <span class="item-icon-wrapper">
-                                <i class="bi bi-box"></i>
-                            </span> 
-                            Silver Watch
-                        </td>
-                        <td class="text-light-gray d-none d-md-table-cell">Watches</td>
-                        <td><span class="text-success fw-bold">7</span></td>
-                        <td style="color: white;">$1,000</td>
-                        <td class="text-cost">$550</td> 
-                        <td class="text-light-gray d-none d-md-table-cell">Timepiece Masters</td>
-                        <td class="text-end">
-                            <button class="btn bg-transparent border-0 p-0 me-2">
-                                <i class="bi bi-pencil-square text-primary"></i>
-                            </button>
-                            <button class="btn bg-transparent border-0 p-0">
-                                <i class="bi bi-trash text-danger"></i>
-                            </button>
-                        </td> 
-                    </tr>
-                    <tr>
-                        <td class="text-light-gray">RP-0670</td>
-                        <td class="item-with-icon" style="color: white;">
-                            <span class="item-icon-wrapper">
-                                <i class="bi bi-box"></i>
-                            </span> Ruby Pendant</td>
-                        <td class="text-light-gray d-none d-md-table-cell">Pendants</td>
-                        <td>
-                            <span class="text-danger fw-bold">2</span>
-                            <button class="btn bg-white text-danger border-danger fw-bold ms-2 d-none d-md-inline-block btn-low">Low</button>
-                        </td>
-                        <td style="color: white;">$1,800</td>
-                        <td class="text-cost">$900</td> 
-                        <td class="text-light-gray d-none d-md-table-cell">Gem Traders Ltd.</td>
-                        <td class="text-end">
-                            <button class="btn bg-transparent border-0 p-0 me-2">
-                                <i class="bi bi-pencil-square text-primary"></i>
-                            </button>
-                            <button class="btn bg-transparent border-0 p-0">
-                                <i class="bi bi-trash text-danger"></i>
-                            </button>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td class="text-light-gray">EB-0799</td>
-                        <td class="item-with-icon" style="color: white;">
-                            <span class="item-icon-wrapper">
-                                <i class="bi bi-box"></i>
-                            </span> 
-                            Emerald Bracelet
-                        </td>
-                        <td class="text-light-gray d-none d-md-table-cell">Bracelets</td>
-                        <td>
-                            <span class="text-danger fw-bold">1</span>
-                            <button class="btn bg-white text-danger border-danger fw-bold ms-2 d-none d-md-inline-block btn-low">Low</button>
-                        </td>
-                        <td style="color: white;">$2,200</td>
-                        <td class="text-cost">$1100</td>
-                        <td class="text-light-gray d-none d-md-table-cell">Gem Traders Ltd.</td>
-                        <td class="text-end">
-                            <button class="btn bg-transparent border-0 p-0 me-2">
-                                <i class="bi bi-pencil-square text-primary"></i>
-                            </button>
-                            <button class="btn bg-transparent border-0 p-0">
-                                <i class="bi bi-trash text-danger"></i>
-                            </button>
-                        </td>
-                    </tr>
-                </tbody>
+    @foreach($items as $item)
+    <tr>
+        <td class="text-light-gray">{{ $item->sku }}</td>
+        <td class="item-with-icon" style="color: white;">
+            <span class="item-icon-wrapper">
+                <i class="bi bi-box"></i>
+            </span>
+            {{ $item->item_name }}
+        </td>
+        <td class="text-light-gray d-none d-md-table-cell">{{ $item->category }}</td>
+        <td>
+            <span class="@if($item->stock <= 2) text-danger fw-bold @elseif($item->stock <=5) text-warning fw-bold @else text-success fw-bold @endif">
+                {{ $item->stock }}
+            </span>
+            @if($item->stock <= 2)
+            <button class="btn bg-white text-danger border-danger fw-bold ms-2 d-none d-md-inline-block btn-low">Low</button>
+            @endif
+        </td>
+        <td style="color: white;">${{ number_format($item->price, 2) }}</td>
+        <td class="text-cost">${{ number_format($item->cost ?? 0, 2) }}</td>
+        <td class="text-light-gray d-none d-md-table-cell">{{ $item->supplier ?? '-' }}</td>
+        <td class="text-end">
+            <button class="btn bg-transparent border-0 p-0 me-2">
+                <i class="bi bi-pencil-square text-primary"></i>
+            </button>
+            <button class="btn bg-transparent border-0 p-0">
+                <i class="bi bi-trash text-danger"></i>
+            </button>
+        </td>
+    </tr>
+    @endforeach
+</tbody>
+
             </table>
                 </div>
                 <div class="container my-3 pagination-container">
