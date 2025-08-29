@@ -31,9 +31,6 @@ Route::get('/', function () {
 });
 
 
-Route::get('/superadmin/recent-activities', [ActivityController::class, 'fetchRecent'])
-     ->name('recent.activities');
-
      
 Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
 Route::post('/login', [AuthenticatedSessionController::class, 'store'])->name('login.store');
