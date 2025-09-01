@@ -1199,29 +1199,7 @@ function showSuccessMessage(msg) {
 document.addEventListener('click', function(e) {
     const target = e.target;
 
-    // // Edit user
-    // if (target.closest('.bi-pencil-square')) {
-    //     const row = target.closest('tr');
-    //     const name = row.querySelector('.customer-name').textContent;
-    //     const email = row.querySelector('.customer-sub').textContent.trim();
-    //     const role = row.querySelector('td:nth-child(2) span').textContent.trim();
-    //     const store = row.querySelector('td:nth-child(3) span').textContent.trim();
-
-    //     // Pre-fill your modal or prompt with existing data
-    //     const newName = prompt('Edit Name:', name);
-    //     const newEmail = prompt('Edit Email:', email);
-    //     const newRole = prompt('Edit Role:', role);
-    //     const newStore = prompt('Edit Store:', store);
-
-    //     if (newName && newEmail && newRole && newStore) {
-    //         row.querySelector('.customer-name').textContent = newName;
-    //         row.querySelector('.customer-sub').textContent = newEmail;
-    //         row.querySelector('td:nth-child(2) span').textContent = newRole;
-    //         row.querySelector('td:nth-child(3) span').textContent = newStore;
-    //         alert('User updated successfully!');
-    //     }
-    // }
-
+ 
     // Reset password
     if (target.closest('.bi-key-fill')) {
         const row = target.closest('tr');

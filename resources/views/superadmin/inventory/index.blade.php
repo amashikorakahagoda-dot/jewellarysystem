@@ -6,6 +6,7 @@
     <title>Luxury Gems - Super Admin Dashboard</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    
    <style>
     :root {
         --sidebar-width: 240px;
@@ -553,15 +554,40 @@
                         <i class="bi bi-plus-lg me-1"></i> Add Item
                     </button>
 
-                    <button class="btn d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#importModal"
-                        style="background-color: #070c17ff; color: #fff; border: none;">
-                        <i class="bi bi-upload me-1" style="color: #fff;"></i> Import
-                    </button>
+                    
+  <!-- Import Button -->
+<button class="btn d-flex align-items-center me-2" data-bs-toggle="modal" data-bs-target="#importModal"
+    style="background-color: #070c17ff; color: #fff; border: none;">
+    <i class="bi bi-upload me-1"></i> Import
+</button>
 
-                    <button class="btn d-flex align-items-center" onclick="exportItems()"
-                        style="background-color: #070c17ff; color: #fff; border: none;">
-                        <i class="bi bi-download me-1" style="color: #fff;"></i> Export
-                    </button>
+<!-- Alert Container -->
+<div id="alertContainer" class="mt-3"></div>
+
+<!-- Import Modal -->
+<div class="modal fade" id="importModal" tabindex="-1" aria-labelledby="importModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="importModalLabel">Import Items</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <input type="file" class="form-control" id="importFile">
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-primary" onclick="importItems()">Import</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<button class="btn d-flex align-items-center" onclick="exportItems()"
+        style="background-color: #070c17ff; color: #fff; border: none;">
+        <i class="bi bi-download me-1"></i> Export
+    </button>
+
                 </div>
             </div>
             @if($errors->any())
@@ -650,10 +676,14 @@
 
 
  <!-- Category button -->
-        <button class="btn d-flex align-items-center"
-                style="background-color: #010101ff; color: #fff; border: 1px solid #444; border-radius: 5px; white-space: nowrap;">
-            All Categories <i class="bi bi-funnel ms-1"></i>
-        </button>
+        <button class="btn d-flex align-items-center dropdown-toggle"
+            id="categoryBtn" data-bs-toggle="dropdown"
+            style="background-color: #010101ff; color: #fff; border: 1px solid #444; border-radius: 5px; white-space: nowrap;">
+        All Categories <i class="bi bi-funnel ms-1"></i>
+    </button>
+    <ul class="dropdown-menu" id="categoryMenu">
+        <!-- Categories will be added dynamically -->
+    </ul>
     </div>
 
     <!-- Item count -->
@@ -704,12 +734,23 @@
         <td class="text-cost">${{ number_format($item->cost ?? 0, 2) }}</td>
         <td class="text-light-gray d-none d-md-table-cell">{{ $item->supplier ?? '-' }}</td>
         <td class="text-end">
-            <button class="btn bg-transparent border-0 p-0 me-2">
-                <i class="bi bi-pencil-square text-primary"></i>
-            </button>
-            <button class="btn bg-transparent border-0 p-0">
-                <i class="bi bi-trash text-danger"></i>
-            </button>
+
+           
+
+    <!-- Edit button -->
+   <a href="{{ route('superadmin.inventory.edit', $item->id) }}" class="btn bg-transparent border-0 p-0 me-2">
+    <i class="bi bi-pencil-square text-primary"></i>
+</a>
+
+            <form action="{{ route('superadmin.inventory.destroy', $item->id) }}" method="POST" class="d-inline">
+    @csrf
+    @method('DELETE')
+    <button type="submit" class="btn bg-transparent border-0 p-0" onclick="return confirm('Are you sure you want to delete this item?')">
+        <i class="bi bi-trash text-danger"></i>
+    </button>
+</form>
+
+
         </td>
     </tr>
     @endforeach
@@ -717,25 +758,30 @@
 
             </table>
                 </div>
-                <div class="container my-3 pagination-container">
-                    <p>Showing 7 of 7 items</p>
-                    <nav aria-label="Page navigation">
-                        <ul class="pagination mb-0">
-                            <li class="page-item">
-                                <a class="page-link" href="#">Previous</a>
-                            </li>
-                            <li class="page-item">
-                                <a class="page-link" href="#">1</a>
-                            </li>
-                            <li class="page-item">
-                                <a class="page-link" href="#">2</a>
-                            </li>
-                            <li class="page-item">
-                                <a class="page-link" href="#">Next</a>
-                            </li>
-                        </ul>
-                    </nav>
-                </div>
+  <div class="container my-3 pagination-container">
+    <p>
+        Showing {{ $items->firstItem() }} to {{ $items->lastItem() }} of {{ $items->total() }} items
+    </p>
+
+    <nav aria-label="Page navigation">
+        <ul class="pagination mb-0">
+            <li class="page-item {{ $items->onFirstPage() ? 'disabled' : '' }}">
+                <a class="page-link" href="{{ $items->previousPageUrl() }}">Previous</a>
+            </li>
+
+            @foreach ($items->getUrlRange(1, $items->lastPage()) as $page => $url)
+                <li class="page-item {{ $page == $items->currentPage() ? 'active' : '' }}">
+                    <a class="page-link" href="{{ $url }}">{{ $page }}</a>
+                </li>
+            @endforeach
+
+            <li class="page-item {{ $items->hasMorePages() ? '' : 'disabled' }}">
+                <a class="page-link" href="{{ $items->nextPageUrl() }}">Next</a>
+            </li>
+        </ul>
+    </nav>
+</div>
+
                 </div>
                 </div>
                 </div>
@@ -751,71 +797,56 @@
   <!-- Horizontal line -->
   <hr class="border-light">
 
-  <!-- Custom Stat Cards -->
+<!-- Your HTML Cards -->
 <div class="row">
-
-  <!-- Custom Stat Cards -->
-<div class="row">
-
-<!-- Stock In Card -->
-<div class="col-xl-4 col-md-6 mb-4">
-  <div class="card stat-card h-100 position-relative" style="background-color: #070c17ff;">
-    <div class="card-body d-flex align-items-center justify-content-between">
-      <div>
-        <div class="stat-label text-success">Stock In</div>
-        <div class="stat-value text-success fs-4 d-flex align-items-center">
-          +124
+  <!-- Stock In Card -->
+  <div class="col-xl-4 col-md-6 mb-4">
+    <div class="card stat-card h-100 position-relative" style="background-color: #070c17ff;">
+      <div class="card-body d-flex align-items-center justify-content-between">
+        <div>
+          <div class="stat-label text-success">Stock In</div>
+          <div class="stat-value text-success fs-4 d-flex align-items-center" id="stockInValue">+0</div>
+          <div class="stat-label text-dark-gray">Items This Month</div>
         </div>
-        <div class="stat-label text-dark-gray">Items This Month</div>
       </div>
-      <div style="width: 20px;"></div>
+      <div class="position-absolute" style="top: 10px; right: 10px; width: 20px; height: 20px;">
+        <i class="bi bi-arrow-up text-success fs-5"></i>
+      </div>
     </div>
-    <div class="position-absolute" style="top: 10px; right: 10px; width: 20px; height: 20px;">
-      <i class="bi bi-arrow-up text-success fs-5"></i>
+  </div>
+
+  <!-- Stock Out Card -->
+  <div class="col-xl-4 col-md-6 mb-4">
+    <div class="card stat-card h-100 position-relative" style="background-color: #070c17ff;">
+      <div class="card-body d-flex align-items-center justify-content-between">
+        <div>
+          <div class="stat-label text-danger">Stock Out</div>
+          <div class="stat-value text-danger fs-4 d-flex align-items-center" id="stockOutValue">-0</div>
+          <div class="stat-label text-dark-gray">Items This Month</div>
+        </div>
+      </div>
+      <div class="position-absolute" style="top: 10px; right: 10px; width: 20px; height: 20px;">
+        <i class="bi bi-arrow-down text-danger fs-5"></i>
+      </div>
+    </div>
+  </div>
+
+  <!-- Net Change Card -->
+  <div class="col-xl-4 col-md-6 mb-4">
+    <div class="card stat-card h-100 position-relative" style="background-color: #070c17ff;">
+      <div class="card-body d-flex align-items-center justify-content-between">
+        <div>
+          <div class="stat-label text-primary">Net Change</div>
+          <div class="stat-value text-primary fs-4 d-flex align-items-center" id="netChangeValue">0</div>
+          <div class="stat-label text-dark-gray">Items This Month</div>
+        </div>
+      </div>
+      <div class="position-absolute" style="top: 10px; right: 10px; width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-bottom: 10px solid #0d6efd;">
+      </div>
     </div>
   </div>
 </div>
 
-
-
-<!-- Stock Out Card -->
-<div class="col-xl-4 col-md-6 mb-4">
-  <div class="card stat-card h-100 position-relative" style="background-color: #070c17ff;">
-    <div class="card-body d-flex align-items-center justify-content-between">
-      <div>
-        <div class="stat-label text-danger">Stock Out</div>
-        <div class="stat-value text-danger fs-4 d-flex align-items-center">
-          -87
-        </div>
-         <div class="stat-label text-dark-gray">Items This Month</div>
-      </div>
-      <div style="width: 20px;"></div>
-    </div>
-    <div class="position-absolute" style="top: 10px; right: 10px; width: 20px; height: 20px;">
-      <i class="bi bi-arrow-down text-danger fs-5"></i>
-    </div>
-  </div>
-</div>
-
-
-
-<!-- Blue Stat Card -->
-<div class="col-xl-4 col-md-6 mb-4">
-  <div class="card stat-card h-100 position-relative" style="background-color: #070c17ff;">
-    <div class="card-body d-flex align-items-center justify-content-between">
-      <div>
-        <div class="stat-label text-primary">Net Change</div>
-        <div class="stat-value text-primary fs-4 d-flex align-items-center">
-          +37
-        </div>
-         <div class="stat-label text-dark-gray">Items This Month</div>
-      </div>
-      <div style="width: 20px;"></div>
-    </div>
-    <div class="position-absolute" style="top: 10px; right: 10px; width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-bottom: 10px solid #0d6efd;">
-    </div>
-  </div>
-</div>
 
 
 
@@ -863,80 +894,166 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
+
 <script>
-      // Optional: handle form submit
-    document.getElementById('addItemForm').addEventListener('submit', function(e) {
-        e.preventDefault();
-        const name = document.getElementById('itemName').value;
-        const price = document.getElementById('itemPrice').value;
-        const quantity = document.getElementById('itemQuantity').value;
+  // Sidebar toggle for mobile
+  const sidebar = document.getElementById('sidebar');
+  const sidebarToggle = document.getElementById('sidebarToggle');
+  const sidebarOverlay = document.getElementById('sidebarOverlay');
 
-        console.log("Item Added:", {name, price, quantity});
-        // Here you can add AJAX request or any logic to save the item
+  function toggleSidebar() {
+      sidebar.classList.toggle('mobile-open');
+      sidebarOverlay.style.display = sidebar.classList.contains('mobile-open') ? 'block' : 'none';
+      document.body.style.overflow = sidebar.classList.contains('mobile-open') ? 'hidden' : '';
+  }
 
-        // Close the modal
-        var modalEl = document.getElementById('addItemModal');
-        var modal = bootstrap.Modal.getInstance(modalEl);
-        modal.hide();
+  sidebarToggle.addEventListener('click', toggleSidebar);
+  sidebarOverlay.addEventListener('click', toggleSidebar);
 
-        // Reset the form
-        this.reset();
+  document.querySelectorAll('.sidebar-menu .nav-link').forEach(link => {
+      link.addEventListener('click', () => {
+          if (window.innerWidth < 992) toggleSidebar();
+      });
+  });
+
+  // Search Inventory Table
+  const searchInput = document.getElementById('searchInventory');
+  searchInput.addEventListener('input', function() {
+      const filter = this.value.toLowerCase();
+      const rows = document.querySelectorAll('table tbody tr');
+
+      rows.forEach(row => {
+          const itemName = row.querySelector('td:nth-child(2)').textContent.toLowerCase();
+          const sku = row.querySelector('td:nth-child(1)').textContent.toLowerCase();
+          const category = row.querySelector('td:nth-child(3)') ? row.querySelector('td:nth-child(3)').textContent.toLowerCase() : '';
+          
+          if (itemName.includes(filter) || sku.includes(filter) || category.includes(filter)) {
+              row.style.display = '';
+          } else {
+              row.style.display = 'none';
+          }
+      });
+  });
+
+  // Import Items
+  function importItems() {
+      const fileInput = document.getElementById('importFile');
+      const file = fileInput.files[0];
+
+      if (!file) {
+          showAlert('Please select a file to import!', 'danger');
+          return;
+      }
+
+      // Simulate import (AJAX can be added here)
+      showAlert(`File "${file.name}" imported successfully!`, 'success');
+      var importModal = bootstrap.Modal.getInstance(document.getElementById('importModal'));
+      importModal.hide();
+      fileInput.value = '';
+  }
+
+  // Export Items
+function exportItems() {
+    const rows = document.querySelectorAll('table tbody tr');
+    if (rows.length === 0) return showAlert('No data to export', 'error');
+
+    let csvContent = "data:text/csv;charset=utf-8,";
+
+    // Add table headers
+    const headers = [];
+    document.querySelectorAll('table thead th').forEach(th => headers.push(th.textContent.trim()));
+    csvContent += headers.join(",") + "\r\n";
+
+    // Add table rows
+    rows.forEach(row => {
+        if (row.style.display === "none") return; // skip hidden/filtered rows
+        const cols = row.querySelectorAll('td');
+        const rowData = [];
+        cols.forEach(col => rowData.push('"' + col.textContent.trim() + '"'));
+        csvContent += rowData.join(",") + "\r\n";
     });
-     // Mobile sidebar toggle functionality
-    const sidebar = document.getElementById('sidebar');
-    const sidebarToggle = document.getElementById('sidebarToggle');
-    const sidebarOverlay = document.getElementById('sidebarOverlay');
-    const topbar = document.getElementById('topbar');
-    const mainContent = document.getElementById('mainContent');
-    
-    function toggleSidebar() {
-        sidebar.classList.toggle('mobile-open');
-        sidebarOverlay.style.display = sidebar.classList.contains('mobile-open') ? 'block' : 'none';
-        document.body.style.overflow = sidebar.classList.contains('mobile-open') ? 'hidden' : '';
-    }
 
-    sidebarToggle.addEventListener('click', toggleSidebar);
-    sidebarOverlay.addEventListener('click', toggleSidebar);
+    // Create download link and trigger it
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute("download", "inventory_export.csv");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
 
-    // Close sidebar when clicking on a link (for mobile)
-    document.querySelectorAll('.sidebar-menu .nav-link').forEach(link => {
-        link.addEventListener('click', () => {
-            if (window.innerWidth < 992) {
-                toggleSidebar();
-            }
-        });
+    showAlert('Items exported successfully!', 'success');
+}
+
+
+  // Alert Helper
+  function showAlert(message, type = 'success') {
+      const alertContainer = document.getElementById('alertContainer');
+      const alertEl = document.createElement('div');
+      alertEl.className = `alert alert-${type} alert-dismissible fade show`;
+      alertEl.role = 'alert';
+      alertEl.innerHTML = `
+          ${message}
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      `;
+      alertContainer.appendChild(alertEl);
+
+      setTimeout(() => {
+          alertEl.classList.remove('show');
+          alertEl.classList.add('hide');
+          setTimeout(() => alertEl.remove(), 300);
+      }, 3000);
+  }
+
+  // Populate category menu dynamically
+function populateCategories() {
+    const rows = document.querySelectorAll('table tbody tr');
+    const categorySet = new Set();
+
+    // Collect unique categories (assuming category is in 3rd column)
+    rows.forEach(row => {
+        const category = row.querySelector('td:nth-child(3)').textContent.trim();
+        if(category) categorySet.add(category);
     });
 
-    
+    const menu = document.getElementById('categoryMenu');
+    menu.innerHTML = '';
 
-   document.querySelectorAll('.time-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-            document.querySelectorAll('.time-btn').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
+    // Add "All Categories"
+    const allItem = document.createElement('li');
+    allItem.innerHTML = `<a class="dropdown-item" href="#" data-category="all">All Categories</a>`;
+    menu.appendChild(allItem);
 
-            const period = btn.dataset.period;
-            revenueChart.data.labels = chartData[period].labels;
-            revenueChart.data.datasets[0].data = chartData[period].values;
-            revenueChart.update();
-        });
+    // Add unique categories
+    categorySet.forEach(cat => {
+        const li = document.createElement('li');
+        li.innerHTML = `<a class="dropdown-item" href="#" data-category="${cat}">${cat}</a>`;
+        menu.appendChild(li);
+    });
+}
+
+// Filter table by selected category
+document.getElementById('categoryMenu').addEventListener('click', function(e) {
+    e.preventDefault();
+    const category = e.target.getAttribute('data-category');
+    if(!category) return;
+
+    const rows = document.querySelectorAll('table tbody tr');
+    rows.forEach(row => {
+        const rowCategory = row.querySelector('td:nth-child(3)').textContent.trim();
+        row.style.display = (category === 'all' || rowCategory === category) ? '' : 'none';
     });
 
-    // Handle window resize for responsive behavior
-    function handleResize() {
-        if (window.innerWidth >= 992) {
-            sidebar.classList.remove('mobile-open');
-            sidebarOverlay.style.display = 'none';
-            document.body.style.overflow = '';
-        }
-    }
+    // Update button text
+    const btn = document.getElementById('categoryBtn');
+    btn.innerHTML = (category === 'all' ? 'All Categories' : category) + ' <i class="bi bi-funnel ms-1"></i>';
+});
 
-    window.addEventListener('resize', handleResize);
-    
-    // Initialize tooltips
-    const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
-    const tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
-        return new bootstrap.Tooltip(tooltipTriggerEl);
-    });
+// Call this on page load or after importing CSV
+populateCategories();
+
+
+
 </script>
 
 </body>
