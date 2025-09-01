@@ -9,8 +9,12 @@ class SuperDashboardController extends Controller
 {
     
     public function index()
-    {
-    
-        return view('superadmin.dashboard.index');
-    }
+{
+    $recentActivities = ActivityLog::with('user')
+        ->latest()
+        ->take(5)
+        ->get();
+
+    return view('superadmin.users.index', compact('recentActivities'));
+}
 }

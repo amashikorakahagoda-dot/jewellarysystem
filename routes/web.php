@@ -18,17 +18,11 @@ use App\Http\Controllers\SuperAdmin\superSalesController;
 use App\Http\Controllers\SuperAdmin\UsersController;
 use App\Http\Controllers\SuperAdmin\AnalyticsController;
 use App\Http\Controllers\SuperAdmin\SettingController;
-use App\Http\Controllers\ActivityController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('welcome');
 });
-
-// Recent activities (accessible to superadmin)
-Route::get('/superadmin/recent-activities', [ActivityController::class, 'fetchRecent'])
-     ->name('recent.activities')
-     ->middleware(['auth', 'role:super_admin']);
 
 // Authentication routes
 Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
@@ -106,6 +100,7 @@ Route::middleware(['auth', 'role:super_admin'])->prefix('superadmin')->name('sup
     Route::delete('/products/{product}', [ProductsController::class, 'destroy'])->name('products.destroy');
 
     Route::get('/inventory', [superInventoryItemController::class, 'index'])->name('inventory');
+    Route::post('/inventory/store', [superInventoryItemController::class, 'store'])->name('inventory.store');
 
     Route::get('/sales', [superSalesController::class, 'index'])->name('sales');
 
@@ -114,8 +109,11 @@ Route::middleware(['auth', 'role:super_admin'])->prefix('superadmin')->name('sup
     Route::get('/users/create', [UsersController::class, 'create'])->name('users.create');
     Route::post('/users/store', [UsersController::class, 'store'])->name('users.store');
     Route::get('/users/edit/{id}', [UsersController::class, 'edit'])->name('users.edit');
-    Route::put('/users/update/{id}', [UsersController::class, 'update'])->name('users.update');
-    Route::delete('/users/delete/{id}', [UsersController::class, 'destroy'])->name('users.destroy');
+    Route::put('/users/{id}', [UsersController::class, 'update'])->name('users.update');
+    Route::delete('/users/{id}', [UsersController::class, 'destroy'])->name('users.destroy');
+    Route::post('/users/reset-password', [UsersController::class, 'resetPassword'])->name('users.reset-password');
+    Route::get('/recent-activities', [UsersController::class, 'recentActivities'])->name('recent.activities');
+    Route::get('/activities', [UsersController::class, 'allActivities'])->name('activities.all');
 
     Route::get('/analytics', [AnalyticsController::class, 'index'])->name('analytics');
 

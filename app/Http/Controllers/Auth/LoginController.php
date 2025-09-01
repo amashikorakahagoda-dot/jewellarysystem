@@ -15,44 +15,47 @@ class LoginController extends Controller
     }
 
     public function login(Request $request)
-    {
-        $request->validate([
-            'email' => 'required|email',
-            'password' => 'required',
-            'role' => 'required|in:admin,super_admin',
-        ]);
+{
+    Log::info('Login attempt', ['input' => $request->all()]);
+    $request->validate([
+        'email' => 'required|email',
+        'password' => 'required',
+        'role' => 'required|in:admin,super_admin',
+    ]);
 
-        $credentials = $request->only('email', 'password');
+    $credentials = $request->only('email', 'password');
+    Log::info('Credentials for Auth::attempt', ['credentials' => $credentials]);
 
-        if (Auth::attempt($credentials, $request->has('remember'))) {
-            $user = Auth::user();
-            if ($user && isset($user->role)) {
-                if ($user->role === $request->role) {
-                    Log::info('Login successful', ['email' => $user->email, 'role' => $user->role]);
-                    if ($user->role === 'admin') {
-                        return redirect()->intended(route('admin.dashboard'));
-                    } elseif ($user->role === 'super_admin') {
-                        return redirect()->intended(route('superadmin.dashboard'));
-                    }
+    if (Auth::attempt($credentials, $request->has('remember'))) {
+        $user = Auth::user();
+        Log::info('Auth::attempt succeeded', ['email' => $user->email, 'role' => $user->role]);
+        if ($user && isset($user->role)) {
+            if ($user->role === $request->role) {
+                Log::info('Login successful', ['email' => $user->email, 'role' => $user->role]);
+                if ($user->role === 'admin') {
+                    return redirect()->intended(route('admin.dashboard'));
+                } elseif ($user->role === 'super_admin') {
+                    return redirect()->intended(route('superadmin.dashboard'));
                 }
-                Auth::logout();
-                Log::warning('Role mismatch', ['email' => $user->email, 'formRole' => $request->role, 'dbRole' => $user->role]);
-                return back()->withErrors([
-                    'role' => 'The selected role does not match your account.',
-                ])->withInput($request->except('password'));
             }
             Auth::logout();
-            Log::warning('User has no role assigned', ['email' => $request->email]);
+            Log::warning('Role mismatch', ['email' => $user->email, 'formRole' => $request->role, 'dbRole' => $user->role]);
             return back()->withErrors([
-                'email' => 'Your account is not properly configured.',
+                'role' => 'The selected role does not match your account.',
             ])->withInput($request->except('password'));
         }
-
-        Log::error('Login failed: Invalid credentials', ['email' => $request->email]);
+        Auth::logout();
+        Log::warning('User has no role assigned', ['email' => $request->email]);
         return back()->withErrors([
-            'email' => 'The provided credentials do not match our records.',
+            'email' => 'Your account is not properly configured.',
         ])->withInput($request->except('password'));
     }
+
+    Log::error('Login failed: Invalid credentials', ['email' => $request->email]);
+    return back()->withErrors([
+        'email' => 'The provided credentials do not match our records.',
+    ])->withInput($request->except('password'));
+}
 
     public function logout(Request $request)
     {

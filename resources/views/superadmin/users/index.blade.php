@@ -916,14 +916,12 @@
     <td>{{ $user->created_at->diffForHumans() }}</td>
     
     <td class="action-icons">
-      
-    <!-- Edit User -->
-     <a href="{{ url('superadmin/users/edit/1') }}">
+    <a href="{{ route('superadmin.users.edit', $user->id) }}">
         <i class="bi bi-pencil-square text-primary" style="cursor: pointer; margin-right: 10px;"></i>
     </a>
-        <i class="bi bi-key-fill text-warning" style="cursor: pointer; margin-right: 10px;"></i>
-        <i class="bi bi-trash-fill text-danger" style="cursor: pointer;"></i>
-    </td>
+    <i class="bi bi-key-fill text-warning" style="cursor: pointer; margin-right: 10px;"></i>
+    <i class="bi bi-trash-fill text-danger" style="cursor: pointer;"></i>
+</td>
 </tr>
 @endforeach
 </tbody>
@@ -1031,31 +1029,55 @@
     </button>
 </div>
 </div>
-<!-- Recent Activities -->
 <div class="card-dark col-md-5">
     <h5>Recent Activities</h5>
-
     <!-- Horizontal Line -->
     <hr style="border: 0; height: 2px; background-color: #444; margin: 15px 0;">
 
-    <!-- Dynamic Activity List -->
-   <ul id="recentActivityList" class="list-unstyled recent-activity mt-3" style="padding: 0;"></ul>
+    <ul class="list-unstyled recent-activity mt-3" style="padding: 0;">
+        @forelse($recentActivities as $activity)
+            <li style="margin-bottom: 15px; display: flex; align-items: flex-start; gap: 10px;">
+                <!-- Icon circle -->
+                <span style="background-color: {{ $activity->color ?? '#3b82f6' }};
+                             width: 36px; height: 36px;
+                             display: inline-flex; align-items: center; justify-content: center;
+                             border-radius: 50%;">
+                    <i class="bi {{ $activity->icon ?? 'bi-info-circle' }}" style="font-size: 1.3rem; color: #fff;"></i>
+                </span>
 
+                <!-- Activity details -->
+                <div>
+                    <span style="color: #3b82f6; font-weight: 500;">
+                        {{ $activity->user ? $activity->user->name : 'System' }}
+                    </span>
+                    <span style="color: #fff;">{{ $activity->action }}</span>
 
-    <button class="view-all" style="
-        width: 100%;
-        background-color: #1f2937; 
-        color: #fff; 
-        border: none; 
-        padding: 10px; 
-        border-radius: 6px; 
-        cursor: pointer;
-        margin-top: 50px;
-        font-weight: 500;
-    ">
+                    @if($activity->target)
+                        <span style="color: #f59e0b; font-weight: 500;">{{ $activity->target }}</span>
+                    @endif
+
+                    <br>
+                    <small style="color:#aaa;">
+                        {{ $activity->created_at->diffForHumans() }}
+                    </small>
+                </div>
+            </li>
+        @empty
+            <li style="color:#aaa; padding: 10px;">No recent activities</li>
+        @endforelse
+    </ul>
+
+    <!-- View All button -->
+    <a href="{{ route('superadmin.activities.all') }}"
+       class="view-all"
+       style="width: 100%; background-color: #1f2937; color: #fff;
+              border: none; padding: 10px; border-radius: 6px;
+              cursor: pointer; margin-top: 20px; font-weight: 500;
+              text-align: center; text-decoration: none;">
         View All Activity
-    </button>
+    </a>
 </div>
+
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script>
@@ -1063,11 +1085,11 @@ document.addEventListener('DOMContentLoaded', function() {
     const addUserForm = document.getElementById('addUserForm');
     const addItemModal = document.getElementById('addItemModal');
 
-    if (addUserForm) {
+   if (addUserForm) {
         addUserForm.addEventListener('submit', function(e) {
             e.preventDefault();
 
-            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+           const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
 
             // Collect form data
             const userData = {
@@ -1079,7 +1101,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 permissions: []
             };
 
-            // Collect selected permissions
+           // Collect selected permissions
             const permissionCheckboxes = addUserForm.querySelectorAll('input[type="checkbox"]:checked');
             permissionCheckboxes.forEach(checkbox => userData.permissions.push(checkbox.value));
 
@@ -1094,13 +1116,13 @@ document.addEventListener('DOMContentLoaded', function() {
             formData.append('name', userData.name);
             formData.append('email', userData.email);
             formData.append('role', userData.role);
-            formData.append('store', userData.store); // Store included here
+            formData.append('store', userData.store);
             formData.append('temp_password', userData.temp_password);
             userData.permissions.forEach((permission, i) => formData.append(`permissions[${i}]`, permission));
             if (csrfToken) formData.append('_token', csrfToken);
 
             // Send AJAX request
-            fetch('/superadmin/users/store', {
+            fetch('{{ route('superadmin.users.store') }}', {
                 method: 'POST',
                 headers: {
                     'X-CSRF-TOKEN': csrfToken || '',
@@ -1108,18 +1130,20 @@ document.addEventListener('DOMContentLoaded', function() {
                 },
                 body: formData
             })
-            .then(async response => {
+           
+           .then(async response => {
                 if (response.ok) return response.json().catch(() => ({ success: true }));
-                const text = await response.text();
-                throw new Error(text);
+                const errorData = await response.json();
+                throw new Error(errorData.message || 'Failed to add user');
             })
-            .then(data => {
+           .then(data => {
                 if (data.success) {
                     addUserToTable(userData);
                     addUserForm.reset();
                     const modal = bootstrap.Modal.getInstance(addItemModal);
                     if (modal) modal.hide();
                     updateUserCount();
+                    fetchRecentActivities(); // Refresh activities
                     showSuccessMessage('User added successfully!');
                 } else {
                     alert('Error: ' + (data.message || 'Failed to add user'));
@@ -1184,14 +1208,14 @@ function addUserToTable(userData) {
 }
 
 // Update user count display
-function updateUserCount() {
-    const userCountElement = document.querySelector('.text-secondary');
-    const rows = document.querySelectorAll('table tbody tr').length;
-    if (userCountElement) userCountElement.textContent = `${rows} users found`;
+    function updateUserCount() {
+        const userCountElement = document.querySelector('.text-secondary');
+        const rows = document.querySelectorAll('table tbody tr').length;
+        if (userCountElement) userCountElement.textContent = `${rows} users found`;
 
-    const paginationInfo = document.querySelector('.pagination-container p');
-    if (paginationInfo) paginationInfo.textContent = `Showing ${rows} of ${rows} users`;
-}
+        const paginationInfo = document.querySelector('.pagination-container p');
+        if (paginationInfo) paginationInfo.textContent = `Showing ${rows} of ${rows} users`;
+    }
 
 // Show temporary success message
 function showSuccessMessage(msg) {
@@ -1208,52 +1232,67 @@ function showSuccessMessage(msg) {
 // Handle action icons for edit, reset password, and delete
 document.addEventListener('click', function(e) {
     const target = e.target;
-
-    // // Edit user
-    // if (target.closest('.bi-pencil-square')) {
-    //     const row = target.closest('tr');
-    //     const name = row.querySelector('.customer-name').textContent;
-    //     const email = row.querySelector('.customer-sub').textContent.trim();
-    //     const role = row.querySelector('td:nth-child(2) span').textContent.trim();
-    //     const store = row.querySelector('td:nth-child(3) span').textContent.trim();
-
-    //     // Pre-fill your modal or prompt with existing data
-    //     const newName = prompt('Edit Name:', name);
-    //     const newEmail = prompt('Edit Email:', email);
-    //     const newRole = prompt('Edit Role:', role);
-    //     const newStore = prompt('Edit Store:', store);
-
-    //     if (newName && newEmail && newRole && newStore) {
-    //         row.querySelector('.customer-name').textContent = newName;
-    //         row.querySelector('.customer-sub').textContent = newEmail;
-    //         row.querySelector('td:nth-child(2) span').textContent = newRole;
-    //         row.querySelector('td:nth-child(3) span').textContent = newStore;
-    //         alert('User updated successfully!');
-    //     }
-    // }
-
-    // Reset password
-    if (target.closest('.bi-key-fill')) {
-        const row = target.closest('tr');
-        const email = row.querySelector('.customer-sub').textContent.trim();
-        const newPassword = prompt(`Enter new temporary password for ${email}:`);
-        if (newPassword) {
-            // Here you can call your backend API to update password
-            alert(`Password for ${email} updated to: ${newPassword}`);
+// Edit user
+        if (target.closest('.bi-pencil-square')) {
+            const editUrl = target.closest('.bi-pencil-square').parentElement.href;
+            window.location.href = editUrl; // Redirect to edit page (/users/edit/{id})
         }
-    }
 
-    // Delete user
-    if (target.closest('.bi-trash-fill')) {
-        const row = target.closest('tr');
-        const name = row.querySelector('.customer-name').textContent;
-        if (confirm(`Are you sure you want to delete ${name}?`)) {
-            row.remove();
-            updateUserCount(); // Update total users count
-            alert('User deleted successfully!');
+  // Reset password
+        if (target.closest('.bi-key-fill')) {
+            const row = target.closest('tr');
+            const email = row.querySelector('.customer-sub').textContent.trim();
+            const newPassword = prompt(`Enter new temporary password for ${email}:`);
+            if (newPassword) {
+                fetch('{{ route('superadmin.users.reset-password') }}', {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ email: email, password: newPassword })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert(data.message);
+                        fetchRecentActivities(); // Refresh activities
+                    } else {
+                        alert('Error: ' + (data.message || 'Failed to reset password'));
+                    }
+                })
+                .catch(err => alert('Error: ' + err.message));
+            }
         }
-    }
-});
+
+// Delete user
+        if (target.closest('.bi-trash-fill')) {
+            const row = target.closest('tr');
+            const name = row.querySelector('.customer-name').textContent;
+            const userId = row.querySelector('.action-icons .bi-pencil-square').parentElement.href.match(/\/edit\/(\d+)$/)[1];
+            if (confirm(`Are you sure you want to delete ${name}?`)) {
+                fetch(`{{ route('superadmin.users.destroy', '') }}/${userId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                        'Accept': 'application/json'
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        row.remove();
+                        updateUserCount();
+                        fetchRecentActivities(); // Refresh activities
+                        alert(data.message);
+                    } else {
+                        alert('Error: ' + (data.message || 'Failed to delete user'));
+                    }
+                })
+                .catch(err => alert('Error: ' + err.message));
+            }
+        }
+    });
 
 document.addEventListener("DOMContentLoaded", function() {
     const searchInput = document.getElementById("searchInput");
@@ -1299,48 +1338,65 @@ document.addEventListener("DOMContentLoaded", function() {
 });
 
 document.addEventListener("DOMContentLoaded", function () {
+    const recentActivityList = document.getElementById("recentActivityList");
 
     function fetchRecentActivities() {
-        fetch("{{ route('recent.activities') }}")
-            .then(res => res.json())
-            .then(data => {
-                const list = document.getElementById("recentActivityList");
-                list.innerHTML = "";
+        fetch("{{ route('superadmin.recent.activities') }}", {
+            headers: {
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                'Accept': 'application/json'
+            }
+        })
+        .then(response => {
+            if (!response.ok) throw new Error('Failed to fetch activities');
+            return response.json();
+        })
+        .then(data => {
+            recentActivityList.innerHTML = "";
 
-                if(data.length === 0){
-                    list.innerHTML = `<li style="color:#aaa;">No recent activity</li>`;
-                    return;
-                }
+            if (data.length === 0) {
+                recentActivityList.innerHTML = `<li style="color:#aaa; padding: 10px;">No recent activity</li>`;
+                return;
+            }
 
-                data.forEach(activity => {
-                    const createdAt = new Date(activity.created_at).toLocaleString();
-                    const target = activity.target ? `<span style="color: #f59e0b; font-weight: 500;">${activity.target}</span>` : '';
-
-                    list.innerHTML += `
-                        <li style="display: flex; align-items: center; margin-bottom: 12px; gap: 10px;">
-                            <span style="background-color: ${activity.color || '#3b82f6'}; width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%;">
-                                <i class="bi ${activity.icon || 'bi-info-circle'}" style="font-size: 1.3rem; color: #fff;"></i>
-                            </span>
-                            <div>
-                                <span style="color: #3b82f6; font-weight: 500;">${activity.actor}</span> 
-                                <span style="color: #fff;"> ${activity.action} </span>
-                                ${target} <br>
-                                <small style="color: #6b7280;">${createdAt}</small>
-                            </div>
-                        </li>
-                    `;
+            data.forEach(activity => {
+                const createdAt = new Date(activity.created_at).toLocaleString('en-US', {
+                    dateStyle: 'short',
+                    timeStyle: 'short'
                 });
-            })
-            .catch(err => {
-                console.error("Error fetching activities:", err);
-            });
-    }
+                const target = activity.target ? `<span style="color: #f59e0b; font-weight: 500;">${activity.target}</span>` : '';
 
+                recentActivityList.innerHTML += `
+                    <li style="display: flex; align-items: center; margin-bottom: 12px; gap: 10px; background-color: #1a1a1a; padding: 10px; border-radius: 8px;">
+                        <span style="background-color: ${activity.color || '#3b82f6'}; width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%;">
+                            <i class="bi ${activity.icon || 'bi-info-circle'}" style="font-size: 1.3rem; color: #fff;"></i>
+                        </span>
+                        <div>
+                            <span style="color: #3b82f6; font-weight: 500;">${activity.actor}</span> 
+                            <span style="color: #fff;">${activity.action}</span>
+                            ${target} <br>
+                            <small style="color: #6b7280;">${createdAt}</small>
+                        </div>
+                    </li>
+                `;
+            });
+        })
+        .catch(err => {
+            console.error("Error fetching activities:", err);
+            recentActivityList.innerHTML = `<li style="color:#f87171; padding: 10px;">Error loading activities</li>`;
+        });
+    }});
     // Initial load
     fetchRecentActivities();
 
-    // Refresh every 10 seconds
-    setInterval(fetchRecentActivities, 10000);
+// Refresh every 30 seconds
+    setInterval(fetchRecentActivities, 30000);
+
+    // Handle action icons (edit, reset password, delete)
+    document.addEventListener('click', function(e) {
+        const target = e.target;
+
+     
 
 });
 </script>

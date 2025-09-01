@@ -1,9 +1,9 @@
 <?php
-
 namespace App\Http\Controllers\SuperAdmin;
 
 use App\Http\Controllers\Controller;
 use App\Models\UsersManagement;
+use App\Models\ActivityLog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
@@ -13,11 +13,16 @@ class UsersController extends Controller
     // Show all users
     public function index()
     {
-        // Get all users from user_management table
-        $users = UsersManagement::all();
-          $users = UsersManagement::paginate(6);
-        // Pass data to view
-        return view('superadmin.users.index', compact('users'));
+        $users = UsersManagement::paginate(6);
+        // Get the latest 5 activities
+    $recentActivities = ActivityLog::with('user')
+        ->latest()
+        ->take(5)
+        ->get();
+
+    return view('superadmin.users.index', compact('users', 'recentActivities'));
+
+        
     }
 
     // Show create form
@@ -27,114 +32,240 @@ class UsersController extends Controller
     }
 
     // Store new user
-public function store(Request $request) {
-    try {
-        $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|email|unique:user_management,email',
-            'role' => 'required|string',
-            'store' => 'required|string', 
-            'temp_password' => 'required|string|min:6',
-        ]);
+    public function store(Request $request)
+    {
+        try {
+            $request->validate([
+                'name' => 'required|string|max:255',
+                'email' => 'required|email|unique:user_management,email',
+                'role' => 'required|string|in:Super Admin,Admin,Inventory Manager,Sales Associate',
+                'store' => 'required|string|in:Colombo,Kandy,Galle,Kurunagala,Online Store,All Locations',
+                'temp_password' => 'required|string|min:6',
+                'permissions' => 'nullable|array',
+            ]);
 
-        $user = new UsersManagement();
-        $user->name = $request->name;
-        $user->email = $request->email;
-        $user->role = $request->role;
-        $user->store = $request->store;
-        $user->password = bcrypt($request->temp_password);
-        $user->permissions = json_encode($request->permissions ?? []);
-        $user->status = 1;
-        $user->save();
+            $user = new UsersManagement();
+            $user->name = $request->name;
+            $user->email = $request->email;
+            $user->role = $request->role;
+            $user->store = $request->store;
+            $user->password = bcrypt($request->temp_password);
+            $user->permissions = json_encode($request->permissions ?? []);
+            $user->status = 1;
+            $user->save();
 
-        // Check if it's an AJAX request
-        if ($request->ajax() || $request->wantsJson()) {
+            // Log activity
+            ActivityLog::create([
+                'user_id' => auth()->id(),
+                'action' => 'added user',
+                'target' => $user->name,
+                'icon' => 'bi-person-plus-fill',
+                'color' => '#22c55e',
+            ]);
+
+            if ($request->ajax()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'User added successfully!',
+                    'user_id' => $user->id
+                ]);
+            }
+
+            return redirect()->route('users.index')->with('success', 'User added successfully!');
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            if ($request->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'errors' => $e->errors()
+                ], 422);
+            }
+            return back()->withErrors($e->errors())->withInput();
+        } catch (\Exception $e) {
+            if ($request->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'An error occurred: ' . $e->getMessage()
+                ], 500);
+            }
+            return back()->with('error', 'An error occurred while adding the user.');
+        }
+    }
+
+    // Show edit form
+    public function edit($id)
+    {
+        $user = UsersManagement::findOrFail($id);
+        return view('superadmin.users.edit', compact('user'));
+    }
+
+    // Update user
+    public function update(Request $request, $id)
+    {
+        try {
+            $user = UsersManagement::findOrFail($id);
+
+            $request->validate([
+                'name' => 'required|string|max:255',
+                'email' => ['required', 'email', Rule::unique('user_management', 'email')->ignore($user->id)],
+                'role' => 'required|string|in:Super Admin,Admin,Inventory Manager,Sales Associate',
+                'store' => 'required|string|in:Colombo,Kandy,Galle,Kurunagala,Online Store,All Locations',
+                'temp_password' => 'nullable|string|min:6',
+                'permissions' => 'nullable|array',
+            ]);
+
+            $user->name = $request->name;
+            $user->email = $request->email;
+            $user->role = $request->role;
+            $user->store = $request->store;
+            if ($request->filled('temp_password')) {
+                $user->password = bcrypt($request->temp_password);
+                // Log password reset
+                ActivityLog::create([
+                    'user_id' => auth()->id(),
+                    'action' => 'reset password for user',
+                    'target' => $user->name,
+                    'icon' => 'bi-key-fill',
+                    'color' => '#f59e0b',
+                ]);
+            }
+            $user->permissions = json_encode($request->permissions ?? []);
+            $user->save();
+
+            // Log update activity
+            ActivityLog::create([
+                'user_id' => auth()->id(),
+                'action' => 'updated user',
+                'target' => $user->name,
+                'icon' => 'bi-pencil-square',
+                'color' => '#3b82f6',
+            ]);
+
+            if ($request->ajax()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'User updated successfully!'
+                ]);
+            }
+
+                return redirect()->route('superadmin.users.index')
+                     ->with('success', 'User updated successfully!');
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            if ($request->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'errors' => $e->errors()
+                ], 422);
+            }
+            return back()->withErrors($e->errors())->withInput();
+        } catch (\Exception $e) {
+            if ($request->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'An error occurred: ' . $e->getMessage()
+                ], 500);
+            }
+            return back()->with('error', 'An error occurred while updating the user.');
+        }
+    }
+
+    // Delete user
+    public function destroy($id)
+    {
+        try {
+            $user = UsersManagement::findOrFail($id);
+            $name = $user->name;
+            $user->delete();
+
+            // Log delete activity
+            ActivityLog::create([
+                'user_id' => auth()->id(),
+                'action' => 'deleted user',
+                'target' => $name,
+                'icon' => 'bi-trash-fill',
+                'color' => '#ef4444',
+            ]);
+
+            if (request()->ajax()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'User deleted successfully!'
+                ]);
+            }
+
+            return redirect()->route('users.index')->with('success', 'User deleted successfully!');
+        } catch (\Exception $e) {
+            if (request()->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'An error occurred: ' . $e->getMessage()
+                ], 500);
+            }
+            return back()->with('error', 'An error occurred while deleting the user.');
+        }
+    }
+
+    // Reset password
+    public function resetPassword(Request $request)
+    {
+        try {
+            $request->validate([
+                'email' => 'required|email|exists:user_management,email',
+                'password' => 'required|string|min:6',
+            ]);
+
+            $user = UsersManagement::where('email', $request->email)->first();
+            $user->password = bcrypt($request->password);
+            $user->save();
+
+            // Log password reset activity
+            ActivityLog::create([
+                'user_id' => auth()->id(),
+                'action' => 'reset password for user',
+                'target' => $user->name,
+                'icon' => 'bi-key-fill',
+                'color' => '#f59e0b',
+            ]);
+
             return response()->json([
                 'success' => true,
-                'message' => 'User added successfully!',
-                'user_id' => $user->id
+                'message' => 'Password reset successfully!'
             ]);
-        }
-
-        return redirect()->back()->with('success', 'User added successfully!');
-        
-    } catch (\Illuminate\Validation\ValidationException $e) {
-        if ($request->ajax() || $request->wantsJson()) {
+        } catch (\Illuminate\Validation\ValidationException $e) {
             return response()->json([
                 'success' => false,
                 'errors' => $e->errors()
             ], 422);
-        }
-        return back()->withErrors($e->errors())->withInput();
-        
-    } catch (\Exception $e) {
-        if ($request->ajax() || $request->wantsJson()) {
+        } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'An error occurred: ' . $e->getMessage()
             ], 500);
         }
-        return back()->with('error', 'An error occurred while adding the user.');
     }
-}
-    // Show edit form
-    public function edit($id)
+
+    // Fetch recent activities
+    public function recentActivities()
     {
-        $user = UsersManagement::findOrFail($id); // ← Use your model
+        $activities = ActivityLog::latest()->take(5)->get()->map(function ($activity) {
+            return [
+                'actor' => $activity->user ? $activity->user->name : 'System',
+                'action' => $activity->action,
+                'target' => $activity->target,
+                'icon' => $activity->icon,
+                'color' => $activity->color,
+                'created_at' => $activity->created_at,
+            ];
+        });
 
-        $allPermissions = [
-            'view_users',
-            'edit_users',
-            'delete_users',
-            'manage_inventory',
-            'process_sales',
-            // Add all permissions you need
-        ];
-
-        return view('superadmin.users.edit', compact('user', 'allPermissions'));
-
-        $user = User::create($request->all());
-
-    // Log activity
-    ActivityController::log('added new user', $user->name, 'bi-person-plus-fill', '#3b82f6');
-
-    return redirect()->route('users.index')->with('success', 'User added successfully');
-
+        return response()->json($activities);
     }
-    
-public function update(Request $request, $id)
+
+    public function allActivities()
 {
-    $user = User::findOrFail($id);
+    $activities = ActivityLog::with('user')
+        ->latest()
+        ->paginate(10); // show 10 per page
 
-    // validate inputs
-    $validated = $request->validate([
-        'name'        => 'required|string|max:255',
-        'email'       => 'required|email|unique:users,email,' . $user->id,
-        'role'        => 'required|string',
-        'store'       => 'required|string',
-        'permissions' => 'nullable|array',
-    ]);
-
-    // update values
-    $user->name        = $validated['name'];
-    $user->email       = $validated['email'];
-    $user->role        = $validated['role'];
-    $user->store       = $validated['store'];
-    $user->permissions = json_encode($validated['permissions'] ?? []); // save as JSON
-
-    $user->save();
-
-    return redirect()->route('superadmin.users.index')
-                     ->with('success', 'User updated successfully!');
+    return view('superadmin.activities', compact('activities'));
 }
-
-
-    // Delete user
-    public function destroy($id)
-    {
-        $user = UsersManagement::findOrFail($id);
-        $user->delete();
-
-        return redirect()->route('superadmin.users.index')->with('success', 'User deleted successfully.');
-    }
 }
