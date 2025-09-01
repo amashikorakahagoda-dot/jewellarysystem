@@ -8,20 +8,13 @@ use App\Models\InventoryItem;
 
 class superInventoryItemController extends Controller
 {
-<<<<<<< HEAD
-    public function index()
-    {
-        $items = InventoryItem::all();
-        return view('superadmin.inventory.index', compact('items'));
-    }
-=======
 public function index()
 {
     // Paginate 7 items per page
     $items = InventoryItem::paginate(7); 
     return view('superadmin.inventory.index', compact('items'));
 }
->>>>>>> migara
+
 
     public function store(Request $request)
     {
@@ -48,19 +41,18 @@ public function index()
                 'supplier' => $request->supplier ?? null,
             ]);
 
-<<<<<<< HEAD
+
             return redirect()->route('inventory')->with('success', 'Item added successfully!');
-=======
+
             return redirect()->route('superadmin.inventory.index')->with('success', 'Item added successfully!');
->>>>>>> migara
+
         } catch (\Exception $e) {
             return redirect()->back()
                 ->withInput()
                 ->with('error', 'Error saving item: ' . $e->getMessage());
         }
     }
-<<<<<<< HEAD
-=======
+
 
     // Show edit form
     public function edit($id) {
@@ -92,5 +84,5 @@ public function index()
         $item->delete();
         return redirect()->back()->with('success', 'Item deleted successfully!');
     }
->>>>>>> migara
+
 }

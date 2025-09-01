@@ -1,11 +1,9 @@
 <?php
 
-<<<<<<< HEAD
+
 use App\Http\Controllers\Auth\RegisteredUserController;
-=======
->>>>>>> migara
+
 use App\Http\Controllers\Auth\LoginController;
-use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\InventoryController;
@@ -25,12 +23,12 @@ use App\Http\Controllers\SuperAdmin\SettingController;
 use App\Http\Controllers\ActivityController;
 use Illuminate\Support\Facades\Route;
 
-<<<<<<< HEAD
+
 
      
 Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
 Route::post('/login', [AuthenticatedSessionController::class, 'store'])->name('login.store');
-=======
+
 // Recent activities (accessible to superadmin)
 Route::get('/superadmin/recent-activities', [ActivityController::class, 'fetchRecent'])
      ->name('recent.activities')
@@ -41,7 +39,7 @@ Route::get('/superadmin/recent-activities', [ActivityController::class, 'fetchRe
 Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [LoginController::class, 'login'])->name('login');
 Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
->>>>>>> migara
+
 
 Route::get('/register', [RegisteredUserController::class, 'create'])->name('register');
 Route::post('/register', [RegisteredUserController::class, 'store'])->name('register.store');
@@ -92,33 +90,32 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 
     
 });
-<<<<<<< HEAD
 
-    Route::middleware(['auth'])->prefix('superadmin')->name('superadmin.')->group(function () {
-=======
+
+ 
 // Superadmin routes (protected by auth and role:super_admin middleware)
 Route::middleware(['auth', 'role:super_admin'])->prefix('superadmin')->name('superadmin.')->group(function () {
->>>>>>> migara
+
     Route::get('/dashboard', [SuperDashboardController::class, 'index'])->name('dashboard');
 
     Route::get('/accounts', [AccountsController::class, 'index'])->name('accounts');
 
     Route::get('/vendors', [AccountVendorController::class, 'index'])->name('vendors.index');
 
-<<<<<<< HEAD
+
     Route::get('/staff', [AccountStaffController::class, 'index'])->name('staff.index');
     Route::post('/staff', [AccountStaffController::class, 'store'])->name('staff.store');
      Route::get('/staff/{id}/edit', [AccountStaffController::class, 'edit'])->name('staff.edit');
     Route::put('/staff/{id}', [AccountStaffController::class, 'update'])->name('staff.update');
     Route::delete('/staff/{id}', [AccountStaffController::class, 'destroy'])->name('staff.destroy');
     
-=======
+
    Route::get('/staff', [AccountStaffController::class, 'index'])->name('staff.index');
     Route::post('/staff', [AccountStaffController::class, 'store'])->name('staff.store');
     Route::get('/staff/{id}/edit', [AccountStaffController::class, 'edit'])->name('staff.edit');
     Route::put('/staff/{id}', [AccountStaffController::class, 'update'])->name('staff.update');
     Route::delete('/staff/{id}', [AccountStaffController::class, 'destroy'])->name('staff.destroy');
->>>>>>> migara
+
 
     // FIXED PRODUCTS ROUTES
     Route::get('/products', [ProductsController::class, 'index'])->name('products.index');
@@ -130,17 +127,17 @@ Route::middleware(['auth', 'role:super_admin'])->prefix('superadmin')->name('sup
     Route::delete('/products/{product}', [ProductsController::class, 'destroy'])->name('products.destroy');
 
 
-<<<<<<< HEAD
+
     Route::get('/inventory', [superInventoryItemController::class,'index'])->name('inventory');
    Route::post('/inventory/store', [superInventoryItemController::class, 'store'])->name('inventory.store');
     
-=======
+
     Route::get('/inventory', [superInventoryItemController::class, 'index'])->name('inventory.index');
     Route::post('/inventory', [superInventoryItemController::class, 'store'])->name('inventory.store');
     Route::get('/inventory/{id}/edit', [superInventoryItemController::class, 'edit'])->name('inventory.edit');
     Route::put('/inventory/{id}', [superInventoryItemController::class, 'update'])->name('inventory.update');
     Route::delete('/inventory/{id}', [superInventoryItemController::class, 'destroy'])->name('inventory.destroy');
->>>>>>> migara
+
 
 
 
@@ -159,11 +156,9 @@ Route::delete('/users/delete/{id}', [UsersController::class, 'destroy'])->name('
   Route::get('/activities', [ActivityController::class, 'index'])->name('activities.index');
     Route::get('/activities/recent', [ActivityController::class, 'fetchRecent'])->name('activities.recent');
     Route::get('/inventory', [superInventoryItemController::class,'index'])->name('inventory.index');
-<<<<<<< HEAD
+
     
 
-=======
->>>>>>> migara
 
 
 
