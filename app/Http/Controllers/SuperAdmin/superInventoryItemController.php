@@ -15,6 +15,7 @@ public function index()
     return view('superadmin.inventory.index', compact('items'));
 }
 
+
     public function store(Request $request)
     {
         // Enhanced validation with custom messages
@@ -40,13 +41,18 @@ public function index()
                 'supplier' => $request->supplier ?? null,
             ]);
 
+
+            return redirect()->route('inventory')->with('success', 'Item added successfully!');
+
             return redirect()->route('superadmin.inventory.index')->with('success', 'Item added successfully!');
+
         } catch (\Exception $e) {
             return redirect()->back()
                 ->withInput()
                 ->with('error', 'Error saving item: ' . $e->getMessage());
         }
     }
+
 
     // Show edit form
     public function edit($id) {
@@ -78,4 +84,5 @@ public function index()
         $item->delete();
         return redirect()->back()->with('success', 'Item deleted successfully!');
     }
+
 }

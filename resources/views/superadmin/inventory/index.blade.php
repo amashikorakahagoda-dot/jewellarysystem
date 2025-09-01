@@ -734,6 +734,9 @@
         <td class="text-cost">${{ number_format($item->cost ?? 0, 2) }}</td>
         <td class="text-light-gray d-none d-md-table-cell">{{ $item->supplier ?? '-' }}</td>
         <td class="text-end">
+
+           
+
     <!-- Edit button -->
    <a href="{{ route('superadmin.inventory.edit', $item->id) }}" class="btn bg-transparent border-0 p-0 me-2">
     <i class="bi bi-pencil-square text-primary"></i>
@@ -746,6 +749,7 @@
         <i class="bi bi-trash text-danger"></i>
     </button>
 </form>
+
 
         </td>
     </tr>
