@@ -5,70 +5,64 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 
 class LoginController extends Controller
 {
-    /**
-     * Show the login form
-     */
     public function showLoginForm()
     {
-        return view('login'); // This should be your login.blade.php
+        return view('auth.login');
     }
 
-    /**
-     * Handle login request
-     */
-    public function login(Request $request)
-    {
-        // Validate the request
-        $request->validate([
-            'email' => 'required|email',
-            'password' => 'required',
-            'role' => 'required|in:admin,super_admin'
-        ]);
+   public function login(Request $request)
+{
+    Log::info('Login attempt', ['input' => $request->all()]);
+    $request->validate([
+        'email' => 'required|email',
+        'password' => 'required',
+        'role' => 'required|in:admin,super_admin',
+    ]);
 
-        // Get credentials
-        $credentials = $request->only('email', 'password');
-        $role = $request->input('role');
+    $credentials = $request->only('email', 'password');
+    Log::info('Credentials for Auth::attempt', ['credentials' => $credentials]);
 
-        // Attempt to authenticate
-        if (Auth::attempt($credentials, $request->has('remember'))) {
-            $user = Auth::user();
-            
-            // Check if user has the correct role (if you have role column)
-            if (isset($user->role) && $user->role === $role) {
-                // Redirect based on role
-                if ($role === 'Admin') {
-                    return redirect()->route('admin.dashboard');
-                } elseif ($role === 'Super Admin') {
-                    return redirect()->route('superadmin.dashboard');
-                }
-            } else {
-                // For now, redirect regardless of role (remove this later)
-                if ($role === 'Admin') {
-                    return redirect()->route('admin.dashboard');
-                } elseif ($role === 'Super Admin') {
-                    return redirect()->route('superadmin.dashboard');
+    if (Auth::attempt($credentials, $request->has('remember'))) {
+        $user = Auth::user();
+        Log::info('Auth::attempt succeeded', ['email' => $user->email, 'role' => $user->role]);
+        if ($user && isset($user->role)) {
+            if ($user->role === $request->role) {
+                Log::info('Login successful', ['email' => $user->email, 'role' => $user->role]);
+                if ($user->role === 'admin') {
+                    return redirect()->intended(route('admin.dashboard'));
+                } elseif ($user->role === 'super_admin') {
+                    return redirect()->intended(route('superadmin.dashboard'));
                 }
             }
+            Auth::logout();
+            Log::warning('Role mismatch', ['email' => $user->email, 'formRole' => $request->role, 'dbRole' => $user->role]);
+            return back()->withErrors([
+                'role' => 'The selected role does not match your account.',
+            ])->withInput($request->except('password'));
         }
-
-        // Authentication failed
+        Auth::logout();
+        Log::warning('User has no role assigned', ['email' => $request->email]);
         return back()->withErrors([
-            'email' => 'The provided credentials do not match our records.',
+            'email' => 'Your account is not properly configured.',
         ])->withInput($request->except('password'));
     }
 
-    /**
-     * Handle logout
-     */
+    Log::error('Login failed: Invalid credentials', ['email' => $request->email]);
+    return back()->withErrors([
+        'email' => 'The provided credentials do not match our records.',
+    ])->withInput($request->except('password'));
+}
+
     public function logout(Request $request)
     {
+        Log::info('User logged out', ['email' => Auth::user()->email ?? 'unknown']);
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
-        
         return redirect()->route('login');
     }
 }
