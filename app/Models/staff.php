@@ -9,24 +9,5 @@ class Staff extends Model
 {
     use HasFactory;
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var array<int, string>
-     */
-    protected $fillable = [
-        'name',
-        'email',
-        'phone',
-        'role',
-        'store',
-        'status',
-    ];
-
-    /**
-     * Optionally, you can set default values for attributes.
-     */
-    protected $attributes = [
-        'status' => 'active', // default staff status
-    ];
+    protected $fillable = ['name', 'email', 'phone', 'role', 'store', 'status'];
 }
