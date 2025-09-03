@@ -24,6 +24,15 @@ Route::get('/', function () {
     return view('welcome');
 });
 
+
+     
+
+// Recent activities (accessible to superadmin)
+Route::get('/superadmin/recent-activities', [ActivityController::class, 'fetchRecent'])
+     ->name('recent.activities')
+     ->middleware(['auth', 'role:super_admin']);
+
+
 // Authentication routes
 Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [LoginController::class, 'login'])->name('login');
@@ -81,6 +90,7 @@ Route::middleware(['auth', 'role:super_admin'])->prefix('superadmin')->name('sup
     Route::get('/dashboard', [SuperDashboardController::class, 'index'])->name('dashboard');
 
     Route::get('/accounts', [AccountsController::class, 'index'])->name('accounts');
+     
 
     Route::get('/vendors', [AccountVendorController::class, 'index'])->name('vendors.index');
 
@@ -111,6 +121,24 @@ Route::middleware(['auth', 'role:super_admin'])->prefix('superadmin')->name('sup
 
     Route::get('/sales', [superSalesController::class, 'index'])->name('sales');
     Route::post('/sales/store', [superSalesController::class, 'store'])->name('sales.store');
+
+    
+     // Users Management Routes
+    Route::get('/users', [UsersController::class, 'index'])->name('users.index');
+    Route::get('/users/create', [UsersController::class, 'create'])->name('users.create');
+    Route::post('/users/store', [UsersController::class, 'store'])->name('users.store');
+    Route::get('/users/edit/{id}', [UsersController::class, 'edit'])->name('users.edit');
+    Route::put('/users/{id}', [UsersController::class, 'update'])->name('users.update');
+    Route::delete('/users/{id}', [UsersController::class, 'destroy'])->name('users.destroy');
+    Route::post('/users/reset-password', [UsersController::class, 'resetPassword'])->name('users.reset-password');
+    Route::get('/recent-activities', [UsersController::class, 'recentActivities'])->name('recent.activities');
+    Route::get('/activities', [UsersController::class, 'allActivities'])->name('activities.all');
+
+    
+
+
+
+
 
      // Users Management Routes
     Route::get('/users', [UsersController::class, 'index'])->name('users.index');
