@@ -475,18 +475,71 @@
             </div>
         </div>
 
-        <div class="sidebar-menu px-2">
-            <ul class="nav flex-column">
-                <li class="nav-item"><a class="nav-link " href="#"><i class="bi bi-house"></i><span>Dashboard</span></a></li>
-                <li class="nav-item"><a class="nav-link" href="http://127.0.0.1:8000/superadmin/accounts"><i class="bi bi-person"></i><span>Accounts</span></a></li>
-                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-box"></i><span>Inventory </span></a></li>
-                <li class="nav-item"><a class="nav-link active" href="#"><i class="bi bi-cart"></i><span>Sales</span></a></li>
-                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-bag-plus me-2"></i><span>Products</span></a></li>
-                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-people me-2"></i><span>User Management</span></a></li>
-                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-bar-chart-line me-2"></i><span>Analytics</span></a></li>
-                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-gear me-2"></i><span>Settings</span></a></li>
-            </ul>
-        </div>
+       <div class="sidebar-menu px-2">
+    <ul class="nav flex-column">
+        {{-- Dashboard --}}
+        <li class="nav-item">
+            <a class="nav-link {{ request()->routeIs('superadmin.dashboard') ? 'active' : '' }}" 
+               href="{{ route('superadmin.dashboard') }}">
+                <i class="bi bi-house"></i><span>Dashboard</span>
+            </a>
+        </li>
+
+        {{-- Accounts --}}
+        <li class="nav-item">
+            <a class="nav-link {{ request()->routeIs('superadmin.accounts.*') ? 'active' : '' }}" 
+               href="{{ route('superadmin.accounts') }}">
+                <i class="bi bi-person"></i><span>Accounts</span>
+            </a>
+        </li>
+
+        {{-- Inventory --}}
+        <li class="nav-item">
+            <a class="nav-link {{ request()->routeIs('superadmin.inventory.*') ? 'active' : '' }}" 
+               href="{{ route('superadmin.inventory.index') }}">
+                <i class="bi bi-box"></i><span>Inventory</span>
+            </a>
+        </li>
+
+        {{-- Sales --}}
+      <a class="nav-link active" href="{{ route('superadmin.sales') }}"><i class="bi bi-box me-2"></i>Sales</a>
+
+        </li>
+
+        {{-- Products --}}
+        <li class="nav-item">
+            <a class="nav-link {{ request()->routeIs('superadmin.products.*') ? 'active' : '' }}" 
+               href="{{ route('superadmin.products.index') }}">
+                <i class="bi bi-bag-plus me-2"></i><span>Products</span>
+            </a>
+        </li>
+
+        {{-- User Management --}}
+        <li class="nav-item">
+            <a class="nav-link {{ request()->routeIs('superadmin.users.*') ? 'active' : '' }}" 
+               href="{{ route('superadmin.users.index') }}">
+                <i class="bi bi-people me-2"></i><span>User Management</span>
+            </a>
+        </li>
+
+        {{-- Analytics --}}
+        <li class="nav-item">
+            <a class="nav-link {{ request()->routeIs('superadmin.analytics.*') ? 'active' : '' }}" 
+               href="{{ route('superadmin.analytics') }}">
+                <i class="bi bi-bar-chart-line me-2"></i><span>Analytics</span>
+            </a>
+        </li>
+
+        {{-- Settings --}}
+        <li class="nav-item">
+            <a class="nav-link {{ request()->routeIs('superadmin.settings.*') ? 'active' : '' }}" 
+               href="{{ route('superadmin.settings.index') }}">
+                <i class="bi bi-gear me-2"></i><span>Settings</span>
+            </a>
+        </li>
+    </ul>
+</div>
+
     </div>
     <div class="px-0 mb-0.5 mt-auto">
         <div class="sidebar-divider my-2"></div>

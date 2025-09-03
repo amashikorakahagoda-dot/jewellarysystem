@@ -618,6 +618,9 @@
                                 <li><a class="dropdown-item" href="#" data-category="Earrings">Earrings</a></li>
                             </ul>
                         </div>
+                        <button type="submit" class="btn" style="background-color: #070c17ff; color: #fff; border: none; padding: 7px 12px; border-radius: 7px;">
+                            <i class="bi bi-search"></i>
+                        </button>
                     </form>
                 </div>
                 <div class="mb-3 text-end items-count">

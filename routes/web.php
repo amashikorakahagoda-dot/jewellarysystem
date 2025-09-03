@@ -1,9 +1,7 @@
 <?php
 
-
-use App\Http\Controllers\Auth\RegisteredUserController;
-
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\InventoryController;
@@ -20,7 +18,6 @@ use App\Http\Controllers\SuperAdmin\superSalesController;
 use App\Http\Controllers\SuperAdmin\UsersController;
 use App\Http\Controllers\SuperAdmin\AnalyticsController;
 use App\Http\Controllers\SuperAdmin\SettingController;
-use App\Http\Controllers\ActivityController;
 use Illuminate\Support\Facades\Route;
 
 
@@ -32,16 +29,19 @@ Route::get('/superadmin/recent-activities', [ActivityController::class, 'fetchRe
      ->name('recent.activities')
      ->middleware(['auth', 'role:super_admin']);
 
+Route::get('/', function () {
+    return view('welcome');
+});
 
-// Authentication routes     
+// Authentication routes
 Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [LoginController::class, 'login'])->name('login');
 Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 
-
 Route::get('/register', [RegisteredUserController::class, 'create'])->name('register');
 Route::post('/register', [RegisteredUserController::class, 'store'])->name('register.store');
 
+// Password reset routes
 Route::prefix('password')->name('password.')->group(function () {
     Route::get('/reset', [ForgotPasswordController::class, 'showForgotForm'])->name('request');
     Route::post('/email', [ForgotPasswordController::class, 'sendResetLinkEmail'])->name('email');
@@ -50,11 +50,9 @@ Route::prefix('password')->name('password.')->group(function () {
     Route::post('/resend', [ForgotPasswordController::class, 'resendCode'])->name('resend');
 });
 
-
 // Admin routes (protected by auth and role:admin middleware)
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-
 
     // Inventory Routes
     Route::get('/inventory', [InventoryController::class, 'index'])->name('inventory.index');
@@ -65,7 +63,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/inventory/export', [InventoryController::class, 'export'])->name('inventory.export');
     Route::post('/inventory/import', [InventoryController::class, 'import'])->name('inventory.import');
 
-       // Sales Routes
+    // Sales Routes
     Route::get('/sales', [SalesController::class, 'index'])->name('sales.index');
     Route::post('/sales', [SalesController::class, 'store'])->name('sales.store');
     Route::delete('/sales/{sale}', [SalesController::class, 'destroy'])->name('sales.destroy');
@@ -85,37 +83,24 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/vendors/{id}/edit', [VendorController::class, 'edit'])->name('vendors.edit');
     Route::put('/vendors/{id}', [VendorController::class, 'update'])->name('vendors.update');
     Route::delete('/vendors/{id}', [VendorController::class, 'destroy'])->name('vendors.destroy');
-
-    
 });
 
-
- 
 // Superadmin routes (protected by auth and role:super_admin middleware)
 Route::middleware(['auth', 'role:super_admin'])->prefix('superadmin')->name('superadmin.')->group(function () {
-
     Route::get('/dashboard', [SuperDashboardController::class, 'index'])->name('dashboard');
 
     Route::get('/accounts', [AccountsController::class, 'index'])->name('accounts');
+     
 
     Route::get('/vendors', [AccountVendorController::class, 'index'])->name('vendors.index');
 
-
     Route::get('/staff', [AccountStaffController::class, 'index'])->name('staff.index');
-    Route::post('/staff', [AccountStaffController::class, 'store'])->name('staff.store');
-     Route::get('/staff/{id}/edit', [AccountStaffController::class, 'edit'])->name('staff.edit');
-    Route::put('/staff/{id}', [AccountStaffController::class, 'update'])->name('staff.update');
-    Route::delete('/staff/{id}', [AccountStaffController::class, 'destroy'])->name('staff.destroy');
-    
-
-   Route::get('/staff', [AccountStaffController::class, 'index'])->name('staff.index');
     Route::post('/staff', [AccountStaffController::class, 'store'])->name('staff.store');
     Route::get('/staff/{id}/edit', [AccountStaffController::class, 'edit'])->name('staff.edit');
     Route::put('/staff/{id}', [AccountStaffController::class, 'update'])->name('staff.update');
     Route::delete('/staff/{id}', [AccountStaffController::class, 'destroy'])->name('staff.destroy');
 
-
-    // FIXED PRODUCTS ROUTES
+    // Products Routes
     Route::get('/products', [ProductsController::class, 'index'])->name('products.index');
     Route::get('/products/add', [ProductsController::class, 'add'])->name('products.add');
     Route::get('/products/create', [ProductsController::class, 'create'])->name('products.create');
@@ -124,23 +109,17 @@ Route::middleware(['auth', 'role:super_admin'])->prefix('superadmin')->name('sup
     Route::put('/products/update/{id}', [ProductsController::class, 'update'])->name('products.update');
     Route::delete('/products/{product}', [ProductsController::class, 'destroy'])->name('products.destroy');
 
+    Route::get('/inventory', [superInventoryItemController::class, 'index'])->name('inventory');
+    Route::post('/inventory/store', [superInventoryItemController::class, 'store'])->name('inventory.store');
 
-
-    Route::get('/inventory', [superInventoryItemController::class,'index'])->name('inventory');
-   Route::post('/inventory/store', [superInventoryItemController::class, 'store'])->name('inventory.store');
-    
-
-    Route::get('/inventory', [superInventoryItemController::class, 'index'])->name('inventory.index');
+     Route::get('/inventory', [superInventoryItemController::class, 'index'])->name('inventory.index');
     Route::post('/inventory', [superInventoryItemController::class, 'store'])->name('inventory.store');
     Route::get('/inventory/{id}/edit', [superInventoryItemController::class, 'edit'])->name('inventory.edit');
     Route::put('/inventory/{id}', [superInventoryItemController::class, 'update'])->name('inventory.update');
     Route::delete('/inventory/{id}', [superInventoryItemController::class, 'destroy'])->name('inventory.destroy');
 
 
-
-
-
-Route::get('/sales', [superSalesController::class, 'index'])->name('sales');
+    Route::get('/sales', [superSalesController::class, 'index'])->name('sales');
     Route::post('/sales/store', [superSalesController::class, 'store'])->name('sales.store');
 
     
@@ -159,6 +138,19 @@ Route::get('/sales', [superSalesController::class, 'index'])->name('sales');
 
 
 
+
+    // Users Management Routes
+    Route::get('/users', [UsersController::class, 'index'])->name('users.index');
+    Route::get('/users/create', [UsersController::class, 'create'])->name('users.create');
+    Route::post('/users/store', [UsersController::class, 'store'])->name('users.store');
+    Route::get('/users/edit/{id}', [UsersController::class, 'edit'])->name('users.edit');
+    Route::put('/users/{id}', [UsersController::class, 'update'])->name('users.update');
+    Route::delete('/users/{id}', [UsersController::class, 'destroy'])->name('users.destroy');
+    Route::post('/users/reset-password', [UsersController::class, 'resetPassword'])->name('users.reset-password');
+    Route::get('/recent-activities', [UsersController::class, 'recentActivities'])->name('recent.activities');
+    Route::get('/activities', [UsersController::class, 'allActivities'])->name('activities.all');
+    Route::get('/recent-activities/fetch', [UsersController::class, 'fetchRecentActivities'])
+     ->name('recent.activities.fetch');
 
 
     Route::get('/analytics', [AnalyticsController::class, 'index'])->name('analytics');
