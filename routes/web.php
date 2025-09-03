@@ -123,24 +123,7 @@ Route::middleware(['auth', 'role:super_admin'])->prefix('superadmin')->name('sup
     Route::post('/sales/store', [superSalesController::class, 'store'])->name('sales.store');
 
     
-     // Users Management Routes
-    Route::get('/users', [UsersController::class, 'index'])->name('users.index');
-    Route::get('/users/create', [UsersController::class, 'create'])->name('users.create');
-    Route::post('/users/store', [UsersController::class, 'store'])->name('users.store');
-    Route::get('/users/edit/{id}', [UsersController::class, 'edit'])->name('users.edit');
-    Route::put('/users/{id}', [UsersController::class, 'update'])->name('users.update');
-    Route::delete('/users/{id}', [UsersController::class, 'destroy'])->name('users.destroy');
-    Route::post('/users/reset-password', [UsersController::class, 'resetPassword'])->name('users.reset-password');
-    Route::get('/recent-activities', [UsersController::class, 'recentActivities'])->name('recent.activities');
-    Route::get('/activities', [UsersController::class, 'allActivities'])->name('activities.all');
-
-    
-
-
-
-
-
-     // Users Management Routes
+    // Users Management Routes
     Route::get('/users', [UsersController::class, 'index'])->name('users.index');
     Route::get('/users/create', [UsersController::class, 'create'])->name('users.create');
     Route::post('/users/store', [UsersController::class, 'store'])->name('users.store');
@@ -152,6 +135,7 @@ Route::middleware(['auth', 'role:super_admin'])->prefix('superadmin')->name('sup
     Route::get('/activities', [UsersController::class, 'allActivities'])->name('activities.all');
     Route::get('/recent-activities/fetch', [UsersController::class, 'fetchRecentActivities'])
      ->name('recent.activities.fetch');
+
 
     Route::get('/analytics', [AnalyticsController::class, 'index'])->name('analytics');
 
