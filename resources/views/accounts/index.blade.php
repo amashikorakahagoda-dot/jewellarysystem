@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Luxury Gems - Accounts Management</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
@@ -301,11 +302,6 @@
             color: #545454ff; 
             margin: 1rem 0;
             flex-wrap: wrap;
-        }
-
-        .pagination-container p {
-            margin: 0;
-            font-weight: 500;
         }
 
         .pagination .page-link {
@@ -803,6 +799,15 @@
             .customer-table td:nth-child(2) {
                 display: none;
             }
+
+            .search-input:focus {
+                outline: none;
+                border-color: #ffc107;
+                box-shadow: 0 0 5px rgba(255, 193, 7, 0.5);
+            }
+            .search-input::placeholder {
+                color: #888;
+            }
         }
     </style>
 </head>
@@ -814,6 +819,7 @@
         <h5 class="mb-0 text-white">Accounts Management (Super Admin)</h5>
     </div>
     <div class="d-flex align-items-center">
+        <button class="btn btn-dark me-2 d-mobile-flex" id="mobileSearchToggle"><i class="bi bi-search"></i></button>
         <div class="topbar-icon me-2" style="background: none;">
             <i class="bi bi-bell fs-5 text-white"></i>
             <span class="notification-badge d-inline-block rounded-circle" 
@@ -832,6 +838,16 @@
                 <li><hr class="dropdown-divider"></li>
                 <li><a class="dropdown-item" href="#"><i class="bi bi-box-arrow-right me-2"></i>Sign out</a></li>
             </ul>
+        </div>
+        <!-- Mobile Search -->
+        <div class="mobile-search d-mobile-flex" style="display: none; padding: 10px; background-color: #000;">
+            <div class="d-flex align-items-center gap-2">
+                <input type="text" class="search-input form-control form-control-sm text-white" 
+                       placeholder="Search customer..." 
+                       aria-label="Search customers"
+                       style="background-color: #000; border: 1px solid #444; color: #fff;">
+                <button type="button" class="btn btn-sm btn-secondary" onclick="clearSearch()">Clear</button>
+            </div>
         </div>
     </div>
 </div>
@@ -880,14 +896,17 @@
     </div>
 
     <div class="d-flex align-items-center ms-auto gap-2 gap-lg-3">
-        <form class="d-flex w-100 w-md-auto d-mobile-none">
-                                       <div class="search-container" style="position: relative; display: inline-block;">
-    <input type="text" name="search" class="form-control form-control-sm" id="searchInput"
-           placeholder="Search customer..."
-           value="{{ request()->query('search') }}"
-           style="background-color: #070c17ff; color: #fff; border: 1px solid #333; padding: 5px 5px 5px 28px; border-radius: 5px; width: 200px;">
-</div>
+        <form class="d-flex w-100 w-md-auto d-mobile-none align-items-center gap-2" role="search">
+            <div class="search-container" style="position: relative; display: inline-block;">
+                <input type="text" name="search" class="search-input form-control form-control-sm" 
+                       placeholder="Search customer..." 
+                       aria-label="Search customers"
+                       value="{{ request()->query('search') }}"
+                       style="background-color: #070c17ff; color: #fff; border: 1px solid #333; padding: 5px 5px 5px 28px; border-radius: 5px; width: 200px;">
+            </div>
+            <button type="button" class="btn btn-sm btn-secondary" onclick="clearSearch()">Clear</button>
         </form>
+
         <div class="topbar-icon position-relative" style="background: none;">
             <i class="bi bi-bell fs-5 text-white"></i>
             <span class="notification-badge d-inline-block rounded-circle" 
@@ -929,10 +948,8 @@
                     </button>
                 </a>
             </div>
-          <!-- Horizontal Line Divider -->
-    <div style="border-top: 1px solid #444; padding: 3px 10px;"></div>
-
-    
+            <!-- Horizontal Line Divider -->
+            <div style="border-top: 1px solid #444; padding: 3px 10px;"></div>
 
         <!-- Success/Error Messages -->
         @if (session('success'))
@@ -997,7 +1014,7 @@
             </div>
         </div>
 
-         <!-- Edit Customer Modal -->
+        <!-- Edit Customer Modal -->
         <div class="modal fade" id="editCustomerModal" tabindex="-1">
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content" style="background-color:#1a2035; color:white; border-radius:12px;">
@@ -1071,84 +1088,81 @@
             </div>
         </div>
 
-      <!-- Customer Accounts Section -->
-<div class="d-flex justify-content-between align-items-center gap-3 mt-4" style="max-width: 100%;">
+        <!-- Customer Accounts Section -->
+        <div class="d-flex justify-content-between align-items-center gap-3 mt-4" style="max-width: 100%;">
+            <h5 class="text-white mb-0">Customer Accounts</h5>
+            <div class="d-flex align-items-center" style="gap: 5px;">
+                <div style="width: 200px; padding: 2px; border-radius: 2px;">
+                    <input type="text" class="search-input form-control form-control-sm text-white" 
+                           placeholder="Search customer..." 
+                           aria-label="Search customers"
+                           style="min-width: 150px; background-color:#000; border: 1px solid #444; color: #fff;">
+                </div>
 
-    <!-- Section Title -->
-    <h5 class="text-white mb-0">Customer Accounts</h5>
+                <!-- Icon Button with centered icon -->
+                <button class="btn d-flex align-items-center justify-content-center" 
+                        style="background-color: #000; color: #fff; border: 1px solid #444; padding: 7px; border-radius: 7px;"> 
+                    <i class="bi bi-funnel"></i>
+                </button>
 
-   
-<div class="d-flex align-items-center" style="gap: 5px;"> <!-- gap eka adu karala -->
-
-    <!-- Search Bar -->
-<div style="width: 200px; padding: 2px; border-radius: 2px;">
-    <input type="text" id="searchBox" class="form-control form-control-sm text-white" 
-           placeholder="Search customer..." 
-           style="min-width: 150px; background-color:#000; border: 1px solid #444; color: #fff;">
-</div>
-
-  <!-- Icon Button with centered icon -->
-<button class="btn d-flex align-items-center justify-content-center" 
-        style="background-color: #000; color: #fff; border: 1px solid #444; padding: 7px; border-radius: 7px;"> 
-     <i class="bi bi-funnel"></i> <!-- ms-2 remove karala -->
-</button>
-
-<!-- Add Customer Button -->
-<button class="btn d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#addCustomerModal"
-        style="background-color: #ffc107; color: #000; border: none; padding: 7px 12px; border-radius: 7px; white-space: nowrap;">
-    <i class="bi bi-plus ms-1"></i> Add Customer
-</button>
-    </div>
-    </div>
-            <!-- Table -->
-            <div class="table-responsive">
-                <table class="customer-table">
-                    <thead>
-                        <tr>
-                            <th>Customer</th>
-                            <th>Contact Info</th>
-                            <th>Purchases</th>
-                            <th>Total Spent</th>
-                            <th>Last Purchase</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach ($customers as $customer)
-                            <tr>
-                                <td>
-                                    <div class="customer-info">
-                                        <div class="customer-avatar">{{ strtoupper(substr($customer->name, 0, 2)) }}</div>
-                                        <div>
-                                            <div class="customer-name">{{ $customer->name }}</div>
-                                            <div class="customer-sub">{{ $customer->customer_number }}</div>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td class="contact-info">
-                                    <div class="customer-email"><i class="bi bi-envelope"></i> {{ $customer->email }}</div>
-                                    <div class="customer-phone"><i class="bi bi-telephone"></i> {{ $customer->phone ?? 'N/A' }}</div>
-                                </td>
-                                <td class="customer-purchases">{{ $customer->purchases }}</td>
-                                <td class="customer-total-spent">${{ number_format($customer->total_spent, 2) }}</td>
-                                <td class="customer-last-purchase">{{ $customer->last_purchase ?? 'N/A' }}</td>
-                                <td>
-                                    <button class="action-btn action-edit" data-id="{{ $customer->id }}" data-name="{{ $customer->name }}" data-email="{{ $customer->email }}" data-phone="{{ $customer->phone }}" aria-label="Edit customer"><i class="bi bi-pencil-square"></i></button>
-                                    <button class="action-btn action-delete" data-id="{{ $customer->id }}" aria-label="Delete customer"><i class="bi bi-trash"></i></button>
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
+                <!-- Add Customer Button -->
+                <button class="btn d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#addCustomerModal"
+                        style="background-color: #ffc107; color: #000; border: none; padding: 7px 12px; border-radius: 7px; white-space: nowrap;">
+                    <i class="bi bi-plus ms-1"></i> Add Customer
+                </button>
             </div>
+        </div>
+        <div id="noResults" class="text-center text-secondary mt-3" style="display: none;">
+            No customers found matching your criteria.
+        </div>
+        <!-- Table -->
+        <div class="table-responsive">
+            <table class="customer-table">
+                <thead>
+                    <tr>
+                        <th>Customer</th>
+                        <th>Contact Info</th>
+                        <th>Purchases</th>
+                        <th>Total Spent</th>
+                        <th>Last Purchase</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach ($customers as $customer)
+                        <tr>
+                            <td>
+                                <div class="customer-info">
+                                    <div class="customer-avatar">{{ strtoupper(substr($customer->name, 0, 2)) }}</div>
+                                    <div>
+                                        <div class="customer-name">{{ $customer->name }}</div>
+                                        <div class="customer-sub">{{ $customer->customer_number }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="contact-info">
+                                <div class="customer-email"><i class="bi bi-envelope"></i> {{ $customer->email }}</div>
+                                <div class="customer-phone"><i class="bi bi-telephone"></i> {{ $customer->phone ?? 'N/A' }}</div>
+                            </td>
+                            <td class="customer-purchases">{{ $customer->purchases }}</td>
+                            <td class="customer-total-spent">${{ number_format($customer->total_spent, 2) }}</td>
+                            <td class="customer-last-purchase">{{ $customer->last_purchase ?? 'N/A' }}</td>
+                            <td>
+                                <button class="action-btn action-edit" data-id="{{ $customer->id }}" data-name="{{ $customer->name }}" data-email="{{ $customer->email }}" data-phone="{{ $customer->phone }}" aria-label="Edit customer"><i class="bi bi-pencil-square"></i></button>
+                                <button class="action-btn action-delete" data-id="{{ $customer->id }}" aria-label="Delete customer"><i class="bi bi-trash"></i></button>
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
 
-            <!-- Table Footer -->
-                 <div class="d-flex justify-content-between align-items-center flex-wrap mt-3">
-       <p class="footer-text">Showing {{ $showingCount }} of {{ $totalCustomers }} customers</p>
-        <nav>
-           {{ $customers->links('pagination::bootstrap-5') }}
-        </nav>
-      </div>
+        <!-- Table Footer -->
+        <div class="d-flex justify-content-between align-items-center flex-wrap mt-3">
+            <p class="footer-text">Showing {{ $showingCount }} of {{ $totalCustomers }} customers</p>
+            <nav>
+                {{ $customers->links('pagination::bootstrap-5') }}
+            </nav>
         </div>
     </div>
 </main>
@@ -1360,7 +1374,8 @@
             document.getElementById('delete_customer_id').value = customerId;
             
             // Set the form action
-document.getElementById('deleteCustomerForm').action = `/admin/customers/${customerId}`;            
+            document.getElementById('deleteCustomerForm').action = `/admin/customers/${customerId}`;
+            
             // Show the modal
             const deleteModal = new bootstrap.Modal(document.getElementById('deleteCustomerModal'));
             deleteModal.show();
@@ -1430,14 +1445,198 @@ document.getElementById('deleteCustomerForm').action = `/admin/customers/${custo
         });
     });
 
-    //search
-    document.getElementById('searchBox').addEventListener('keyup', function () {
-    let value = this.value.toLowerCase();
-    document.querySelectorAll('.customer-table tbody tr').forEach(function (row) {
-        let text = row.innerText.toLowerCase();
-        row.style.display = text.includes(value) ? '' : 'none';
+    function debounce(func, wait) {
+        let timeout;
+        return function executedFunction(...args) {
+            const later = () => {
+                clearTimeout(timeout);
+                func(...args);
+            };
+            clearTimeout(timeout);
+            timeout = setTimeout(later, wait);
+        };
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+        const searchInputs = document.querySelectorAll(".search-input");
+        const tableBody = document.querySelector(".customer-table tbody");
+        const footerText = document.querySelector(".footer-text");
+        const noResults = document.getElementById("noResults");
+        const paginationContainer = document.querySelector(".pagination-container");
+        const loadingSpinner = document.createElement("div");
+        loadingSpinner.id = "loadingSpinner";
+        loadingSpinner.className = "text-center text-secondary mt-3";
+        loadingSpinner.style.display = "none";
+        loadingSpinner.innerHTML = '<i class="bi bi-arrow-repeat spin"></i> Loading...';
+        document.querySelector(".table-responsive").before(loadingSpinner);
+
+        // 🔍 Debounced Search Function
+        const debouncedSearch = debounce(performSearch, 300);
+
+        // Sync search inputs and trigger search
+        searchInputs.forEach(input => {
+            input.addEventListener("keyup", function() {
+                // Sync all search inputs
+                searchInputs.forEach(otherInput => {
+                    if (otherInput !== input) otherInput.value = input.value;
+                });
+                debouncedSearch();
+            });
+        });
+
+        // Handle form submission for topbar search
+        document.querySelectorAll("form").forEach(form => {
+            form.addEventListener("submit", function(e) {
+                e.preventDefault();
+                debouncedSearch();
+            });
+        });
+
+        // Mobile search toggle
+        const mobileSearchToggle = document.getElementById("mobileSearchToggle");
+        const mobileSearch = document.querySelector(".mobile-search");
+        if (mobileSearchToggle && mobileSearch) {
+            mobileSearchToggle.addEventListener("click", function() {
+                mobileSearch.classList.toggle("active");
+            });
+        }
+
+        function performSearch(page = 1) {
+            const searchValue = searchInputs[0].value;
+            const url = `{{ route('admin.customers.index') }}?search=${encodeURIComponent(searchValue)}&page=${page}`;
+
+            loadingSpinner.style.display = "block";
+            noResults.style.display = "none";
+
+            fetch(url, {
+                headers: {
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                    'Accept': 'application/json'
+                }
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+                return response.json();
+            })
+            .then(data => {
+                loadingSpinner.style.display = "none";
+
+                // Update table
+                tableBody.innerHTML = data.customers.map(customer => {
+                    const initials = customer.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+                    return `
+                        <tr>
+                            <td>
+                                <div class="customer-info">
+                                    <div class="customer-avatar">${initials}</div>
+                                    <div>
+                                        <div class="customer-name">${customer.name}</div>
+                                        <div class="customer-sub">${customer.customer_number}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="contact-info">
+                                <div class="customer-email"><i class="bi bi-envelope"></i> ${customer.email}</div>
+                                <div class="customer-phone"><i class="bi bi-telephone"></i> ${customer.phone || 'N/A'}</div>
+                            </td>
+                            <td class="customer-purchases">${customer.purchases}</td>
+                            <td class="customer-total-spent">$${Number(customer.total_spent).toFixed(2)}</td>
+                            <td class="customer-last-purchase">${customer.last_purchase || 'N/A'}</td>
+                            <td>
+                                <button class="action-btn action-edit" data-id="${customer.id}" data-name="${customer.name}" data-email="${customer.email}" data-phone="${customer.phone}" aria-label="Edit customer"><i class="bi bi-pencil-square"></i></button>
+                                <button class="action-btn action-delete" data-id="${customer.id}" aria-label="Delete customer"><i class="bi bi-trash"></i></button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+
+                // Show/hide no results message
+                noResults.style.display = data.customers.length === 0 ? "block" : "none";
+
+                // Update footer text
+                if (footerText) {
+                    footerText.textContent = `Showing ${data.showingCount} of ${data.totalCustomers} customers`;
+                }
+
+                // Update pagination
+                if (paginationContainer) {
+                    paginationContainer.innerHTML = `
+                        <p class="footer-text">Showing ${data.from} to ${data.to} of ${data.total} customers</p>
+                        <nav>
+                            <ul class="pagination mb-0">
+                                ${data.current_page > 1 ? 
+                                    `<li class="page-item"><a class="page-link" href="#" data-page="${data.current_page - 1}">Previous</a></li>` : 
+                                    '<li class="page-item disabled"><span class="page-link">Previous</span></li>'
+                                }
+                                ${Array.from({ length: data.last_page }, (_, i) => i + 1).map(page => `
+                                    <li class="page-item ${page === data.current_page ? 'active' : ''}">
+                                        <a class="page-link" href="#" data-page="${page}">${page}</a>
+                                    </li>
+                                `).join('')}
+                                ${data.current_page < data.last_page ? 
+                                    `<li class="page-item"><a class="page-link" href="#" data-page="${data.current_page + 1}">Next</a></li>` : 
+                                    '<li class="page-item disabled"><span class="page-link">Next</span></li>'
+                                }
+                            </ul>
+                        </nav>
+                    `;
+
+                    // Add event listeners for pagination links
+                    paginationContainer.querySelectorAll('.page-link').forEach(link => {
+                        link.addEventListener('click', function(e) {
+                            e.preventDefault();
+                            const page = this.getAttribute('data-page');
+                            if (page) performSearch(page);
+                        });
+                    });
+                }
+
+                // Re-attach edit and delete event listeners
+                document.querySelectorAll('.action-edit').forEach(button => {
+                    button.addEventListener('click', function() {
+                        const customerId = this.getAttribute('data-id');
+                        const customerName = this.getAttribute('data-name');
+                        const customerEmail = this.getAttribute('data-email');
+                        const customerPhone = this.getAttribute('data-phone');
+                        
+                        document.getElementById('edit_customer_id').value = customerId;
+                        document.getElementById('edit_fullname').value = customerName;
+                        document.getElementById('edit_email').value = customerEmail;
+                        document.getElementById('edit_phone').value = customerPhone || '';
+                        document.getElementById('editCustomerForm').action = `/admin/customers/${customerId}`;
+                        
+                        const editModal = new bootstrap.Modal(document.getElementById('editCustomerModal'));
+                        editModal.show();
+                    });
+                });
+
+                document.querySelectorAll('.action-delete').forEach(button => {
+                    button.addEventListener('click', function() {
+                        const customerId = this.getAttribute('data-id');
+                        document.getElementById('delete_customer_id').value = customerId;
+                        document.getElementById('deleteCustomerForm').action = `/admin/customers/${customerId}`;
+                        const deleteModal = new bootstrap.Modal(document.getElementById('deleteCustomerModal'));
+                        deleteModal.show();
+                    });
+                });
+            })
+            .catch(error => {
+                loadingSpinner.style.display = "none";
+                console.error('Error fetching customers:', error);
+                noResults.style.display = "block";
+                noResults.textContent = "Error loading customers";
+            });
+        }
+
+        // Clear search
+        window.clearSearch = function() {
+            searchInputs.forEach(input => input.value = "");
+            if (mobileSearch) mobileSearch.classList.remove("active");
+            performSearch();
+        };
     });
-});
 </script>
 </body>
 </html>

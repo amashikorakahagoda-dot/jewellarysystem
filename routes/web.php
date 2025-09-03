@@ -81,6 +81,7 @@ Route::middleware(['auth', 'role:super_admin'])->prefix('superadmin')->name('sup
     Route::get('/dashboard', [SuperDashboardController::class, 'index'])->name('dashboard');
 
     Route::get('/accounts', [AccountsController::class, 'index'])->name('accounts');
+     
 
     Route::get('/vendors', [AccountVendorController::class, 'index'])->name('vendors.index');
 
@@ -112,7 +113,7 @@ Route::middleware(['auth', 'role:super_admin'])->prefix('superadmin')->name('sup
     Route::get('/sales', [superSalesController::class, 'index'])->name('sales');
     Route::post('/sales/store', [superSalesController::class, 'store'])->name('sales.store');
 
-     // Users Management Routes
+    // Users Management Routes
     Route::get('/users', [UsersController::class, 'index'])->name('users.index');
     Route::get('/users/create', [UsersController::class, 'create'])->name('users.create');
     Route::post('/users/store', [UsersController::class, 'store'])->name('users.store');
@@ -124,6 +125,7 @@ Route::middleware(['auth', 'role:super_admin'])->prefix('superadmin')->name('sup
     Route::get('/activities', [UsersController::class, 'allActivities'])->name('activities.all');
     Route::get('/recent-activities/fetch', [UsersController::class, 'fetchRecentActivities'])
      ->name('recent.activities.fetch');
+
 
     Route::get('/analytics', [AnalyticsController::class, 'index'])->name('analytics');
 
