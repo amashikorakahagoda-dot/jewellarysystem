@@ -81,6 +81,7 @@ Route::middleware(['auth', 'role:super_admin'])->prefix('superadmin')->name('sup
     Route::get('/dashboard', [SuperDashboardController::class, 'index'])->name('dashboard');
 
     Route::get('/accounts', [AccountsController::class, 'index'])->name('accounts');
+     
 
     Route::get('/vendors', [AccountVendorController::class, 'index'])->name('vendors.index');
 
@@ -102,7 +103,15 @@ Route::middleware(['auth', 'role:super_admin'])->prefix('superadmin')->name('sup
     Route::get('/inventory', [superInventoryItemController::class, 'index'])->name('inventory');
     Route::post('/inventory/store', [superInventoryItemController::class, 'store'])->name('inventory.store');
 
+     Route::get('/inventory', [superInventoryItemController::class, 'index'])->name('inventory.index');
+    Route::post('/inventory', [superInventoryItemController::class, 'store'])->name('inventory.store');
+    Route::get('/inventory/{id}/edit', [superInventoryItemController::class, 'edit'])->name('inventory.edit');
+    Route::put('/inventory/{id}', [superInventoryItemController::class, 'update'])->name('inventory.update');
+    Route::delete('/inventory/{id}', [superInventoryItemController::class, 'destroy'])->name('inventory.destroy');
+
+
     Route::get('/sales', [superSalesController::class, 'index'])->name('sales');
+    Route::post('/sales/store', [superSalesController::class, 'store'])->name('sales.store');
 
     // Users Management Routes
     Route::get('/users', [UsersController::class, 'index'])->name('users.index');
@@ -114,6 +123,9 @@ Route::middleware(['auth', 'role:super_admin'])->prefix('superadmin')->name('sup
     Route::post('/users/reset-password', [UsersController::class, 'resetPassword'])->name('users.reset-password');
     Route::get('/recent-activities', [UsersController::class, 'recentActivities'])->name('recent.activities');
     Route::get('/activities', [UsersController::class, 'allActivities'])->name('activities.all');
+    Route::get('/recent-activities/fetch', [UsersController::class, 'fetchRecentActivities'])
+     ->name('recent.activities.fetch');
+
 
     Route::get('/analytics', [AnalyticsController::class, 'index'])->name('analytics');
 

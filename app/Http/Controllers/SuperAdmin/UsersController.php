@@ -268,4 +268,15 @@ class UsersController extends Controller
 
     return view('superadmin.activities', compact('activities'));
 }
+
+public function fetchRecentActivities()
+{
+    $recentActivities = ActivityLog::with('user')
+        ->latest()
+        ->take(5)
+        ->get();
+
+    return response()->json($recentActivities);
+}
+
 }

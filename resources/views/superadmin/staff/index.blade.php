@@ -819,17 +819,50 @@
         </div>
 
         <div class="sidebar-menu px-2">
-            <ul class="nav flex-column">
-                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-house"></i><span>Dashboard</span></a></li>
-                <li class="nav-item"><a class="nav-link active" href="#"><i class="bi bi-person"></i><span>Accounts</span></a></li>
-                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-box"></i><span>Inventory</span></a></li>
-                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-cart"></i><span>Sales</span></a></li>
-                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-bag-plus me-2"></i><span>Products</span></a></li>
-                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-people me-2"></i><span>User Management</span></a></li>
-                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-bar-chart-line me-2"></i><span>Analytics</span></a></li>
-                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-gear me-2"></i><span>Settings</span></a></li>
-            </ul>
-        </div>
+    <ul class="nav flex-column">
+        <li class="nav-item">
+            <a class="nav-link" href="{{ route('superadmin.dashboard') }}">
+                <i class="bi bi-house"></i><span>Dashboard</span>
+            </a>
+        </li>
+        <li class="nav-item"><a class="nav-link active" 
+   href="{{ route('superadmin.accounts') }}">
+    <i class="bi bi-people me-2"></i><span>Accounts</span>
+</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="{{ route('superadmin.inventory.index') }}">
+                <i class="bi bi-box"></i><span>Inventory</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="{{ route('superadmin.sales') }}">
+                <i class="bi bi-cart"></i><span>Sales</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="{{ route('superadmin.products.index') }}">
+                <i class="bi bi-bag-plus me-2"></i><span>Products</span>
+            </a>
+        </li>
+        <li class="nav-item">
+     <a class="nav-link" href="{{ route('superadmin.users.index') }}">
+                <i class="bi bi-bag-plus me-2"></i><span>User Managemet</span>
+            </a>
+
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="{{ route('superadmin.analytics') }}">
+                <i class="bi bi-bar-chart-line me-2"></i><span>Analytics</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="{{ route('superadmin.settings.index') }}">
+                <i class="bi bi-gear me-2"></i><span>Settings</span>
+            </a>
+        </li>
+    </ul>
+</div>
     </div>
     <div class="px-0 mb-0.5 mt-auto">
         <div class="sidebar-divider my-2"></div>

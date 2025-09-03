@@ -332,6 +332,23 @@
   .printer-icon {
     color: yellow; /* makes the printer icon yellow */
   }
+
+  /* For modern browsers */
+#orderSearch::placeholder {
+    color: white;
+    opacity: 1; /* Makes sure it's fully visible */
+}
+
+/* For Firefox */
+#orderSearch:-moz-placeholder {
+    color: white;
+    opacity: 1;
+}
+
+/* For Internet Explorer */
+#orderSearch:-ms-input-placeholder {
+    color: white;
+}
     /* Responsive breakpoints */
     @media (max-width: 1200px) {
         .revenue-alerts-container { flex-direction: column; }
@@ -458,18 +475,71 @@
             </div>
         </div>
 
-        <div class="sidebar-menu px-2">
-            <ul class="nav flex-column">
-                <li class="nav-item"><a class="nav-link " href="#"><i class="bi bi-house"></i><span>Dashboard</span></a></li>
-                <li class="nav-item"><a class="nav-link" href="http://127.0.0.1:8000/superadmin/accounts"><i class="bi bi-person"></i><span>Accounts</span></a></li>
-                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-box"></i><span>Inventory </span></a></li>
-                <li class="nav-item"><a class="nav-link active" href="#"><i class="bi bi-cart"></i><span>Sales</span></a></li>
-                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-bag-plus me-2"></i><span>Products</span></a></li>
-                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-people me-2"></i><span>User Management</span></a></li>
-                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-bar-chart-line me-2"></i><span>Analytics</span></a></li>
-                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-gear me-2"></i><span>Settings</span></a></li>
-            </ul>
-        </div>
+       <div class="sidebar-menu px-2">
+    <ul class="nav flex-column">
+        {{-- Dashboard --}}
+        <li class="nav-item">
+            <a class="nav-link {{ request()->routeIs('superadmin.dashboard') ? 'active' : '' }}" 
+               href="{{ route('superadmin.dashboard') }}">
+                <i class="bi bi-house"></i><span>Dashboard</span>
+            </a>
+        </li>
+
+        {{-- Accounts --}}
+        <li class="nav-item">
+            <a class="nav-link {{ request()->routeIs('superadmin.accounts.*') ? 'active' : '' }}" 
+               href="{{ route('superadmin.accounts') }}">
+                <i class="bi bi-person"></i><span>Accounts</span>
+            </a>
+        </li>
+
+        {{-- Inventory --}}
+        <li class="nav-item">
+            <a class="nav-link {{ request()->routeIs('superadmin.inventory.*') ? 'active' : '' }}" 
+               href="{{ route('superadmin.inventory.index') }}">
+                <i class="bi bi-box"></i><span>Inventory</span>
+            </a>
+        </li>
+
+        {{-- Sales --}}
+      <a class="nav-link active" href="{{ route('superadmin.sales') }}"><i class="bi bi-box me-2"></i>Sales</a>
+
+        </li>
+
+        {{-- Products --}}
+        <li class="nav-item">
+            <a class="nav-link {{ request()->routeIs('superadmin.products.*') ? 'active' : '' }}" 
+               href="{{ route('superadmin.products.index') }}">
+                <i class="bi bi-bag-plus me-2"></i><span>Products</span>
+            </a>
+        </li>
+
+        {{-- User Management --}}
+        <li class="nav-item">
+            <a class="nav-link {{ request()->routeIs('superadmin.users.*') ? 'active' : '' }}" 
+               href="{{ route('superadmin.users.index') }}">
+                <i class="bi bi-people me-2"></i><span>User Management</span>
+            </a>
+        </li>
+
+        {{-- Analytics --}}
+        <li class="nav-item">
+            <a class="nav-link {{ request()->routeIs('superadmin.analytics.*') ? 'active' : '' }}" 
+               href="{{ route('superadmin.analytics') }}">
+                <i class="bi bi-bar-chart-line me-2"></i><span>Analytics</span>
+            </a>
+        </li>
+
+        {{-- Settings --}}
+        <li class="nav-item">
+            <a class="nav-link {{ request()->routeIs('superadmin.settings.*') ? 'active' : '' }}" 
+               href="{{ route('superadmin.settings.index') }}">
+                <i class="bi bi-gear me-2"></i><span>Settings</span>
+            </a>
+        </li>
+    </ul>
+</div>
+
     </div>
     <div class="px-0 mb-0.5 mt-auto">
         <div class="sidebar-divider my-2"></div>
@@ -627,9 +697,9 @@
 
       <!-- Export -->
     <button class="btn d-flex align-items-center" onclick="exportItems()"
-            style="background-color: #070c17ff; color: #fff; border: none;">
-        <i class="bi bi-download me-1" style="color: #fff;"></i> Export
-    </button>
+    style="background-color: #070c17ff; color: #fff; border: none;">
+    <i class="bi bi-download me-1" style="color: #fff;"></i> Export
+</button>
 </div>
 
 <!-- Add Item Modal -->
@@ -642,54 +712,61 @@
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
       </div>
 <div class="modal-body">
-  <form id="newSaleForm">
-    <div class="mb-3">
-      <label for="orderId" style="color: #ffffffff;">Order ID</label>
-      <input type="text" class="form-control form-control-sm" id="orderId" placeholder="" style="background-color: #151c29ff; color: #fff; border:none;">
-    </div>
-    <div class="mb-3">
-      <label for="customer" style="color: #ffffffff;">Customer</label>
-      <input type="text" class="form-control form-control-sm" id="customer" placeholder="" style="background-color: #151c29ff; color: #fff; border:none;">
-    </div>
-    <div class="mb-3">
-      <label for="date" style="color: #ffffffff;">Date</label>
-      <input type="date" class="form-control form-control-sm" id="date" style="background-color: #151c29ff; color: #fff; border:none;">
-    </div>
-    <div class="mb-3">
-      <label for="items" style="color: #ffffffff;">Items</label>
-      <input type="text" class="form-control form-control-sm" id="items" placeholder="" style="background-color: #151c29ff; color: #fff; border:none;">
-    </div>
-    <div class="mb-3">
-      <label for="total" style="color: #ffffffff;">Total</label>
-      <input type="number" class="form-control form-control-sm" id="total" placeholder="" style="background-color: #151c29ff; color: #fff; border:none;">
-    </div>
-    <div class="mb-3">
-      <label for="payment" style="color: #ffffffff;">Payment</label>
-      <select class="form-select form-select-sm" id="payment" style="background-color: #151c29ff; color:#fff; border:none;">
-        <option selected disabled>Select Payment</option>
-        <option>PayPal</option>
-        <option>Credit Card</option>
-        <option>Cash</option>
-      </select>
-    </div>
-    <div class="mb-3">
-      <label for="status" style="color: #ffffffff;">Status</label>
-      <select class="form-select form-select-sm" id="status" style="background-color: #151c29ff; color: #fff; border:none;">
-        <option selected disabled>Select Status</option>
-        <option>Completed</option>
-        <option>Pending</option>
-        <option>Cancelled</option>
-      </select>
-    </div>
-  </form>
+<form id="newSaleForm">
+  @csrf
+  <div class="mb-3">
+    <label for="orderId">Order ID</label>
+    <input type="text" class="form-control form-control-sm" id="orderId" name="order_id">
+  </div>
+  <div class="mb-3">
+    <label for="customer">Customer</label>
+    <input type="text" class="form-control form-control-sm" id="customer" name="customer">
+  </div>
+  <div class="mb-3">
+    <label for="date">Date</label>
+    <input type="date" class="form-control form-control-sm" id="date" name="date" value="{{ now()->format('Y-m-d') }}">
+  </div>
+  <div class="mb-3">
+    <label for="items">Items</label>
+    <input type="text" class="form-control form-control-sm" id="items" name="items">
+  </div>
+  <div class="mb-3">
+    <label for="amount">Amount</label>
+    <input type="number" class="form-control form-control-sm" id="amount" name="amount" step="0.01" min="0">
+  </div>
+  <div class="mb-3">
+    <label for="total">Total</label>
+    <input type="number" class="form-control form-control-sm" id="total" name="total" step="0.01" min="0">
+  </div>
+  <div class="mb-3">
+    <label for="payment">Payment</label>
+    <select class="form-select form-select-sm" id="payment" name="payment">
+      <option selected disabled>Select Payment</option>
+      <option value="PayPal">PayPal</option>
+      <option value="Credit Card">Credit Card</option>
+      <option value="Cash">Cash</option>
+    </select>
+  </div>
+  <div class="mb-3">
+    <label for="status">Status</label>
+    <select class="form-select form-select-sm" id="status" name="status">
+      <option selected disabled>Select Status</option>
+      <option value="Completed">Completed</option>
+      <option value="Pending">Pending</option>
+      <option value="Cancelled">Cancelled</option>
+    </select>
+  </div>
+  <div class="modal-footer border-0">
+    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+    <button type="submit" class="btn btn-warning" id="submitBtn">Save</button>
+  </div>
+</form>
+
 </div>
 
-
-<div class="modal-footer border-0">
-  <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-  <button type="submit" class="btn btn-warning" form="newSaleForm">Save</button>
+    </div>
 </div>
-    </div></div></div>
+</div>
 
         </div>
     </div>
@@ -708,10 +785,11 @@
     
     <!-- Search Bar -->
     <div class="search-container flex-grow-1" style="padding: 5px; border-radius: 5px;">
-        <input type="text" class="form-control form-control-sm text-white" 
-           value="Search orders..." 
-           style="min-width: 150px; background-color:#070c17ff; border: 1px solid #444;">
-    </div>
+    <input type="text" id="orderSearch" class="form-control form-control-sm text-white" 
+       placeholder="Search orders..." 
+       style="min-width: 150px; background-color:#070c17ff; border: 1px solid #444; color: white;">
+</div>
+
 
     <!-- Categories Button -->
     <button class="btn btn-outline-light d-flex align-items-center" 
@@ -729,112 +807,57 @@
 </div>
 
 
-    <!-- Table -->
-    <div class="table-responsive">
-      <table class="table table-hover align-middle text-white mb-0">
-        <thead>
-          <tr>
-            <th>Order ID</th>
-            <th>Customer</th>
-            <th>Date</th>
-            <th>Items</th>
-            <th>Total</th>
-            <th>Payment</th>
-            <th>Status</th>
-            <th class="text-end">Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-         <td class="order-id" style="color: white;">ORD-2023-1001</td>
-            <td class="customer"><span class="customer-icon"><i class="bi bi-person-fill"></i></span>Emma Johnson</td>
-            <td class="date">2023-05-01</td>
-            <td class="item">Diamond Engagement Ring x1</td>
-            <td class="text-success">$2,499</td>
-            <td class="payment">Credit Card</td>
-            <td> <span class="badge bg-success bg-opacity-25 text-success">
-    <i class="bi bi-check-circle me-1"></i> Completed
-  </span></td>
-            <td class="text-end">
-              <i class="bi bi-eye text-info me-2"></i>
-               <i class="bi bi-printer-fill printer-icon"></i>
-            </td>
-          </tr>
-          <tr>
-            <td class="order-id">ORD-2023-1002</td>
-            <td class="customer"><span class="customer-icon"><i class="bi bi-person-fill"></i></span>Michael Smith</td>
-            <td class="date">2023-04-30</td>
-            <td class="item">Gold chain Necklace x1</td>
-            <td class="text-success">$899</td>
-            <td class="payment">PayPal</td>
-            <td> <span class="badge bg-success bg-opacity-25 text-success">
-    <i class="bi bi-check-circle me-1"></i> Completed
-  </span></td>
-            <td class="text-end">
-              <i class="bi bi-eye text-info me-2"></i>
-               <i class="bi bi-printer-fill printer-icon"></i>
-            </td>
-          </tr>
-          <tr>
-            <td class="order-id">ORD-2023-1003</td>
-            <td class="customer"><span class="customer-icon"><i class="bi bi-person-fill"></i></span>Sophia Williams</td>
-            <td class="date">2023-04-29</td>
-            <td class="item">Sapphire Earrings x1</td>
-            <td class="text-success">$1,250</td>
-            <td class="payment">Credit Card</td>
-            <td> <span class="badge bg-success bg-opacity-25 text-success">
-    <i class="bi bi-check-circle me-1"></i> Completed
-  </span></td>
-            <td class="text-end">
-              <i class="bi bi-eye text-info me-2"></i>
-               <i class="bi bi-printer-fill printer-icon"></i>
-            </td>
-          </tr>
-           <tr>
-            <td class="order-id">ORD-2023-1004</td>
-            <td class="customer"><span class="customer-icon"><i class="bi bi-person-fill"></i></span>James Brown</td>
-            <td class="date">2023-04-28</td>
-            <td class="item">Pearl Bracelet x1</td>
-            <td class="text-success">$650</td>
-            <td class="payment">Cash</td>
-            <td> <span class="badge bg-success bg-opacity-25 text-success">
-    <i class="bi bi-check-circle me-1"></i> Completed
-  </span></td>
-            <td class="text-end">
-              <i class="bi bi-eye text-info me-2"></i>
-               <i class="bi bi-printer-fill printer-icon"></i>
-            </td>
-          </tr>
-          <tr>
-            <td class="order-id">ORD-2023-1005</td>
-            <td class="customer"><span class="customer-icon"><i class="bi bi-person-fill"></i></span>Olivia Davis</td>
-            <td class="date">2023-04-27</td>
-            <td class="item">Silver Watch x1</td>
-            <td class="text-success">$1,100</td>
-            <td class="payment">Credit Card</td>
-            <td> <span class="badge bg-warning bg-opacity-25 text-warning">Pending</span></td>
-            <td class="text-end">
-              <i class="bi bi-eye text-info me-2"></i>
-               <i class="bi bi-printer-fill printer-icon"></i>
-            </td>
-          </tr>
-          <tr>
-            <td class="order-id">ORD-2023-1006</td>
-            <td class="customer"><span class="customer-icon"><i class="bi bi-person-fill"></i></span>William Wilson</td>
-            <td class="date">2023-04-26</td>
-            <td class="item">Gold Bracelet x1</td>
-            <td class="text-success">$1,450</td>
-            <td class="payment">Credit Card</td>
-            <td>  <span class="badge bg-danger bg-opacity-25 text-danger">
-    <i class="bi bi-x-circle me-1"></i> Cancelled
-  </span></td>
-            <td class="text-end">
-              <i class="bi bi-eye text-info me-2"></i>
-               <i class="bi bi-printer-fill printer-icon"></i>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+   <!-- resources/views/orders/index.blade.php -->
+<div class="table-responsive">
+  <table class="table table-hover align-middle text-white mb-0">
+    <thead>
+      <tr>
+        <th>Order ID</th>
+        <th>Customer</th>
+        <th>Date</th>
+        <th>Items</th>
+        <th>Total</th>
+        <th>Payment</th>
+        <th>Status</th>
+        <th class="text-end">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+   @foreach($sales as $sale)
+<tr>
+    <td class="order-id">{{ $sale->order_id }}</td>
+    <td class="customer">
+        <span class="customer-icon"><i class="bi bi-person-fill"></i></span>
+        {{ $sale->customer }}
+    </td>
+    <td class="date">{{ \Carbon\Carbon::parse($sale->date)->format('Y-m-d') }}</td>
+    <td class="item">{{ $sale->items }} x{{ $sale->amount }}</td>
+    <td class="text-success">${{ number_format($sale->total, 2) }}</td>
+    <td class="payment">{{ $sale->payment }}</td>
+    <td>
+        @if($sale->status == 'Completed')
+            <span class="badge bg-success bg-opacity-25 text-success">
+                <i class="bi bi-check-circle me-1"></i> Completed
+            </span>
+        @elseif($sale->status == 'Pending')
+            <span class="badge bg-warning bg-opacity-25 text-warning">Pending</span>
+        @elseif($sale->status == 'Cancelled')
+            <span class="badge bg-danger bg-opacity-25 text-danger">
+                <i class="bi bi-x-circle me-1"></i> Cancelled
+            </span>
+        @endif
+    </td>
+    <td class="text-end">
+        <i class="bi bi-eye text-info me-2"></i>
+        <i class="bi bi-printer-fill printer-icon"></i>
+    </td>
+</tr>
+@endforeach
+
+    </tbody>
+  </table>
+</div>
+
     </div>
 
     <!-- Pagination -->
@@ -1014,6 +1037,8 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
 <script>
     // SIDEBAR TOGGLE
     const sidebar = document.getElementById("sidebar");
@@ -1145,6 +1170,243 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 });
 
+
+$(document).ready(function() {
+    $('#newSaleForm').on('submit', function(e) {
+        e.preventDefault();
+
+        let formData = $(this).serialize();
+
+        $.ajax({
+            url: "{{ route('superadmin.sales.store') }}",
+            type: 'POST',
+            data: formData,
+            success: function(response) {
+                if(response.success) {
+                    alert(response.message);
+                    $('#addItemModal').modal('hide');
+                    $('#newSaleForm')[0].reset();
+                    location.reload();
+                }
+            },
+            error: function(xhr) {
+                console.log(xhr); // Add this for debugging
+                if(xhr.status === 422) {
+                    let errors = xhr.responseJSON.errors;
+                    let errorMessage = '';
+                    $.each(errors, function(key, value) {
+                        errorMessage += key + ': ' + value[0] + '\n';
+                    });
+                    alert('Validation Error:\n' + errorMessage);
+                } else {
+                    alert('Something went wrong. Please try again. Status: ' + xhr.status);
+                }
+            }
+        });
+    });
+});
+
+document.addEventListener('DOMContentLoaded', function() {
+
+    // Function to generate professional HTML for printing
+    function generatePrintHTML({ orderId, customer, date, item, total, payment, status }) {
+        return `
+            <html>
+            <head>
+                <title>Sale Details - ${orderId}</title>
+                <style>
+                    body {
+                        font-family: Arial, sans-serif;
+                        margin: 40px;
+                        color: #333;
+                    }
+                    h2 {
+                        text-align: center;
+                        color: #1a2035;
+                    }
+                    .details {
+                        width: 100%;
+                        border-collapse: collapse;
+                        margin-top: 20px;
+                    }
+                    .details th, .details td {
+                        border: 1px solid #ddd;
+                        padding: 12px 15px;
+                        text-align: left;
+                    }
+                    .details th {
+                        background-color: #1a2035;
+                        color: white;
+                    }
+                    .details tr:nth-child(even) {
+                        background-color: #f9f9f9;
+                    }
+                    .total {
+                        font-weight: bold;
+                        color: #28a745;
+                    }
+                    .footer {
+                        margin-top: 30px;
+                        text-align: center;
+                        font-size: 0.9em;
+                        color: #777;
+                    }
+                </style>
+            </head>
+            <body>
+                <h2>Sale Details</h2>
+                <table class="details">
+                    <tr>
+                        <th>Order ID</th>
+                        <td>${orderId}</td>
+                    </tr>
+                    <tr>
+                        <th>Customer</th>
+                        <td>${customer}</td>
+                    </tr>
+                    <tr>
+                        <th>Date</th>
+                        <td>${date}</td>
+                    </tr>
+                    <tr>
+                        <th>Items</th>
+                        <td>${item}</td>
+                    </tr>
+                    <tr>
+                        <th>Total</th>
+                        <td class="total">${total}</td>
+                    </tr>
+                    <tr>
+                        <th>Payment</th>
+                        <td>${payment}</td>
+                    </tr>
+                    <tr>
+                        <th>Status</th>
+                        <td>${status}</td>
+                    </tr>
+                </table>
+                <div class="footer">Generated by Luxury Gems Sales System</div>
+            </body>
+            </html>
+        `;
+    }
+
+    // SHOW (eye icon)
+    document.querySelectorAll('.bi-eye').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            const row = this.closest('tr');
+
+            const saleData = {
+                orderId: row.querySelector('.order-id').textContent.trim(),
+                customer: row.querySelector('.customer').textContent.trim(),
+                date: row.querySelector('.date').textContent.trim(),
+                item: row.querySelector('.item').textContent.trim(),
+                total: row.querySelector('.text-success').textContent.trim(),
+                payment: row.querySelector('.payment').textContent.trim(),
+                status: row.querySelector('td:nth-child(7)').textContent.trim()
+            };
+
+            alert(
+                `Order ID: ${saleData.orderId}\n` +
+                `Customer: ${saleData.customer}\n` +
+                `Date: ${saleData.date}\n` +
+                `Items: ${saleData.item}\n` +
+                `Total: ${saleData.total}\n` +
+                `Payment: ${saleData.payment}\n` +
+                `Status: ${saleData.status}`
+            );
+        });
+    });
+
+    // PRINT (printer icon)
+    document.querySelectorAll('.printer-icon').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            const row = this.closest('tr');
+
+            const saleData = {
+                orderId: row.querySelector('.order-id').textContent.trim(),
+                customer: row.querySelector('.customer').textContent.trim(),
+                date: row.querySelector('.date').textContent.trim(),
+                item: row.querySelector('.item').textContent.trim(),
+                total: row.querySelector('.text-success').textContent.trim(),
+                payment: row.querySelector('.payment').textContent.trim(),
+                status: row.querySelector('td:nth-child(7)').textContent.trim()
+            };
+
+            let printWindow = window.open('', '', 'height=700,width=900');
+            printWindow.document.write(generatePrintHTML(saleData));
+            printWindow.document.close();
+            printWindow.focus();
+            printWindow.print();
+        });
+    });
+
+});
+
+function exportItems() {
+    // Example data - replace with your real data
+    const data = [
+        { id: 1, name: "Item 1", price: 100 },
+        { id: 2, name: "Item 2", price: 200 },
+        { id: 3, name: "Item 3", price: 300 },
+    ];
+
+    // Convert JSON to CSV
+    const csvRows = [];
+    const headers = Object.keys(data[0]);
+    csvRows.push(headers.join(','));
+
+    for (const row of data) {
+        const values = headers.map(header => `"${row[header]}"`);
+        csvRows.push(values.join(','));
+    }
+
+    const csvString = csvRows.join('\n');
+    const blob = new Blob([csvString], { type: 'text/csv' });
+    const url = window.URL.createObjectURL(blob);
+
+    const a = document.createElement('a');
+    a.setAttribute('hidden', '');
+    a.setAttribute('href', url);
+    a.setAttribute('download', 'items.csv');
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('orderSearch');
+    const table = document.querySelector('.table tbody');
+    const rows = table.querySelectorAll('tr');
+
+    searchInput.addEventListener('keyup', function() {
+        const query = this.value.toLowerCase();
+
+        rows.forEach(row => {
+            const orderId = row.querySelector('.order-id').textContent.toLowerCase();
+            const customer = row.querySelector('.customer').textContent.toLowerCase();
+            const date = row.querySelector('.date').textContent.toLowerCase();
+            const item = row.querySelector('.item').textContent.toLowerCase();
+            const total = row.querySelector('td:nth-child(5)').textContent.toLowerCase();
+            const payment = row.querySelector('.payment').textContent.toLowerCase();
+            const status = row.querySelector('td:nth-child(7)').textContent.toLowerCase();
+
+            if (
+                orderId.includes(query) ||
+                customer.includes(query) ||
+                date.includes(query) ||
+                item.includes(query) ||
+                total.includes(query) ||
+                payment.includes(query) ||
+                status.includes(query)
+            ) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        });
+    });
+});
 </script>
 
 </body>
