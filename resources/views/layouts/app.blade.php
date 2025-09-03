@@ -109,193 +109,352 @@
         </main>
     </div>
 
-    <script>
-        // Mobile menu toggle
-        document.getElementById('mobileMenuToggle').addEventListener('click', function() {
-            const mobileMenu = document.getElementById('mobileMenu');
-            mobileMenu.classList.toggle('hidden');
+   <script>
+    // Mobile menu toggle
+    document.getElementById('mobileMenuToggle').addEventListener('click', function() {
+        const mobileMenu = document.getElementById('mobileMenu');
+        mobileMenu.classList.toggle('hidden');
+    });
+
+    // AJAX-based search functionality
+    document.addEventListener('DOMContentLoaded', function() {
+        const searchInputs = document.querySelectorAll('.search-input');
+        let tableBody, footerText, noResults, paginationContainer, loadingSpinner;
+
+        // Initialize elements only if they exist (for pages with tables)
+        if (document.querySelector('.inventory-table')) {
+            tableBody = document.querySelector('.inventory-table tbody');
+            footerText = document.querySelector('.footer-text');
+            noResults = document.getElementById('noResults');
+            paginationContainer = document.querySelector('.pagination-container');
+            loadingSpinner = document.createElement('div');
+            loadingSpinner.id = 'loadingSpinner';
+            loadingSpinner.className = 'text-center text-gray-500 mt-3';
+            loadingSpinner.style.display = 'none';
+            loadingSpinner.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Loading...';
+            if (document.querySelector('.table-responsive')) {
+                document.querySelector('.table-responsive').before(loadingSpinner);
+            }
+        }
+
+        // Debounced Search Function
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                const later = () => {
+                    clearTimeout(timeout);
+                    func(...args);
+                };
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            };
+        }
+
+        const debouncedSearch = debounce(performSearch, 300);
+
+        // Sync search inputs and trigger search
+        searchInputs.forEach(input => {
+            input.addEventListener('keyup', function() {
+                searchInputs.forEach(otherInput => {
+                    if (otherInput !== input) otherInput.value = input.value;
+                });
+                debouncedSearch();
+            });
         });
 
-        // AJAX-based search functionality
-        document.addEventListener('DOMContentLoaded', function() {
-            const searchInputs = document.querySelectorAll('.search-input');
-            let tableBody, footerText, noResults, paginationContainer, loadingSpinner;
+        // Determine the correct route based on the current page
+        function getSearchRoute() {
+            const path = window.location.pathname;
+            if (path.includes('/vendors')) {
+                return '{{ route("admin.vendors.index") }}';
+            } else if (path.includes('/customers')) {
+                return '{{ route("admin.customers.index") }}';
+            } else {
+                return '{{ route("inventory.index") }}'; // Default to inventory
+            }
+        }
 
-            // Initialize elements only if they exist (for pages with tables)
-            if (document.querySelector('.inventory-table')) {
-                tableBody = document.querySelector('.inventory-table tbody');
-                footerText = document.querySelector('.footer-text');
-                noResults = document.getElementById('noResults');
-                paginationContainer = document.querySelector('.pagination-container');
-                loadingSpinner = document.createElement('div');
-                loadingSpinner.id = 'loadingSpinner';
-                loadingSpinner.className = 'text-center text-gray-500 mt-3';
+        function performSearch(page = 1) {
+            if (!tableBody) return; // Exit if not on a table-based page
+            const searchValue = searchInputs[0].value;
+            const url = `${getSearchRoute()}?search=${encodeURIComponent(searchValue)}&page=${page}`;
+
+            loadingSpinner.style.display = 'block';
+            if (noResults) noResults.style.display = 'none';
+
+            fetch(url, {
+                headers: {
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                    'Accept': 'application/json'
+                }
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+                return response.json();
+            })
+            .then(data => {
                 loadingSpinner.style.display = 'none';
-                loadingSpinner.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Loading...';
-                if (document.querySelector('.table-responsive')) {
-                    document.querySelector('.table-responsive').before(loadingSpinner);
-                }
-            }
 
-            // Debounced Search Function
-            function debounce(func, wait) {
-                let timeout;
-                return function executedFunction(...args) {
-                    const later = () => {
-                        clearTimeout(timeout);
-                        func(...args);
-                    };
-                    clearTimeout(timeout);
-                    timeout = setTimeout(later, wait);
-                };
-            }
-
-            const debouncedSearch = debounce(performSearch, 300);
-
-            // Sync search inputs and trigger search
-            searchInputs.forEach(input => {
-                input.addEventListener('keyup', function() {
-                    searchInputs.forEach(otherInput => {
-                        if (otherInput !== input) otherInput.value = input.value;
-                    });
-                    debouncedSearch();
-                });
-            });
-
-            // Determine the correct route based on the current page
-            function getSearchRoute() {
-                const path = window.location.pathname;
-                if (path.includes('/vendors')) {
-                    return '{{ route("admin.vendors.index") }}';
-                } else if (path.includes('/customers')) {
-                    return '{{ route("admin.customers.index") }}';
-                } else {
-                    return '{{ route("inventory.index") }}'; // Default to inventory
-                }
-            }
-
-            function performSearch(page = 1) {
-                if (!tableBody) return; // Exit if not on a table-based page
-                const searchValue = searchInputs[0].value;
-                const url = `${getSearchRoute()}?search=${encodeURIComponent(searchValue)}&page=${page}`;
-
-                loadingSpinner.style.display = 'block';
-                if (noResults) noResults.style.display = 'none';
-
-                fetch(url, {
-                    headers: {
-                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
-                        'Accept': 'application/json'
-                    }
-                })
-                .then(response => {
-                    if (!response.ok) {
-                        throw new Error('Network response was not ok');
-                    }
-                    return response.json();
-                })
-                .then(data => {
-                    loadingSpinner.style.display = 'none';
-
-                    // Update table based on data type
-                    if (tableBody) {
-                        tableBody.innerHTML = data.items ? data.items.map(item => {
-                            return `
-                                <tr>
-                                    <td class="px-6 py-4 whitespace-nowrap">
-                                        <div class="flex items-center">
-                                            <div class="flex-shrink-0 h-10 w-10">
-                                                <div class="h-10 w-10 rounded-full bg-blue-100 flex items-center justify-center">
-                                                    <i class="fas fa-gem text-blue-500"></i>
-                                                </div>
-                                            </div>
-                                            <div class="ml-4">
-                                                <div class="text-sm font-medium text-gray-900">${item.name}</div>
-                                                <div class="text-sm text-gray-500">ID: ${item.id}</div>
+                // Update table based on data type
+                if (tableBody) {
+                    tableBody.innerHTML = data.items ? data.items.map(item => {
+                        return `
+                            <tr>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="flex items-center">
+                                        <div class="flex-shrink-0 h-10 w-10">
+                                            <div class="h-10 w-10 rounded-full bg-blue-100 flex items-center justify-center">
+                                                <i class="fas fa-gem text-blue-500"></i>
                                             </div>
                                         </div>
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${item.category}</td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${item.quantity}</td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${item.supplier}</td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${item.last_updated ? new Date(item.last_updated).toLocaleDateString() : 'N/A'}</td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                                        <a href="${item.edit_url}" class="text-blue-600 hover:text-blue-900 mr-4"><i class="fas fa-edit"></i></a>
-                                        <button class="text-red-600 hover:text-red-900 delete-btn" data-id="${item.id}"><i class="fas fa-trash"></i></button>
-                                    </td>
-                                </tr>
-                            `;
-                        }).join('') : '';
+                                        <div class="ml-4">
+                                            <div class="text-sm font-medium text-gray-900">${item.name}</div>
+                                            <div class="text-sm text-gray-500">ID: ${item.id}</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${item.category}</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${item.quantity}</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${item.supplier}</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${item.last_updated ? new Date(item.last_updated).toLocaleDateString() : 'N/A'}</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                    <a href="${item.edit_url}" class="text-blue-600 hover:text-blue-900 mr-4"><i class="fas fa-edit"></i></a>
+                                    <button class="text-red-600 hover:text-red-900 delete-btn" data-id="${item.id}"><i class="fas fa-trash"></i></button>
+                                </td>
+                            </tr>
+                        `;
+                    }).join('') : '';
 
-                        // Show/hide no results message
-                        if (noResults) {
-                            noResults.style.display = data.items.length === 0 ? 'block' : 'none';
-                        }
+                    // Show/hide no results message
+                    if (noResults) {
+                        noResults.style.display = data.items.length === 0 ? 'block' : 'none';
+                    }
 
-                        // Update footer text
-                        if (footerText) {
-                            footerText.textContent = `Showing ${data.from} to ${data.to} of ${data.total} items`;
-                        }
+                    // Update footer text
+                    if (footerText) {
+                        footerText.textContent = `Showing ${data.from} to ${data.to} of ${data.total} items`;
+                    }
 
-                        // Update pagination
-                        if (paginationContainer) {
-                            paginationContainer.innerHTML = `
-                                <div class="footer-text">Showing ${data.from} to ${data.to} of ${data.total} items</div>
-                                <nav class="flex justify-end">
-                                    <ul class="pagination flex space-x-1">
-                                        ${data.current_page > 1 ?
-                                            `<li><a href="#" class="px-3 py-2 bg-white border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50" data-page="${data.current_page - 1}">Previous</a></li>` :
-                                            `<li><span class="px-3 py-2 bg-gray-100 border border-gray-300 rounded-md text-sm font-medium text-gray-500 cursor-not-allowed">Previous</span></li>`
-                                        }
-                                        ${Array.from({ length: data.last_page }, (_, i) => i + 1).map(page => `
-                                            <li><a href="#" class="px-3 py-2 ${page === data.current_page ? 'bg-blue-500 text-white' : 'bg-white text-gray-700'} border border-gray-300 rounded-md text-sm font-medium hover:bg-gray-50" data-page="${page}">${page}</a></li>
-                                        `).join('')}
-                                        ${data.current_page < data.last_page ?
-                                            `<li><a href="#" class="px-3 py-2 bg-white border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50" data-page="${data.current_page + 1}">Next</a></li>` :
-                                            `<li><span class="px-3 py-2 bg-gray-100 border border-gray-300 rounded-md text-sm font-medium text-gray-500 cursor-not-allowed">Next</span></li>`
-                                        }
-                                    </ul>
-                                </nav>
-                            `;
+                    // Update pagination
+                    if (paginationContainer) {
+                        paginationContainer.innerHTML = `
+                            <div class="footer-text">Showing ${data.from} to ${data.to} of ${data.total} items</div>
+                            <nav class="flex justify-end">
+                                <ul class="pagination flex space-x-1">
+                                    ${data.current_page > 1 ?
+                                        `<li><a href="#" class="px-3 py-2 bg-white border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50" data-page="${data.current_page - 1}">Previous</a></li>` :
+                                        `<li><span class="px-3 py-2 bg-gray-100 border border-gray-300 rounded-md text-sm font-medium text-gray-500 cursor-not-allowed">Previous</span></li>`
+                                    }
+                                    ${Array.from({ length: data.last_page }, (_, i) => i + 1).map(page => `
+                                        <li><a href="#" class="px-3 py-2 ${page === data.current_page ? 'bg-blue-500 text-white' : 'bg-white text-gray-700'} border border-gray-300 rounded-md text-sm font-medium hover:bg-gray-50" data-page="${page}">${page}</a></li>
+                                    `).join('')}
+                                    ${data.current_page < data.last_page ?
+                                        `<li><a href="#" class="px-3 py-2 bg-white border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50" data-page="${data.current_page + 1}">Next</a></li>` :
+                                        `<li><span class="px-3 py-2 bg-gray-100 border border-gray-300 rounded-md text-sm font-medium text-gray-500 cursor-not-allowed">Next</span></li>`
+                                    }
+                                </ul>
+                            </nav>
+                        `;
 
-                            // Add event listeners for pagination links
-                            paginationContainer.querySelectorAll('.pagination a').forEach(link => {
-                                link.addEventListener('click', function(e) {
-                                    e.preventDefault();
-                                    const page = this.getAttribute('data-page');
-                                    if (page) performSearch(page);
-                                });
-                            });
-                        }
-
-                        // Re-attach delete event listeners (if applicable)
-                        document.querySelectorAll('.delete-btn').forEach(button => {
-                            button.addEventListener('click', function() {
-                                // Implement delete functionality if needed
-                                alert('Delete functionality not implemented in this layout.');
+                        // Add event listeners for pagination links
+                        paginationContainer.querySelectorAll('.pagination a').forEach(link => {
+                            link.addEventListener('click', function(e) {
+                                e.preventDefault();
+                                const page = this.getAttribute('data-page');
+                                if (page) performSearch(page);
                             });
                         });
                     }
-                })
-                .catch(error => {
-                    loadingSpinner.style.display = 'none';
-                    if (noResults) {
-                        noResults.style.display = 'block';
-                        noResults.textContent = 'Error loading data';
-                    }
-                    console.error('Error fetching data:', error);
-                });
-            }
 
-            // Clear search
-            window.clearSearch = function() {
-                searchInputs.forEach(input => input.value = '');
-                if (document.getElementById('mobileMenu')) {
-                    document.getElementById('mobileMenu').classList.add('hidden');
+                    // Re-attach delete event listeners (if applicable)
+                    document.querySelectorAll('.delete-btn').forEach(button => {
+                        button.addEventListener('click', function() {
+                            // Implement delete functionality if needed
+                            alert('Delete functionality not implemented in this layout.');
+                        });
+                    });
                 }
-                if (tableBody) performSearch();
-            };
+            })
+            .catch(error => {
+                loadingSpinner.style.display = 'none';
+                if (noResults) {
+                    noResults.style.display = 'block';
+                    noResults.textContent = 'Error loading data';
+                }
+                console.error('Error fetching data:', error);
+            });
+        }
+
+        // Clear search
+        window.clearSearch = function() {
+            searchInputs.forEach(input => input.value = '');
+            if (document.getElementById('mobileMenu')) {
+                document.getElementById('mobileMenu').classList.add('hidden');
+            }
+            if (tableBody) performSearch();
+        };
+    });
+
+    /* ---------------------------
+       Vendor CRUD + Alerts
+    --------------------------- */
+
+    // Helper functions for alerts
+    function showSuccessAlert(message) {
+        const successAlert = document.createElement('div');
+        successAlert.className = 'alert alert-success alert-dismissible fade show mt-3';
+        successAlert.setAttribute('role', 'alert');
+        successAlert.innerHTML = `
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        `;
+        const container = document.querySelector('.container-fluid');
+        const inventoryHeader = document.querySelector('.inventory-header');
+        container.insertBefore(successAlert, inventoryHeader);
+    }
+
+    function showErrorAlert(message) {
+        const errorAlert = document.createElement('div');
+        errorAlert.className = 'alert alert-danger alert-dismissible fade show mt-3';
+        errorAlert.setAttribute('role', 'alert');
+        errorAlert.innerHTML = `
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        `;
+        const container = document.querySelector('.container-fluid');
+        const inventoryHeader = document.querySelector('.inventory-header');
+        container.insertBefore(errorAlert, inventoryHeader);
+    }
+
+    // AJAX form submission for adding vendor
+    document.querySelector('#vendorForm')?.addEventListener('submit', function(e) {
+        e.preventDefault();
+        if (!validateAddForm()) return;
+
+        const form = this;
+        const formData = new FormData(form);
+
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
+        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Adding...';
+        submitBtn.disabled = true;
+
+        fetch(form.action, {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                'Accept': 'application/json'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showSuccessAlert(data.message || 'Vendor added successfully.');
+                bootstrap.Modal.getInstance(document.getElementById('addvendorModal')).hide();
+                form.reset();
+                clearAddFormErrors();
+                setTimeout(() => window.location.reload(), 1500);
+            } else {
+                if (data.errors) {
+                    for (const field in data.errors) {
+                        showAddFormError(field, data.errors[field][0]);
+                    }
+                } else {
+                    showErrorAlert(data.message || 'An error occurred while adding the vendor.');
+                }
+            }
+        })
+        .catch(error => showErrorAlert(`Failed to add vendor: ${error.message}`))
+        .finally(() => {
+            submitBtn.innerHTML = originalText;
+            submitBtn.disabled = false;
         });
-    </script>
+    });
+
+    // AJAX form submission for editing vendor
+    document.querySelector('#editVendorForm')?.addEventListener('submit', function(e) {
+        e.preventDefault();
+        if (!validateEditForm()) return;
+
+        const form = this;
+        const formData = new FormData(form);
+        formData.append('_method', 'PUT');
+
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
+        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Updating...';
+        submitBtn.disabled = true;
+
+        fetch(form.action, {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                'Accept': 'application/json'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showSuccessAlert(data.message || 'Vendor updated successfully.');
+                bootstrap.Modal.getInstance(document.getElementById('editVendorModal')).hide();
+                setTimeout(() => window.location.reload(), 1500);
+            } else {
+                if (data.errors) {
+                    for (const field in data.errors) {
+                        showEditFormError(`edit_${field}`, data.errors[field][0]);
+                    }
+                } else {
+                    showErrorAlert(data.message || 'An error occurred while updating the vendor.');
+                }
+            }
+        })
+        .catch(error => showErrorAlert(`Failed to update vendor: ${error.message}`))
+        .finally(() => {
+            submitBtn.innerHTML = originalText;
+            submitBtn.disabled = false;
+        });
+    });
+
+    // AJAX form submission for deleting vendor
+    document.getElementById('confirmDelete')?.addEventListener('click', function() {
+        const form = document.getElementById('deleteVendorForm');
+        const formData = new FormData(form);
+        formData.append('_method', 'DELETE');
+
+        const deleteBtn = this;
+        const originalText = deleteBtn.innerHTML;
+        deleteBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Deleting...';
+        deleteBtn.disabled = true;
+
+        fetch(form.action, {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                'Accept': 'application/json'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showSuccessAlert(data.message || 'Vendor deleted successfully.');
+                bootstrap.Modal.getInstance(document.getElementById('deleteVendorModal')).hide();
+                setTimeout(() => window.location.reload(), 1500);
+            } else {
+                showErrorAlert(data.message || 'An error occurred while deleting the vendor.');
+            }
+        })
+        .catch(error => showErrorAlert(`Failed to delete vendor: ${error.message}`))
+        .finally(() => {
+            deleteBtn.innerHTML = originalText;
+            deleteBtn.disabled = false;
+        });
+    });
+</script>
+
 </body>
 </html>

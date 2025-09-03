@@ -54,8 +54,6 @@ class CustomerController extends Controller
         return view('accounts.index', compact('customers', 'totalCustomers', 'showingCount'));
     }
 
-    
-
     /**
      * Show the form for editing the specified customer
      */
@@ -95,7 +93,7 @@ class CustomerController extends Controller
                 ]);
             }
 
-            return redirect()->back()->with('success', 'Customer added successfully!');
+            return redirect()->route('admin.customers.index')->with('success', 'Customer added successfully!');
         } catch (\Exception $e) {
             if ($request->expectsJson()) {
                 return response()->json([
@@ -136,7 +134,7 @@ class CustomerController extends Controller
                 ]);
             }
 
-            return redirect()->route('accounts.index')->with('success', 'Customer updated successfully!');
+            return redirect()->route('admin.customers.index')->with('success', 'Customer updated successfully!');
         } catch (\Exception $e) {
             if ($request->expectsJson()) {
                 return response()->json([
@@ -167,7 +165,7 @@ class CustomerController extends Controller
                 ]);
             }
 
-            return redirect()->route('accounts.index')->with('success', "Customer '{$customerName}' has been deleted successfully!");
+            return redirect()->route('admin.customers.index')->with('success', "Customer '{$customerName}' has been deleted successfully!");
         } catch (\Exception $e) {
             if ($request->expectsJson()) {
                 return response()->json([
