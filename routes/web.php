@@ -81,9 +81,17 @@ Route::middleware(['auth', 'role:super_admin'])->prefix('superadmin')->name('sup
     Route::get('/dashboard', [SuperDashboardController::class, 'index'])->name('dashboard');
 
     Route::get('/accounts', [AccountsController::class, 'index'])->name('accounts');
+    Route::post('/accounts/store', [CustomerController::class, 'store'])->name('accounts.store');
+    Route::get('/accounts/edit/{id}', [CustomerController::class, 'edit'])->name('accounts.edit');
+Route::put('/accounts/update/{id}', [CustomerController::class, 'update'])->name('accounts.update');
+Route::delete('/accounts/delete/{id}', [CustomerController::class, 'destroy'])->name('accounts.destroy');
      
 
     Route::get('/vendors', [AccountVendorController::class, 'index'])->name('vendors.index');
+    Route::post('/vendors/store', [AccountVendorController::class, 'store'])->name('vendors.store');
+    Route::get('/vendors/edit/{id}', [AccountVendorController::class, 'edit'])->name('vendors.edit');
+    Route::put('/vendors/update/{id}', [AccountVendorController::class, 'update'])->name('vendors.update');
+    Route::delete('/vendors/delete/{id}', [AccountVendorController::class, 'destroy'])->name('vendors.destroy');
 
     Route::get('/staff', [AccountStaffController::class, 'index'])->name('staff.index');
     Route::post('/staff', [AccountStaffController::class, 'store'])->name('staff.store');
@@ -109,6 +117,12 @@ Route::middleware(['auth', 'role:super_admin'])->prefix('superadmin')->name('sup
     Route::put('/inventory/{id}', [superInventoryItemController::class, 'update'])->name('inventory.update');
     Route::delete('/inventory/{id}', [superInventoryItemController::class, 'destroy'])->name('inventory.destroy');
 
+
+        // ADD THESE NEW ROUTES:
+    Route::get('/inventory/stock-summary', [superInventoryItemController::class, 'getStockSummary'])->name('inventory.stock-summary');
+    Route::post('/inventory/{id}/stock-out', [superInventoryItemController::class, 'recordStockOut'])->name('inventory.stock-out');
+    Route::post('/inventory/bulk-stock-out', [superInventoryItemController::class, 'bulkStockOut'])->name('inventory.bulk-stock-out');
+    Route::get('/inventory/{id}/movements', [superInventoryItemController::class, 'getMovementHistory'])->name('inventory.movements');
 
     Route::get('/sales', [superSalesController::class, 'index'])->name('sales');
     Route::post('/sales/store', [superSalesController::class, 'store'])->name('sales.store');
