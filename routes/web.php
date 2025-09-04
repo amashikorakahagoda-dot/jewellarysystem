@@ -69,6 +69,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::delete('/sales/{sale}', [SalesController::class, 'destroy'])->name('sales.destroy');
     Route::get('/sales/stats', [SalesController::class, 'stats'])->name('sales.stats');
     Route::get('/sales/export', [SalesController::class, 'export'])->name('sales.export');
+    Route::get('/sales/{id}', [SalesController::class, 'show'])->name('sales.show');
 
     // Customer Routes
     Route::get('/customers', [CustomerController::class, 'index'])->name('customers.index');
@@ -119,6 +120,7 @@ Route::delete('/accounts/delete/{id}', [CustomerController::class, 'destroy'])->
 
     Route::get('/inventory', [superInventoryItemController::class, 'index'])->name('inventory');
     Route::post('/inventory/store', [superInventoryItemController::class, 'store'])->name('inventory.store');
+    
 
      Route::get('/inventory', [superInventoryItemController::class, 'index'])->name('inventory.index');
     Route::post('/inventory', [superInventoryItemController::class, 'store'])->name('inventory.store');
@@ -135,6 +137,12 @@ Route::delete('/accounts/delete/{id}', [CustomerController::class, 'destroy'])->
 
     Route::get('/sales', [superSalesController::class, 'index'])->name('sales');
     Route::post('/sales/store', [superSalesController::class, 'store'])->name('sales.store');
+    Route::delete('/sales/{sale}', [superSalesController::class, 'destroy'])->name('sales.destroy');
+    Route::get('/sales/stats', [superSalesController::class, 'stats'])->name('sales.stats');
+    Route::get('/sales/analysis', [superSalesController::class, 'salesAnalysis'])->name('sales.analysis');
+    Route::get('/sales/{id}', [superSalesController::class, 'show'])->name('sales.show');
+    Route::get('/sales/export', [superSalesController::class, 'export'])->name('sales.export');
+    
 
     
      // Users Management Routes

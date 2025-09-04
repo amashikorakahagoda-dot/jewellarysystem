@@ -243,4 +243,21 @@ class SalesController extends Controller
             ], 500);
         }
     }
+
+  public function show($id)
+{
+    $sale = Sale::findOrFail($id);
+
+    return response()->json([
+        'id' => $sale->id,
+        'order_id' => $sale->order_id,
+        'customer' => $sale->customer,
+        'date' => $sale->date ? $sale->date->format('Y-m-d') : null,
+        'items' => $sale->items,   // if it's a string column
+        'total' => $sale->total,
+        'payment' => $sale->payment,
+        'status' => $sale->status,
+    ]);
+}
+
 }
