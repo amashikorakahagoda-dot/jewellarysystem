@@ -752,15 +752,20 @@
                                 </td>
                                 <td>{{ $vendor->contact_person }}</td>
                                 <td class="contact-info">
-                            <div><i class="bi bi-envelope"></i> {{ $vendor->email }}</div>
-                            <div><i class="bi bi-telephone"></i> {{ $vendor->phone ?? 'N/A' }}</div>
-                        </td>
+                                    <div><i class="bi bi-envelope"></i> {{ $vendor->email }}</div>
+                                    <div><i class="bi bi-telephone"></i> {{ $vendor->phone ?? 'N/A' }}</div>
+                                </td>
                                 <td class="d-none d-md-table-cell">{{ $vendor->items_supplied ?? 0 }}</td>
                                 <td>{{ $vendor->last_order ? \Carbon\Carbon::parse($vendor->last_order)->format('Y-m-d') : 'N/A' }}</td>
                                 <td>
-                                    <a href="{{ route('superadmin.vendors.edit', $vendor->id) }}" class="action-btn action-edit">
+                                    <button class="action-btn action-edit" data-bs-toggle="modal" data-bs-target="#editVendorModal"
+                                            data-id="{{ $vendor->id }}"
+                                            data-name="{{ $vendor->name }}"
+                                            data-contact_person="{{ $vendor->contact_person }}"
+                                            data-email="{{ $vendor->email }}"
+                                            data-phone="{{ $vendor->phone ?? '' }}">
                                         <i class="bi bi-pencil-square"></i>
-                                    </a>
+                                    </button>
                                     <form action="{{ route('superadmin.vendors.destroy', $vendor->id) }}" method="POST" style="display:inline-block;" onsubmit="return confirm('Are you sure you want to delete this vendor?');">
                                         @csrf
                                         @method('DELETE')
@@ -847,6 +852,65 @@
     </div>
 </div>
 
+<!-- Edit Vendor Modal -->
+<div class="modal fade" id="editVendorModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="background-color:#1a2035; color:white; border-radius:12px;">
+            <!-- Header -->
+            <div class="modal-header" style="border: none;">
+                <h5 class="modal-title">Edit Vendor</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <!-- Body -->
+            <div class="modal-body">
+                <form id="editVendorForm" method="POST" action="">
+                    @csrf
+                    @method('PUT')
+                    <input type="hidden" name="id" id="edit_vendor_id">
+                    <div class="mb-3">
+                        <label for="edit_name" class="form-label" style="color:#ccc;">Vendor Name</label>
+                        <input type="text" class="form-control form-control-sm custom-input" id="edit_name" name="name" required>
+                        @error('name')
+                            <div class="text-danger">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="edit_contact_person" class="form-label" style="color:#ccc;">Contact Person</label>
+                        <input type="text" class="form-control form-control-sm custom-input" id="edit_contact_person" name="contact_person" required>
+                        @error('contact_person')
+                            <div class="text-danger">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="edit_email" class="form-label" style="color:#ccc;">Email Address</label>
+                        <input type="email" class="form-control form-control-sm custom-input" id="edit_email" name="email" required>
+                        @error('email')
+                            <div class="text-danger">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="edit_phone" class="form-label" style="color:#ccc;">Phone Number</label>
+                        <input type="text" class="form-control form-control-sm custom-input" id="edit_phone" name="phone">
+                        @error('phone')
+                            <div class="text-danger">{{ $message }}</div>
+                        @enderror
+                    </div>
+                </form>
+            </div>
+
+            <!-- Footer -->
+            <div class="modal-footer" style="border: none;">
+                <button type="button" class="btn" data-bs-dismiss="modal" style="background-color:#1a2035; color:white; border:1px solid #444;">Cancel</button>
+                <button type="submit" form="editVendorForm" class="btn" style="background-color:#ffc107; color:black;">Update</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- Bootstrap 5 JS Bundle with Popper -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
@@ -901,6 +965,25 @@
     // Handle modal on mobile devices
     document.getElementById('addvendorModal').addEventListener('show.bs.modal', function() {
         document.body.style.paddingRight = '0px';
+    });
+
+    document.getElementById('editVendorModal').addEventListener('show.bs.modal', function(event) {
+        document.body.style.paddingRight = '0px';
+        const button = event.relatedTarget; // Button that triggered the modal
+        const id = button.getAttribute('data-id');
+        const name = button.getAttribute('data-name');
+        const contact_person = button.getAttribute('data-contact_person');
+        const email = button.getAttribute('data-email');
+        const phone = button.getAttribute('data-phone');
+
+        // Update the form action and input values
+        const form = document.getElementById('editVendorForm');
+        form.action = `{{ route('superadmin.vendors.update', ':id') }}`.replace(':id', id);
+        document.getElementById('edit_vendor_id').value = id;
+        document.getElementById('edit_name').value = name;
+        document.getElementById('edit_contact_person').value = contact_person;
+        document.getElementById('edit_email').value = email;
+        document.getElementById('edit_phone').value = phone;
     });
 
     // Prevent dropdown from closing the sidebar on mobile

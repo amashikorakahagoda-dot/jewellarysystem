@@ -510,14 +510,14 @@
     </div>
     <div class="d-flex align-items-center ms-auto gap-2 gap-lg-3">
         <form class="d-flex w-100 w-md-auto d-mobile-none">
-                             <div class="search-container position-relative" style="width: 200px;">
-    <i class="bi bi-search" style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: #fff;"></i>
-    <input type="text" name="search" class="form-control form-control-sm" 
-           placeholder="Search orders..." 
-           value="{{ request()->query('search') }}"
-           style="background-color: #070c17ff; color: #fff; border: 1px solid #333; 
-                  padding: 5px 5px 5px 30px; border-radius: 5px; width: 100%;">
-</div>
+            <div class="search-container position-relative" style="width: 200px;">
+                <i class="bi bi-search" style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: #fff;"></i>
+                <input type="text" name="search" class="form-control form-control-sm" 
+                       placeholder="Search orders..." 
+                       value="{{ request()->query('search') }}"
+                       style="background-color: #070c17ff; color: #fff; border: 1px solid #333; 
+                              padding: 5px 5px 5px 30px; border-radius: 5px; width: 100%;">
+            </div>
         </form>
         <div class="topbar-icon position-relative" style="background: none;">
             <i class="bi bi-bell fs-5 text-white"></i>
@@ -642,14 +642,13 @@
                         <div style="border-top: 1px solid #444; padding: 3px 10px;"></div>
                         <form action="{{ route('admin.sales.index') }}" method="GET" class="search-categories-container d-flex align-items-center gap-2 mt-4" style="max-width: 600px;">
                             <div class="search-container position-relative" style="width: 200px;">
-    <i class="bi bi-search" style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: #fff;"></i>
-    <input type="text" name="search" class="form-control form-control-sm" 
-           placeholder="Search orders..." 
-           value="{{ request()->query('search') }}"
-           style="background-color: #070c17ff; color: #fff; border: 1px solid #333; 
-                  padding: 5px 5px 5px 30px; border-radius: 5px; width: 100%;">
-</div>
-
+                                <i class="bi bi-search" style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: #fff;"></i>
+                                <input type="text" name="search" class="form-control form-control-sm" 
+                                       placeholder="Search orders..." 
+                                       value="{{ request()->query('search') }}"
+                                       style="background-color: #070c17ff; color: #fff; border: 1px solid #333; 
+                                              padding: 5px 5px 5px 30px; border-radius: 5px; width: 100%;">
+                            </div>
                             <div class="dropdown">
                                 <button class="btn dropdown-toggle d-flex align-items-center" type="button" id="statusDropdown" data-bs-toggle="dropdown" aria-expanded="false" style="background-color: #070c17ff; color: #fff; border: none; padding: 7px 12px; border-radius: 7px;">
                                     {{ request()->query('status', 'All Statuses') }} <i class="bi bi-funnel ms-1"></i>
@@ -712,9 +711,10 @@
                                             @endif
                                         </td>
                                         <td class="text-end">
-                                            <i class="bi bi-eye text-info me-2" style="cursor: pointer;" title="View Details"></i>
+                                           <i class="bi bi-eye text-info me-2" style="cursor: pointer;" title="View Details" onclick="viewSaleDetails({{ $sale->id }})"></i>
+
                                             <i class="bi bi-trash text-danger me-2" style="cursor: pointer;" title="Delete" onclick="deleteSale({{ $sale->id }})"></i>
-                                            <i class="bi bi-printer-fill printer-icon" style="cursor: pointer;" title="Print"onclick="window.print()"></i>
+                                            <i class="bi bi-printer-fill printer-icon" style="cursor: pointer;" title="Print" onclick="window.print()"></i>
                                         </td>
                                     </tr>
                                 @empty
@@ -811,6 +811,54 @@
                         <button type="submit" class="btn btn-warning" id="submitBtn">Save</button>
                     </div>
                 </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- View Sale Details Modal -->
+<div class="modal fade" id="viewSaleModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="background-color:#1a2035; color:white; border-radius:12px;">
+            <div class="modal-header border-0">
+                <h5 class="modal-title">Sale Details</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="viewErrorContainer" class="alert alert-danger d-none" role="alert">
+                    <span id="viewErrorMessage"></span>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" style="color:#ccc;">Order ID</label>
+                    <p id="viewOrderId" class="text-white"></p>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" style="color:#ccc;">Customer</label>
+                    <p id="viewCustomer" class="text-white"></p>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" style="color:#ccc;">Date</label>
+                    <p id="viewDate" class="text-white"></p>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" style="color:#ccc;">Items</label>
+                    <p id="viewItems" class="text-white"></p>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" style="color:#ccc;">Total</label>
+                    <p id="viewTotal" class="text-white"></p>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" style="color:#ccc;">Payment</label>
+                    <p id="viewPayment" class="text-white"></p>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" style="color:#ccc;">Status</label>
+                    <p id="viewStatus" class="text-white"></p>
+                </div>
+            </div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
             </div>
         </div>
     </div>
@@ -999,7 +1047,7 @@ document.getElementById('newSaleForm').addEventListener('submit', function(e) {
                 <td class="payment">${data.sale.payment}</td>
                 <td>${getStatusBadgeHtml(data.sale.status)}</td>
                 <td class="text-end">
-                    <i class="bi bi-eye text-info me-2" style="cursor: pointer;" title="View Details"></i>
+                    <i class="bi bi-eye text-info me-2" style="cursor: pointer;" title="View Details" onclick="viewSaleDetails(${data.sale.id})"></i>
                     <i class="bi bi-trash text-danger me-2" style="cursor: pointer;" title="Delete" onclick="deleteSale(${data.sale.id})"></i>
                     <i class="bi bi-printer-fill printer-icon" style="cursor: pointer;" title="Print"></i>
                 </td>
@@ -1069,6 +1117,28 @@ function deleteSale(id) {
     }
 }
 
+// View sale details
+function viewSaleDetails(id) {
+    fetch("{{ url('admin/sales') }}/" + id, {
+        headers: { "Accept": "application/json" }
+    })
+    .then(res => res.json())
+    .then(data => {
+        console.log("Fetched sale:", data);
+
+        document.getElementById('viewOrderId').textContent = data.order_id;
+        document.getElementById('viewCustomer').textContent = data.customer;
+        document.getElementById('viewDate').textContent = data.date;
+        document.getElementById('viewItems').textContent = data.items;
+        document.getElementById('viewTotal').textContent = data.total;
+        document.getElementById('viewPayment').textContent = data.payment;
+        document.getElementById('viewStatus').textContent = data.status;
+
+        new bootstrap.Modal(document.getElementById('viewSaleModal')).show();
+    })
+    .catch(err => console.error("Error fetching sale:", err));
+}
+
 // Update stat cards
 function updateStatCards() {
     fetch('{{ route("admin.sales.stats") }}')
@@ -1129,6 +1199,18 @@ document.getElementById('addItemModal').addEventListener('hidden.bs.modal', func
     if (dateInput) {
         dateInput.value = new Date().toISOString().split('T')[0];
     }
+});
+
+// Reset view modal when closed
+document.getElementById('viewSaleModal').addEventListener('hidden.bs.modal', function() {
+    document.getElementById('viewErrorContainer').classList.add('d-none');
+    document.getElementById('viewOrderId').textContent = '';
+    document.getElementById('viewCustomer').textContent = '';
+    document.getElementById('viewDate').textContent = '';
+    document.getElementById('viewItems').textContent = '';
+    document.getElementById('viewTotal').textContent = '';
+    document.getElementById('viewPayment').textContent = '';
+    document.getElementById('viewStatus').textContent = '';
 });
 </script>
 </body>

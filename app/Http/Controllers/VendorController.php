@@ -74,9 +74,9 @@ class VendorController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'Vendor added successfully.',
-                'vendor' => $vendor,
-            ]);
+                'message' => 'Vendor added successfully.'
+            ], 200, [], JSON_PRETTY_PRINT);
+            
         } catch (ValidationException $e) {
             return response()->json([
                 'success' => false,
@@ -127,9 +127,9 @@ class VendorController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'Vendor updated successfully.',
-                'vendor' => $vendor->fresh(),
-            ]);
+                'message' => 'Vendor updated successfully.'
+            ], 200, [], JSON_PRETTY_PRINT);
+
         } catch (ValidationException $e) {
             return response()->json([
                 'success' => false,
@@ -158,7 +158,7 @@ class VendorController extends Controller
             return response()->json([
                 'success' => true,
                 'message' => 'Vendor deleted successfully.',
-            ]);
+            ], 200, [], JSON_PRETTY_PRINT);
         } catch (\Exception $e) {
             \Log::error('Vendor delete error: ' . $e->getMessage(), [
                 'id' => $id,

@@ -8,6 +8,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
     <style>
         .spin {
             animation: spin 1s linear infinite;
@@ -15,6 +18,26 @@
         @keyframes spin {
             0% { transform: rotate(0deg); }
             100% { transform: rotate(360deg); }
+        }
+        
+        /* Toastr custom positioning */
+        #toast-container {
+            z-index: 9999;
+        }
+        
+        /* Custom toastr styles */
+        .toast-success {
+            background-color: #28a745 !important;
+        }
+        .toast-error {
+            background-color: #dc3545 !important;
+        }
+        .toast-info {
+            background-color: #17a2b8 !important;
+        }
+        .toast-warning {
+            background-color: #ffc107 !important;
+            color: #212529 !important;
         }
     </style>
 </head>
@@ -109,7 +132,26 @@
         </main>
     </div>
 
-   <script>
+<script>
+    // Configure Toastr
+    toastr.options = {
+        "closeButton": true,
+        "debug": false,
+        "newestOnTop": true,
+        "progressBar": true,
+        "positionClass": "toast-top-right",
+        "preventDuplicates": false,
+        "onclick": null,
+        "showDuration": "300",
+        "hideDuration": "1000",
+        "timeOut": "5000",
+        "extendedTimeOut": "1000",
+        "showEasing": "swing",
+        "hideEasing": "linear",
+        "showMethod": "fadeIn",
+        "hideMethod": "fadeOut"
+    };
+
     // Mobile menu toggle
     document.getElementById('mobileMenuToggle').addEventListener('click', function() {
         const mobileMenu = document.getElementById('mobileMenu');
@@ -272,7 +314,7 @@
                     document.querySelectorAll('.delete-btn').forEach(button => {
                         button.addEventListener('click', function() {
                             // Implement delete functionality if needed
-                            alert('Delete functionality not implemented in this layout.');
+                            toastr.info('Delete functionality not implemented in this layout.');
                         });
                     });
                 }
@@ -283,6 +325,7 @@
                     noResults.style.display = 'block';
                     noResults.textContent = 'Error loading data';
                 }
+                toastr.error('Error loading search results');
                 console.error('Error fetching data:', error);
             });
         }
@@ -298,160 +341,143 @@
     });
 
     /* ---------------------------
-       Vendor CRUD + Alerts
+       Vendor CRUD with Toastr
     --------------------------- */
 
-    // Helper functions for alerts
-    function showSuccessAlert(message) {
-        const successAlert = document.createElement('div');
-        successAlert.className = 'alert alert-success alert-dismissible fade show mt-3';
-        successAlert.setAttribute('role', 'alert');
-        successAlert.innerHTML = `
-            ${message}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        `;
-        const container = document.querySelector('.container-fluid');
-        const inventoryHeader = document.querySelector('.inventory-header');
-        container.insertBefore(successAlert, inventoryHeader);
-    }
-
-    function showErrorAlert(message) {
-        const errorAlert = document.createElement('div');
-        errorAlert.className = 'alert alert-danger alert-dismissible fade show mt-3';
-        errorAlert.setAttribute('role', 'alert');
-        errorAlert.innerHTML = `
-            ${message}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        `;
-        const container = document.querySelector('.container-fluid');
-        const inventoryHeader = document.querySelector('.inventory-header');
-        container.insertBefore(errorAlert, inventoryHeader);
-    }
-
-    // AJAX form submission for adding vendor
-    document.querySelector('#vendorForm')?.addEventListener('submit', function(e) {
-        e.preventDefault();
-        if (!validateAddForm()) return;
-
-        const form = this;
-        const formData = new FormData(form);
-
-        const submitBtn = form.querySelector('button[type="submit"]');
-        const originalText = submitBtn.innerHTML;
-        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Adding...';
-        submitBtn.disabled = true;
-
-        fetch(form.action, {
-            method: 'POST',
-            body: formData,
-            headers: {
-                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
-                'Accept': 'application/json'
-            }
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                showSuccessAlert(data.message || 'Vendor added successfully.');
-                bootstrap.Modal.getInstance(document.getElementById('addvendorModal')).hide();
-                form.reset();
-                clearAddFormErrors();
-                setTimeout(() => window.location.reload(), 1500);
+    $(document).ready(function() {
+        // Prevent all forms from submitting normally and handle with AJAX
+        $(document).on('submit', 'form[data-ajax="true"], #vendorForm, #editVendorForm', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            
+            const form = $(this);
+            const method = form.find('input[name="_method"]').val() || form.attr('method') || 'POST';
+            const submitBtn = form.find('button[type="submit"]');
+            const originalText = submitBtn.html();
+            
+            // Show loading state
+            if (method.toLowerCase() === 'put') {
+                submitBtn.html('<i class="fas fa-spinner fa-spin"></i> Updating...').prop('disabled', true);
+            } else if (method.toLowerCase() === 'delete') {
+                submitBtn.html('<i class="fas fa-spinner fa-spin"></i> Deleting...').prop('disabled', true);
             } else {
-                if (data.errors) {
-                    for (const field in data.errors) {
-                        showAddFormError(field, data.errors[field][0]);
+                submitBtn.html('<i class="fas fa-spinner fa-spin"></i> Adding...').prop('disabled', true);
+            }
+            
+            // Prepare form data
+            const formData = new FormData(this);
+            
+            $.ajax({
+                url: form.attr('action'),
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                headers: {
+                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                success: function(response) {
+                    if (response.success) {
+                        toastr.success(response.message || 'Operation completed successfully!');
+                        
+                        // Reset form if it's an add form
+                        if (method.toLowerCase() === 'post') {
+                            form[0].reset();
+                        }
+                        
+                        // Close any open modals
+                        $('.modal').modal('hide');
+                        
+                        // Reload page after delay
+                        setTimeout(() => window.location.reload(), 1500);
+                    } else {
+                        toastr.error(response.message || 'Operation failed');
                     }
-                } else {
-                    showErrorAlert(data.message || 'An error occurred while adding the vendor.');
-                }
-            }
-        })
-        .catch(error => showErrorAlert(`Failed to add vendor: ${error.message}`))
-        .finally(() => {
-            submitBtn.innerHTML = originalText;
-            submitBtn.disabled = false;
-        });
-    });
-
-    // AJAX form submission for editing vendor
-    document.querySelector('#editVendorForm')?.addEventListener('submit', function(e) {
-        e.preventDefault();
-        if (!validateEditForm()) return;
-
-        const form = this;
-        const formData = new FormData(form);
-        formData.append('_method', 'PUT');
-
-        const submitBtn = form.querySelector('button[type="submit"]');
-        const originalText = submitBtn.innerHTML;
-        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Updating...';
-        submitBtn.disabled = true;
-
-        fetch(form.action, {
-            method: 'POST',
-            body: formData,
-            headers: {
-                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
-                'Accept': 'application/json'
-            }
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                showSuccessAlert(data.message || 'Vendor updated successfully.');
-                bootstrap.Modal.getInstance(document.getElementById('editVendorModal')).hide();
-                setTimeout(() => window.location.reload(), 1500);
-            } else {
-                if (data.errors) {
-                    for (const field in data.errors) {
-                        showEditFormError(`edit_${field}`, data.errors[field][0]);
+                },
+                error: function(xhr) {
+                    if (xhr.status === 422) {
+                        // Validation errors
+                        const errors = xhr.responseJSON.errors;
+                        let errorMessage = 'Please fix the following errors:\n';
+                        Object.keys(errors).forEach(function(field) {
+                            errorMessage += '• ' + errors[field][0] + '\n';
+                        });
+                        toastr.error(errorMessage);
+                    } else {
+                        const response = xhr.responseJSON;
+                        toastr.error(response?.message || 'An unexpected error occurred');
                     }
-                } else {
-                    showErrorAlert(data.message || 'An error occurred while updating the vendor.');
+                    console.error('AJAX Error:', xhr);
+                },
+                complete: function() {
+                    // Reset button state
+                    submitBtn.html(originalText).prop('disabled', false);
                 }
-            }
-        })
-        .catch(error => showErrorAlert(`Failed to update vendor: ${error.message}`))
-        .finally(() => {
-            submitBtn.innerHTML = originalText;
-            submitBtn.disabled = false;
+            });
         });
-    });
 
-    // AJAX form submission for deleting vendor
-    document.getElementById('confirmDelete')?.addEventListener('click', function() {
-        const form = document.getElementById('deleteVendorForm');
-        const formData = new FormData(form);
-        formData.append('_method', 'DELETE');
+        // Handle edit buttons - populate modal
+        $(document).on('click', '[data-bs-toggle="modal"][data-vendor-id]', function() {
+            const vendorId = $(this).data('vendor-id');
+            const vendorName = $(this).data('vendor-name');
+            const vendorEmail = $(this).data('vendor-email');
+            const vendorPhone = $(this).data('vendor-phone');
+            const vendorContact = $(this).data('vendor-contact');
+            
+            // Populate edit form
+            $('#edit_name').val(vendorName);
+            $('#edit_email').val(vendorEmail);
+            $('#edit_phone').val(vendorPhone);
+            $('#edit_contact_person').val(vendorContact);
+            
+            // Set form action
+            $('#editVendorForm').attr('action', `/admin/vendors/${vendorId}`);
+        });
 
-        const deleteBtn = this;
-        const originalText = deleteBtn.innerHTML;
-        deleteBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Deleting...';
-        deleteBtn.disabled = true;
-
-        fetch(form.action, {
-            method: 'POST',
-            body: formData,
-            headers: {
-                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
-                'Accept': 'application/json'
+        // Handle delete buttons with confirmation
+        $(document).on('click', '.delete-vendor-btn, .btn-delete', function(e) {
+            e.preventDefault();
+            
+            const vendorId = $(this).data('id') || $(this).data('vendor-id');
+            const vendorName = $(this).data('name') || $(this).data('vendor-name') || 'this vendor';
+            
+            if (confirm(`Are you sure you want to delete "${vendorName}"?`)) {
+                const deleteBtn = $(this);
+                const originalText = deleteBtn.html();
+                
+                deleteBtn.html('<i class="fas fa-spinner fa-spin"></i>').prop('disabled', true);
+                
+                $.ajax({
+                    url: `/admin/vendors/${vendorId}`,
+                    type: 'POST',
+                    data: {
+                        '_method': 'DELETE'
+                    },
+                    headers: {
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    success: function(response) {
+                        if (response.success) {
+                            toastr.success(response.message || 'Vendor deleted successfully!');
+                            setTimeout(() => window.location.reload(), 1500);
+                        } else {
+                            toastr.error(response.message || 'Failed to delete vendor');
+                        }
+                    },
+                    error: function(xhr) {
+                        const response = xhr.responseJSON;
+                        toastr.error(response?.message || 'An error occurred while deleting the vendor');
+                        console.error('Delete Error:', xhr);
+                    },
+                    complete: function() {
+                        deleteBtn.html(originalText).prop('disabled', false);
+                    }
+                });
             }
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                showSuccessAlert(data.message || 'Vendor deleted successfully.');
-                bootstrap.Modal.getInstance(document.getElementById('deleteVendorModal')).hide();
-                setTimeout(() => window.location.reload(), 1500);
-            } else {
-                showErrorAlert(data.message || 'An error occurred while deleting the vendor.');
-            }
-        })
-        .catch(error => showErrorAlert(`Failed to delete vendor: ${error.message}`))
-        .finally(() => {
-            deleteBtn.innerHTML = originalText;
-            deleteBtn.disabled = false;
         });
     });
 </script>
