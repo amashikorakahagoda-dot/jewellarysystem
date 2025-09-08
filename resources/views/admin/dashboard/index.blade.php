@@ -14,7 +14,7 @@
 }
 body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background-color: #0d1117;
+    background-color: #070c17ff;
     color: #e6e6e6;
     overflow-x: hidden;
     min-height: 100vh;
@@ -44,7 +44,7 @@ body {
 .sidebar-header small { color: #e6b800; }
 .sidebar-menu { padding: 0 15px; }
 .sidebar-menu .nav-link {
-    color: #fff;
+    color: #494949ff;
     padding: 12px 15px;
     margin: 5px 0;
     border-radius: 6px;
@@ -62,14 +62,27 @@ body {
 .sidebar-menu .nav-link i { margin-right: 12px; font-size: 1.1rem; width: 24px; text-align: center; }
 .sidebar-divider { border-top: 2px solid #333; margin: 15px 0; padding:0px; }
 .sidebar-logout .nav-link { color: #fff; transition: all 0.3s; }
-.sidebar-logout .nav-link {
-    color: #fff; /* same as other menu text */
+.nav-link.sidebar-logout {
+    color: #ffffffff;
     transition: all 0.3s;
 }
-.sidebar-logout .nav-link:hover {
-    color: #e6b800; /* same hover color as other links */
+
+.nav-link.sidebar-logout:hover {
+    color: #e6b800;
     background-color: #1a1a1a;
     border-left: 3px solid #e6b800;
+}
+
+/* Mobile Overlay for Sidebar */
+.sidebar-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 999;
 }
 
 /* Topbar */
@@ -78,7 +91,7 @@ body {
     position: fixed;
     top: 0;
     right: 0;
-    left: var(--sidebar-width);
+    left: calc(var(--sidebar-width) + 1px);
     background-color: #121212;
     z-index: 999;
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
@@ -101,11 +114,27 @@ body {
 /* Main content */
 .main-content {
     margin-left: var(--sidebar-width);
-    padding-top: var(--topbar-height);
+    padding-top: calc(var(--topbar-height) + 20px); /* Added 20px gap below topbar */
     min-height: 100vh;
-    padding: 25px;
+    padding-left: 25px;
+    padding-right: 25px;
     transition: all 0.3s ease;
 }
+
+
+.btn-filter {
+    color: #ffc107;        
+    background-color: transparent;
+    border: none;           
+    padding: 0.25rem 0.5rem; 
+    transition: color 0.3s;
+}
+
+.btn-filter:hover {
+    color: #e6b800;        
+    background-color: transparent;
+}
+
 .page-title { color: #fff; font-weight: 600; margin-bottom: 25px; padding-bottom: 15px; border-bottom: 1px solid #2a2a2a; }
 /* Cards */
 .card {
@@ -150,7 +179,7 @@ body {
 }
 .table thead th {
     border-bottom: 2px solid #2a2a2a;
-    color: #f1c40f;
+    color: #494949ff;
     font-weight: 600;
 }
 .table tbody tr {
@@ -158,6 +187,33 @@ body {
 }
 .table tbody tr:hover {
     background-color: rgba(255, 255, 255, 0.05);
+}
+.table>:not(caption)>*>* {
+    padding: .5rem .5rem;
+    color: var(--bs-table-color-state, var(--bs-table-color-type, var(--bs-table-color)));
+    background-color: #000; /* table background black */
+    border-bottom-width: var(--bs-border-width);
+    box-shadow: inset 0 0 0 9999px var(--bs-table-bg-state, var(--bs-table-bg-type, var(--bs-table-accent-bg)));
+}
+/* Item column (1st column) text white */
+#salesTableBody td:nth-child(1) {
+    color: white;
+}
+
+/* Customer (2nd) and Date (3rd) columns text dark gray */
+#salesTableBody td:nth-child(2),
+#salesTableBody td:nth-child(3) {
+    color: #333;
+}
+
+/* Amount column (4th) text green */
+#salesTableBody td:nth-child(4) {
+    color: #28a745;
+}
+
+/* Remove bottom border from last row */
+#salesTableBody tr:last-child td {
+    border-bottom: none;
 }
 
 /* Modal styles */
@@ -196,30 +252,278 @@ body {
 
 /* Responsive adjustments */
 @media (max-width: 768px) {
+    :root {
+        --sidebar-width: 280px;
+    }
+    
+    /* Sidebar mobile behavior */
     .sidebar {
         transform: translateX(-100%);
+        width: var(--sidebar-width);
     }
     .sidebar.active {
         transform: translateX(0);
     }
-    .topbar, .main-content {
-        left: 0;
+    
+    /* Show overlay when sidebar is active on mobile */
+    .sidebar-overlay.active {
+        display: block;
     }
-    .topbar.active, .main-content.active {
-        left: var(--sidebar-width);
-    }
+    
+    /* Topbar adjustments */
     .topbar {
+        left: 0;
         padding: 0 15px;
     }
+    .topbar.active {
+        left: 0; /* Keep at 0 for mobile */
+    }
+    
+    /* Main content adjustments */
+    .main-content {
+        margin-left: 0;
+        padding: 15px;
+        padding-top: calc(var(--topbar-height) + 15px);
+    }
+    .main-content.active {
+        margin-left: 0; /* Keep at 0 for mobile */
+    }
+    
+    /* Hide search on smaller screens */
     .topbar input {
-        width: 150px;
+        display: none;
+    }
+    
+    /* Stat cards mobile layout */
+    .stat-card .card-body {
+        padding: 15px;
+        gap: 10px;
+    }
+    .stat-value {
+        font-size: 1.5rem;
+    }
+    .stat-icon {
+        width: 40px;
+        height: 40px;
+        font-size: 1.2rem;
+    }
+    
+    /* Table responsive improvements */
+    .table-responsive {
+        border: none;
+    }
+    
+    .table thead th {
+        font-size: 0.85rem;
+        padding: 0.4rem 0.3rem;
+    }
+    
+    .table tbody td {
+        font-size: 0.85rem;
+        padding: 0.4rem 0.3rem;
+        vertical-align: middle;
+    }
+    
+    /* Hide some table columns on mobile */
+    .table th:nth-child(3),
+    .table td:nth-child(3) {
+        display: none; /* Hide date column */
+    }
+    
+    /* Action buttons mobile */
+    .table .btn {
+        padding: 0.25rem 0.4rem;
+        font-size: 0.75rem;
+    }
+    
+    /* Alert items mobile */
+    .alert-item {
+        padding: 8px !important;
+        margin-bottom: 8px !important;
+    }
+    
+    .alert-icon {
+        width: 30px !important;
+        height: 30px !important;
+    }
+    
+    .alert-title {
+        font-size: 0.9rem;
+    }
+    
+    .alert-desc {
+        font-size: 0.8rem;
+    }
+    
+    /* Event items mobile */
+    .event-item {
+        padding: 10px !important;
+        margin-bottom: 8px !important;
+    }
+    
+    .event-date {
+        font-size: 0.85rem;
+    }
+    
+    .event-title {
+        font-size: 0.9rem;
+    }
+    
+    /* Page title mobile */
+    .page-title {
+        font-size: 1.5rem;
+        margin-bottom: 20px;
+    }
+    
+    /* Card headers mobile */
+    .card-header h6 {
+        font-size: 1rem;
+    }
+    
+    /* Dropdown user mobile */
+    .dropdown-toggle span {
+        display: none !important;
+    }
+    
+    /* Modal mobile adjustments */
+    .modal-dialog {
+        margin: 1rem;
+    }
+}
+
+/* Extra small devices */
+@media (max-width: 576px) {
+    :root {
+        --sidebar-width: 260px;
+    }
+    
+    .main-content {
+        padding: 10px;
+        padding-top: calc(var(--topbar-height) + 20px);
+    }
+    
+    /* Stack stat cards vertically */
+    .stat-card .card-body {
+        flex-direction: column;
+        text-align: center;
+        padding: 12px;
+    }
+    
+    .stat-icon {
+        margin-bottom: 8px;
+    }
+    
+    /* Further reduce table text */
+    .table thead th,
+    .table tbody td {
+        font-size: 0.8rem;
+        padding: 0.3rem 0.2rem;
+    }
+    
+    /* Hide customer column on extra small screens */
+    .table th:nth-child(2),
+    .table td:nth-child(2) {
+        display: none;
+    }
+    
+    /* Adjust action column */
+    .table th:nth-child(5),
+    .table td:nth-child(5) {
+        width: 80px;
+    }
+    
+    .table .btn {
+        padding: 0.2rem 0.3rem;
+        margin: 0 1px;
+    }
+    
+    /* Alert and event items extra small */
+    .alert-item,
+    .event-item {
+        padding: 6px !important;
+    }
+    
+    .alert-title,
+    .event-title {
+        font-size: 0.85rem;
+    }
+    
+    .alert-desc,
+    .event-date {
+        font-size: 0.75rem;
+    }
+    
+    /* Page title extra small */
+    .page-title {
+        font-size: 1.3rem;
+        margin-bottom: 15px;
+    }
+    
+    /* Topbar user area */
+    .topbar .dropdown-toggle {
+        font-size: 0.9rem;
+    }
+    
+    /* Notification badge positioning */
+    .topbar-icon {
+        width: 35px;
+        height: 35px;
+        margin-left: 10px;
+    }
+}
+
+/* Landscape phone adjustments */
+@media (max-width: 768px) and (orientation: landscape) {
+    .stat-card .card-body {
+        flex-direction: row;
+        text-align: left;
+    }
+    
+    .stat-icon {
+        margin-bottom: 0;
+    }
+}
+
+/* iPad and tablet adjustments */
+@media (min-width: 769px) and (max-width: 1024px) {
+    .topbar input {
+        width: 180px;
+    }
+    
+    .main-content {
+        padding: 20px;
+    }
+    
+    .stat-value {
+        font-size: 1.6rem;
+    }
+}
+
+/* Touch device improvements */
+@media (hover: none) and (pointer: coarse) {
+    .btn, .nav-link {
+        min-height: 44px;
+        min-width: 44px;
+    }
+    
+    .table .btn {
+        min-height: 36px;
+        min-width: 36px;
+    }
+    
+    .topbar-icon {
+        min-height: 44px;
+        min-width: 44px;
     }
 }
 </style>
 </head>
 <body>
+<!-- Mobile Sidebar Overlay -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
 <!-- Sidebar -->
-<div class="sidebar">
+<div class="sidebar" id="sidebar">
     <div>
         <div class="sidebar-header px-3 mb-3">
             <div class="d-flex align-items-center">
@@ -233,10 +537,10 @@ body {
 
         <div class="sidebar-menu px-2">
             <ul class="nav flex-column">
-                <li class="nav-item"><a class="nav-link active" href="#"><i class="bi bi-speedometer2 me-2"></i>Dashboard</a></li>
-                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-people me-2"></i>Accounts</a></li>
-                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-boxes me-2"></i>Inventory Management</a></li>
-                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-graph-up me-2"></i>Sales</a></li>
+                <li class="nav-item"><a class="nav-link active" href="#"><i class="bi bi-house me-2"></i>Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-person me-2"></i>Accounts</a></li>
+                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-box me-2"></i>Inventory</a></li>
+                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-cart me-2"></i>Sales</a></li>
             </ul>
         </div>
     </div>
@@ -253,17 +557,36 @@ body {
     <div class="d-flex align-items-center">
         <button class="btn btn-dark d-lg-none me-3" id="sidebarToggle"><i class="bi bi-list"></i></button>
         <h4 class="mb-0 text-white d-none d-lg-block">Admin Dashboard</h4>
+        <h5 class="mb-0 text-white d-lg-none">Dashboard</h5>
     </div>
-    <div class="d-flex align-items-center ms-auto gap-3">
-        <input type="text" class="form-control form-control-sm bg-dark border-0 text-white" placeholder="Search..." style="min-width: 250px;">
-        <div class="topbar-icon position-relative"><i class="bi bi-bell fs-5 text-white"></i></div>
+     <div class="d-flex align-items-center ms-auto gap-2 gap-lg-3">
+           <!-- Search Box -->
+         <form class="d-flex w-100 w-md-auto d-none d-md-block">
+            <input type="text" class="form-control form-control-sm text-white border-0" 
+                   value="Search" 
+                   style="min-width: 150px; background-color: #070c17ff;">
+        </form>
+
+        <!-- Notification Icon -->
+        <div class="topbar-icon position-relative" style="background: none;">
+            <i class="bi bi-bell fs-5 text-white"></i>
+            <span class="notification-badge d-inline-block rounded-circle" 
+                  style="width: 10px; height: 10px; background-color: #ffc107; position: absolute; top: 0; right: 0;"></span>
+        </div>
+
+        <!-- User Dropdown -->
         <div class="dropdown">
             <a href="#" class="d-flex align-items-center text-white text-decoration-none dropdown-toggle" id="dropdownUser" data-bs-toggle="dropdown" aria-expanded="false">
-                <img src="https://ui-avatars.com/api/?name=Main+Arjasingpa&background=4e73df&color=fff" alt="User" class="rounded-circle" style="width:35px; height:35px; margin-right:8px;">
-                <span>Mihin Ariyasingha</span>
+                <div class="d-flex justify-content-center align-items-center rounded-circle" 
+                     style="width:35px; height:35px; background-color:#070c17ff; color: #ffc107; margin-right:8px;">
+                    <i class="bi bi-person-fill" style="font-size:20px;"></i>
+                </div>
+                <div class="d-flex flex-column">
+                    <span class="d-none d-md-inline">Mihin Ariyasingha</span>
+                    <small class="text-warning" style="font-size:0.75rem;">admin</small>
+                </div>
             </a>
             <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end" aria-labelledby="dropdownUser">
-                <li><a class="dropdown-item" href="#"><i class="bi bi-person me-2"></i>Profile</a></li>
                 <li><a class="dropdown-item" href="#"><i class="bi bi-gear me-2"></i>Settings</a></li>
                 <li><hr class="dropdown-divider"></li>
                 <li><a class="dropdown-item" href="#"><i class="bi bi-box-arrow-right me-2"></i>Sign out</a></li>
@@ -276,8 +599,7 @@ body {
 <main class="main-content">
     <div class="container-fluid">
         <div class="d-flex justify-content-between align-items-center mb-4">
-            <h2 class="page-title">Dashboard</h2>
-           
+            <!-- <h2 class="page-title">Dashboard</h2> -->
         </div>
 
         <div class="row">
@@ -326,43 +648,41 @@ body {
                 </div>
             </div>
         </div>
-
-        <!-- Lower Row -->
-        <div class="row">
-            <!-- Recent Sales -->
-            <div class="col-lg-8">
-                <div class="card h-100">
-                    <div class="card-header d-flex justify-content-between align-items-center">
-                        <h6 class="card-title m-0">Recent Sales</h6>
-                        <div class="d-flex gap-2">
-                            <button class="btn btn-sm btn-outline-warning" id="filterSalesBtn">
-                                <i class="bi bi-funnel"></i> Filter
-                            </button>
-                            <button class="btn btn-sm btn-outline-secondary" id="refreshSalesBtn">
-                                <i class="bi bi-arrow-clockwise"></i>
-                            </button>
-                        </div>
-                    </div>
-                    <div class="card-body p-0">
-                        <div class="table-responsive">
-                            <table class="table table-hover mb-0">
-                                <thead>
-                                    <tr>
-                                        <th>Item</th>
-                                        <th>Customer</th>
-                                        <th>Date</th>
-                                        <th class="text-end">Amount</th>
-                                        <th class="text-end">Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="salesTableBody">
-                                    <!-- Sales data will be populated here -->
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
+<!-- Lower Row -->
+<div class="row">
+<!-- Recent Sales -->
+<div class="col-lg-8">
+    <div class="card h-100">
+        <div class="card-header">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h6 class="card-title m-0 text-white">Recent Sales</h6>
+                <div class="d-flex gap-2">
+                   <button class="btn btn-sm btn-filter" id="filterSalesBtn">View All</button>
                 </div>
             </div>
+            <!-- Horizontal line under the button -->
+            <hr class="m-0" style="border-top: 2px solid rgba(255,255,255,0.3);">
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr class="text-white">
+                            <th>Item</th>
+                            <th class="d-none d-sm-table-cell">Customer</th>
+                            <th class="d-none d-md-table-cell">Date</th>
+                            <th class="text-end">Amount</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="salesTableBody">
+                        <!-- Sales data will be populated here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
 
             <!-- Alerts & Events -->
             <div class="col-lg-4">
@@ -377,9 +697,9 @@ body {
                             <div class="alert-icon rounded-circle d-flex align-items-center justify-content-center" style="width:35px; height:35px; background-color:#dc3545; color:#fff;">
                                 <i class="bi bi-exclamation-lg"></i>
                             </div>
-                            <div class="alert-info">
+                             <div class="alert-info">
                                 <div class="alert-title" style="font-weight:600; color:#fff;">Diamond Studs 1ct</div>
-                                <div class="alert-desc" style="color:#ffb3b3;">Quantity: 2 / 5</div>
+                                <div class="alert-desc" style="color: #fff;">Quantity: 2 / 5</div>
                             </div>
                         </div>
                         <div class="alert-item mb-3 p-2 rounded" style="background-color:#332600; display:flex; gap:10px; align-items:center;">
@@ -388,7 +708,7 @@ body {
                             </div>
                             <div class="alert-info">
                                 <div class="alert-title" style="font-weight:600; color:#fff;">18K Gold Chain 20"</div>
-                                <div class="alert-desc" style="color:#fff3cd;">Quantity: 3 / 5</div>
+                                <div class="alert-desc" style="color: #fff;">Quantity: 3 / 5</div>
                             </div>
                         </div>
                         <div class="alert-item mb-3 p-2 rounded" style="background-color:#330000; display:flex; gap:10px; align-items:center;">
@@ -397,7 +717,7 @@ body {
                             </div>
                             <div class="alert-info">
                                 <div class="alert-title" style="font-weight:600; color:#fff;">Emerald Pendant</div>
-                                <div class="alert-desc" style="color:#ffb3b3;">Quantity: 1 / 3</div>
+                                <div class="alert-desc" style="color: #fff;">Quantity: 1 / 3</div>
                             </div>
                         </div>
                         <a href="#" class="d-block text-center text-warning fw-bold mt-2" style="text-decoration: none; padding: 10px 0;">
@@ -417,18 +737,20 @@ body {
                         <div style="height:0.5px; background-color:#444; margin-bottom:15px;"></div>
 
                         <!-- Event Items -->
-                        <div class="event-item mb-3 p-3 rounded" style="background-color:#5a32a3; color:#fff;">
-                            <div class="event-date fw-bold">May 15, 2023 - 9:00 AM</div>
-                            <div class="event-title fw-semibold">Inventory Audit</div>
-                        </div>
-                        <div class="event-item mb-3 p-3 rounded" style="background-color:#0062cc; color:#fff;">
-                            <div class="event-date fw-bold">May 20, 2023 - 10:00 AM</div>
-                            <div class="event-title fw-semibold">New Collection Launch</div>
-                        </div>
-                        <div class="event-item mb-3 p-3 rounded" style="background-color:#6b3e1f; color:#fff;">
-                            <div class="event-date fw-bold">May 22, 2023 - 2:00 PM</div>
-                            <div class="event-title fw-semibold">Staff Meeting</div>
-                        </div>
+                       <div class="event-item mb-3 p-3 rounded" style="background-color: rgba(90, 50, 163, 0.3); color:#fff; border: 2px solid #5a32a3;">
+                       <div class="event-date fw-bold">May 15, 2023 - 9:00 AM</div>
+                       <div class="event-title fw-semibold">Inventory Audit</div>
+                       </div>
+
+                      <div class="event-item mb-3 p-3 rounded" style="background-color: rgba(0, 98, 204, 0.3); color:#fff; border: 2px solid #0062cc;">
+                     <div class="event-date fw-bold">May 20, 2023 - 10:00 AM</div>
+                     <div class="event-title fw-semibold">New Collection Launch</div>
+                     </div>
+
+                      <div class="event-item mb-3 p-3 rounded" style="background-color: rgba(107, 62, 31, 0.3); color:#fff; border: 2px solid #6b3e1f;">
+                      <div class="event-date fw-bold">May 22, 2023 - 2:00 PM</div>
+                      <div class="event-title fw-semibold">Staff Meeting</div>
+                      </div>
 
                         <!-- View Calendar Button -->
                         <a href="#" class="view-calendar-btn d-block text-center fw-bold mt-2" style="text-decoration:none; color:#ffc107; padding:10px 0;">
@@ -501,6 +823,9 @@ const addSaleBtn = document.getElementById('addSaleBtn');
 const saveSaleBtn = document.getElementById('saveSaleBtn');
 const refreshSalesBtn = document.getElementById('refreshSalesBtn');
 const monthlySalesElement = document.getElementById('monthlySales');
+const sidebar = document.getElementById('sidebar');
+const sidebarOverlay = document.getElementById('sidebarOverlay');
+const sidebarToggle = document.getElementById('sidebarToggle');
 
 // Initialize the dashboard
 document.addEventListener('DOMContentLoaded', function() {
@@ -513,39 +838,73 @@ document.addEventListener('DOMContentLoaded', function() {
     // Initialize modal
     const addSaleModal = new bootstrap.Modal(document.getElementById('addSaleModal'));
     
-    // Event listeners
-    addSaleBtn.addEventListener('click', function() {
-        // Reset form
-        document.getElementById('addSaleForm').reset();
-        // Set today's date as default
-        const today = new Date().toISOString().split('T')[0];
-        document.getElementById('saleDate').value = today;
-        // Show modal
-        addSaleModal.show();
+    // Mobile sidebar event listeners
+    sidebarToggle.addEventListener('click', function() {
+        sidebar.classList.toggle('active');
+        sidebarOverlay.classList.toggle('active');
+        document.body.classList.toggle('sidebar-open');
     });
+    
+    // Close sidebar when overlay is clicked
+    sidebarOverlay.addEventListener('click', function() {
+        sidebar.classList.remove('active');
+        sidebarOverlay.classList.remove('active');
+        document.body.classList.remove('sidebar-open');
+    });
+    
+    // Close sidebar when nav link is clicked on mobile
+    document.querySelectorAll('.sidebar .nav-link').forEach(link => {
+        link.addEventListener('click', function() {
+            if (window.innerWidth <= 768) {
+                sidebar.classList.remove('active');
+                sidebarOverlay.classList.remove('active');
+                document.body.classList.remove('sidebar-open');
+            }
+        });
+    });
+    
+    // Handle window resize
+    window.addEventListener('resize', function() {
+        if (window.innerWidth > 768) {
+            sidebar.classList.remove('active');
+            sidebarOverlay.classList.remove('active');
+            document.body.classList.remove('sidebar-open');
+        }
+    });
+    
+    // Event listeners for sale management
+    if (addSaleBtn) {
+        addSaleBtn.addEventListener('click', function() {
+            // Reset form
+            document.getElementById('addSaleForm').reset();
+            // Set today's date as default
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('saleDate').value = today;
+            // Show modal
+            addSaleModal.show();
+        });
+    }
     
     saveSaleBtn.addEventListener('click', function() {
         addSale();
         addSaleModal.hide();
     });
     
-    refreshSalesBtn.addEventListener('click', function() {
-        renderSalesTable();
-        updateMonthlySales();
-    });
-    
-    // Toggle sidebar on mobile
-    document.getElementById('sidebarToggle').addEventListener('click', function() {
-        document.querySelector('.sidebar').classList.toggle('active');
-        document.querySelector('.main-content').classList.toggle('active');
-        document.querySelector('.topbar').classList.toggle('active');
-    });
+    if (refreshSalesBtn) {
+        refreshSalesBtn.addEventListener('click', function() {
+            renderSalesTable();
+            updateMonthlySales();
+        });
+    }
     
     // Add active class to nav items
     document.querySelectorAll('.nav-link').forEach(link => {
-        link.addEventListener('click', function() {
-            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
-            this.classList.add('active');
+        link.addEventListener('click', function(e) {
+            if (!this.classList.contains('sidebar-logout')) {
+                e.preventDefault();
+                document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                this.classList.add('active');
+            }
         });
     });
 });
@@ -579,14 +938,14 @@ function renderSalesTable() {
         
         row.innerHTML = `
             <td>${sale.item}</td>
-            <td>${sale.customer}</td>
-            <td>${formattedDate}</td>
+            <td class="d-none d-sm-table-cell">${sale.customer}</td>
+            <td class="d-none d-md-table-cell">${formattedDate}</td>
             <td class="text-end">${formattedAmount}</td>
             <td class="text-end">
-                <button class="btn btn-sm btn-outline-warning me-1 edit-sale" data-id="${sale.id}">
+                <button class="btn btn-sm btn-outline-warning me-1 edit-sale" data-id="${sale.id}" title="Edit">
                     <i class="bi bi-pencil"></i>
                 </button>
-                <button class="btn btn-sm btn-outline-danger delete-sale" data-id="${sale.id}">
+                <button class="btn btn-sm btn-outline-danger delete-sale" data-id="${sale.id}" title="Delete">
                     <i class="bi bi-trash"></i>
                 </button>
             </td>
@@ -782,6 +1141,13 @@ function showToast(message, type) {
         toast.remove();
     }, 3000);
 }
+
+// Prevent body scroll when sidebar is open on mobile
+document.body.addEventListener('click', function(e) {
+    if (e.target.closest('.sidebar') && window.innerWidth <= 768) {
+        e.stopPropagation();
+    }
+});
 </script>
 </body>
 </html>

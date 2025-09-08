@@ -115,6 +115,14 @@
             transition: all 0.3s;
         }
         .topbar-icon:hover { background-color: rgba(255, 255, 255, 0.2); color: #fff; }
+
+         /* Make placeholder text white */
+    #searchInput::placeholder {
+        color: #fff;
+        opacity: 1; /* ensures it looks solid white */
+    }
+
+     
         /* Mobile specific styles */
         .mobile-topbar {
             display: none;
@@ -342,27 +350,45 @@
         }
         /* Mobile optimizations */
         @media (max-width: 768px) {
-            .sidebar {
-                width: 0;
-                overflow: hidden;
-                transition: all 0.3s ease;
-            }
-            .sidebar.active {
-                width: var(--sidebar-width);
-                overflow: visible;
-            }
-            .topbar {
-                left: 0;
-                display: none;
-            }
-            .mobile-topbar {
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-            }
+            /* Sidebar */
+.sidebar {
+    width: 0;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    position: fixed;
+    top: 50px; 
+    left: 0;
+    height: calc(100% - 50px); 
+    z-index: 999;
+}
+.sidebar.active {
+    width: var(--sidebar-width);
+    overflow: visible;
+}
+
+/* Topbar */
+.topbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 50px; 
+    display: flex; 
+    align-items: center;
+    justify-content: space-between;
+    z-index: 1000;
+}
+
+/* Mobile Topbar */
+.mobile-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
             .main-content {
                 margin-left: 0;
-                padding-top: 60px;
+                padding-top: 80px;
             }
             .inventory-header {
                 padding: 10px;
@@ -519,12 +545,11 @@
     </div>
     <div class="d-flex align-items-center ms-auto gap-2 gap-lg-3">
         <form class="d-flex w-100 w-md-auto d-mobile-none">
-                             <div class="search-container" style="position: relative; display: inline-block;">
-    <i class="bi bi-search" style="position: absolute; left: 8px; top: 50%; transform: translateY(-50%); color: #aaa;"></i>
+      <div class="search-container" style="position: relative; display: inline-block;">
     <input type="text" name="search" class="form-control form-control-sm" id="searchInput"
            placeholder="Search inventory..."
            value="{{ request()->query('search') }}"
-           style="background-color: #070c17ff; color: #fff; border: 1px solid #333; padding: 5px 5px 5px 28px; border-radius: 5px; width: 200px;">
+           style="background-color: #070c17ff; color: #fff; border: 1px solid #333; padding: 5px 5px 5px 10px; border-radius: 5px; width: 200px;">
 </div>
         </form>
         <div class="topbar-icon position-relative" style="background: none;">
@@ -598,12 +623,11 @@
             <div class="d-flex align-items-center justify-content-between gap-2 mt-4 search-categories-container" style="max-width: 800px; width: 100%;">
                 <div class="d-flex align-items-center gap-2">
                     <form id="searchForm" action="{{ route('admin.inventory.index') }}" method="GET" class="d-flex align-items-center gap-2">
-                        <div class="search-container" style="position: relative; display: inline-block;">
-    <i class="bi bi-search" style="position: absolute; left: 8px; top: 50%; transform: translateY(-50%); color: #aaa;"></i>
+          <div class="search-container" style="position: relative; display: inline-block;">
     <input type="text" name="search" class="form-control form-control-sm" id="searchInput"
            placeholder="Search inventory..."
            value="{{ request()->query('search') }}"
-           style="background-color: #070c17ff; color: #fff; border: 1px solid #333; padding: 5px 5px 5px 28px; border-radius: 5px; width: 200px;">
+           style="background-color: #070c17ff; color: #505050ff; border: 1px solid #333; padding: 5px; border-radius: 5px; width: 200px;">
 </div>
 
                         <div class="dropdown">
@@ -618,9 +642,7 @@
                                 <li><a class="dropdown-item" href="#" data-category="Earrings">Earrings</a></li>
                             </ul>
                         </div>
-                        <button type="submit" class="btn" style="background-color: #070c17ff; color: #fff; border: none; padding: 7px 12px; border-radius: 7px;">
-                            <i class="bi bi-search"></i>
-                        </button>
+                    
                     </form>
                 </div>
                 <div class="mb-3 text-end items-count">

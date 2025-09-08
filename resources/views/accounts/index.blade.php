@@ -119,7 +119,13 @@
             transition: all 0.3s;
         }
         .topbar-icon:hover { background-color: rgba(255, 255, 255, 0.2); color: #fff; }
+         
 
+        /* Placeholder text color white */
+        .search-input::placeholder {
+         color: #fff;
+        opacity: 1; /* Ensure full visibility in all browsers */
+        }
         /* Mobile specific styles */
         .mobile-topbar {
             display: none;
@@ -896,16 +902,15 @@
     </div>
 
     <div class="d-flex align-items-center ms-auto gap-2 gap-lg-3">
-        <form class="d-flex w-100 w-md-auto d-mobile-none align-items-center gap-2" role="search">
-            <div class="search-container" style="position: relative; display: inline-block;">
-                <input type="text" name="search" class="search-input form-control form-control-sm" 
-                       placeholder="Search customer..." 
-                       aria-label="Search customers"
-                       value="{{ request()->query('search') }}"
-                       style="background-color: #070c17ff; color: #fff; border: 1px solid #333; padding: 5px 5px 5px 28px; border-radius: 5px; width: 200px;">
-            </div>
-            <button type="button" class="btn btn-sm btn-secondary" onclick="clearSearch()">Clear</button>
-        </form>
+       <form class="d-flex w-100 w-md-auto d-mobile-none align-items-center gap-2" role="search">
+    <div class="search-container" style="position: relative; display: inline-block;">
+        <input type="text" name="search" class="search-input form-control form-control-sm" 
+               placeholder="Search customer..." 
+               aria-label="Search customers"
+               value="{{ request()->query('search') }}"
+               style="background-color: #070c17ff; color: #fff; border: 1px solid #333; padding: 5px 5px 5px 28px; border-radius: 5px; width: 200px;">
+    </div>
+</form>
 
         <div class="topbar-icon position-relative" style="background: none;">
             <i class="bi bi-bell fs-5 text-white"></i>

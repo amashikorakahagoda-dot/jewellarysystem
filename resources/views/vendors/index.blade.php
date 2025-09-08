@@ -22,7 +22,7 @@
             </a>
         </div>
         <div style="border-top: 1px solid #444; padding: 3px 10px;"></div>
-
+         
         <!-- Vendor Accounts Section -->
         <div class="d-flex justify-content-between align-items-center gap-3 mt-4" style="max-width: 100%;">
             <h5 class="text-white mb-0">Vendor Accounts</h5>
