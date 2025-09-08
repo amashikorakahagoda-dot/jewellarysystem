@@ -6,6 +6,7 @@
     <title>Luxury Gems - vendors Accounts management</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
     <style>
         :root {
             --sidebar-width: 240px;
@@ -286,6 +287,15 @@
         .btn-yellow:hover {
             background-color: #f1c40f;
         }
+        
+        /* Logo preview styling */
+        .logo-preview {
+            max-height: 50px;
+            margin-top: 5px;
+            border: 1px solid #333;
+            padding: 3px;
+            background-color: #fff;
+        }
     </style>
 </head>
 <body>
@@ -411,103 +421,128 @@
 
             <!-- Tab Content -->
             <div class="tab-content mt-4">
-                <!-- General -->
-                <div class="tab-pane fade show active" id="general">
-                    <form class="row g-4">
-                        <div class="col-md-6">
-                            <label class="form-label">Store Name</label>
-                            <input type="text" class="form-control" placeholder="Luxury Gems">
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label">Currency</label>
-                            <select class="form-select">
-                                <option value="LKR">LKR</option>
-                                <option value="USD">USD</option>
-                            </select>
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label">Date Format</label>
-                            <input type="text" class="form-control" placeholder="Y-m-d">
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label">Email</label>
-                            <input type="email" class="form-control" placeholder="example@mail.com">
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label">Phone</label>
-                            <input type="text" class="form-control" placeholder="+94 71 234 5678">
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label">Logo</label>
-                            <input type="file" class="form-control">
-                        </div>
-                        <div class="col-12 d-flex justify-content-end">
-                            <button class="btn btn-yellow">Save General</button>
-                        </div>
-                    </form>
+                  <!-- General -->
+        <div class="tab-pane fade show active" id="general">
+            <form class="row g-4" method="POST" action="{{ route('superadmin.settings.general.store') }}" enctype="multipart/form-data">
+                @csrf
+                <div class="col-md-6">
+                    <label class="form-label">Store Name</label>
+                    <input type="text" name="store_name" class="form-control" value="{{ $setting->store_name ?? '' }}">
                 </div>
+                <div class="col-md-3">
+                    <label class="form-label">Currency</label>
+                    <select name="currency" class="form-select">
+                        <option value="LKR" {{ ($setting->currency ?? '')=='LKR' ? 'selected' : '' }}>LKR</option>
+                        <option value="USD" {{ ($setting->currency ?? '')=='USD' ? 'selected' : '' }}>USD</option>
+                    </select>
+                </div>
+               <div class="col-md-3">
+    <label class="form-label">Date Format</label>
+    <input type="date" name="date_format" class="form-control" value="{{ $setting->date_format ?? '' }}">
+</div>
 
-                <!-- Gold Rates -->
-                <div class="tab-pane fade" id="gold">
-                    <form class="row g-4">
-                        <div class="col-md-3">
-                            <label class="form-label">24K per g (LKR)</label>
-                            <input type="text" class="form-control" placeholder="0.00">
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label">22K per g (LKR)</label>
-                            <input type="text" class="form-control" placeholder="0.00">
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label">18K per g (LKR)</label>
-                            <input type="text" class="form-control" placeholder="0.00">
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label">Wastage %</label>
-                            <input type="text" class="form-control" placeholder="0">
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label">Making Charge (per g)</label>
-                            <input type="text" class="form-control" placeholder="0.00">
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label">Auto Update</label>
-                            <select class="form-select">
-                                <option value="0">Off</option>
-                                <option value="1">On</option>
-                            </select>
-                        </div>
-                        <div class="col-12 d-flex justify-content-end">
-                            <button class="btn btn-yellow">Save Rates</button>
-                        </div>
-                    </form>
+                <div class="col-md-6">
+                    <label class="form-label">Email</label>
+                    <input type="email" name="email" class="form-control" value="{{ $setting->email ?? '' }}">
                 </div>
+                <div class="col-md-6">
+                    <label class="form-label">Phone</label>
+                    <input type="text" name="phone" class="form-control" value="{{ $setting->phone ?? '' }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Logo</label>
+                    <input type="file" name="logo" class="form-control" id="logoInput">
+                    @if(!empty($setting->logo))
+                        <img src="{{ asset('storage/'.$setting->logo) }}" alt="Logo" class="logo-preview" id="logoPreview">
+                    @else
+                        <p class="text-muted mt-2" id="noLogoText">No logo uploaded</p>
+                    @endif
+                </div>
+         <div class="col-12 d-flex justify-content-end align-items-center gap-2">
+    <button class="btn btn-yellow">Save General</button>
+    <a href="{{ route('superadmin.settings.show') }}" class="btn btn-outline-warning">
+        View Current Settings
+    </a>
+</div>
 
-                <!-- Appearance -->
-                <div class="tab-pane fade" id="appearance">
-                    <form class="row g-4">
-                        <div class="col-md-4">
-                            <label class="form-label">Theme</label>
-                            <select class="form-select">
-                                <option value="dark">Dark</option>
-                                <option value="light">Light</option>
-                            </select>
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label">Accent Color</label>
-                            <input type="color" class="form-control form-control-color" value="#fbc02d">
-                        </div>
-                        <div class="col-12 d-flex justify-content-end">
-                            <button class="btn btn-yellow">Save Appearance</button>
-                        </div>
-                    </form>
+            </form>
+        </div>
+
+        <!-- Gold Rates -->
+        <div class="tab-pane fade" id="gold">
+            <form class="row g-4" method="POST" action="{{ route('superadmin.settings.gold.store') }}">
+                @csrf
+                <div class="col-md-3">
+                    <label class="form-label">24K per g (LKR)</label>
+                    <input type="text" name="gold_24k" class="form-control" value="{{ $setting->gold_24k ?? '' }}">
                 </div>
+                <div class="col-md-3">
+                    <label class="form-label">22K per g (LKR)</label>
+                    <input type="text" name="gold_22k" class="form-control" value="{{ $setting->gold_22k ?? '' }}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">18K per g (LKR)</label>
+                    <input type="text" name="gold_18k" class="form-control" value="{{ $setting->gold_18k ?? '' }}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Wastage %</label>
+                    <input type="text" name="wastage" class="form-control" value="{{ $setting->wastage ?? '' }}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Making Charge (per g)</label>
+                    <input type="text" name="making_charge" class="form-control" value="{{ $setting->making_charge ?? '' }}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Auto Update</label>
+                    <select name="auto_update" class="form-select">
+                        <option value="0" {{ ($setting->auto_update ?? 0)==0 ? 'selected' : '' }}>Off</option>
+                        <option value="1" {{ ($setting->auto_update ?? 0)==1 ? 'selected' : '' }}>On</option>
+                    </select>
+                </div>
+                <div class="col-12 d-flex justify-content-end align-items-center gap-2">
+                    <button class="btn btn-yellow">Save General</button>
+    <a href="{{ route('superadmin.settings.goldrates') }}" class="btn btn-outline-warning">
+        View Current Settings
+    </a>
+                </div>
+            </form>
+        </div>
+
+        <!-- Appearance -->
+        <div class="tab-pane fade" id="appearance">
+            <form class="row g-4" method="POST" action="{{ route('superadmin.settings.appearance.store') }}">
+                @csrf
+                <div class="col-md-4">
+                    <label class="form-label">Theme</label>
+                    <select name="theme" class="form-select">
+                        <option value="dark" {{ ($setting->theme ?? '')=='dark' ? 'selected' : '' }}>Dark</option>
+                        <option value="light" {{ ($setting->theme ?? '')=='light' ? 'selected' : '' }}>Light</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Accent Color</label>
+                    <input type="color" name="accent_color" class="form-control form-control-color" value="{{ $setting->accent_color ?? '#fbc02d' }}">
+                </div>
+             <div class="col-12 d-flex justify-content-end align-items-center gap-2">
+                    <button class="btn btn-yellow">Save Appearance</button>
+                    <a href="{{ route('superadmin.settings.apparence') }}" class="btn btn-outline-warning">
+        View Current Settings
+    </a>
+                </div>
+            </form>
+        </div>
             </div>
         </div>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script>
+
+         flatpickr("#date_format", {
+        dateFormat: "Y-m-d", // format like 2025-09-08
+        defaultDate: "{{ $setting->date_format ?? '' }}"
+    });
         // Mobile menu functionality
         document.addEventListener('DOMContentLoaded', function() {
             const mobileMenuBtn = document.getElementById('mobileMenuBtn');
@@ -533,6 +568,37 @@
                     sidebarOverlay.classList.remove('active');
                 }
             });
+            
+            // Logo preview functionality
+            const logoInput = document.getElementById('logoInput');
+            if (logoInput) {
+                logoInput.addEventListener('change', function(e) {
+                    const file = e.target.files[0];
+                    if (file) {
+                        const reader = new FileReader();
+                        reader.onload = function(e) {
+                            // Create or update logo preview
+                            let logoPreview = document.getElementById('logoPreview');
+                            const noLogoText = document.getElementById('noLogoText');
+                            
+                            if (noLogoText) {
+                                noLogoText.style.display = 'none';
+                            }
+                            
+                            if (!logoPreview) {
+                                logoPreview = document.createElement('img');
+                                logoPreview.id = 'logoPreview';
+                                logoPreview.className = 'logo-preview';
+                                logoInput.parentNode.appendChild(logoPreview);
+                            }
+                            
+                            logoPreview.src = e.target.result;
+                            logoPreview.style.display = 'block';
+                        }
+                        reader.readAsDataURL(file);
+                    }
+                });
+            }
         });
     </script>
 </body>
