@@ -178,6 +178,11 @@ Route::delete('/accounts/delete/{id}', [CustomerController::class, 'destroy'])->
     Route::get('/analytics', [AnalyticsController::class, 'index'])->name('analytics');
 
     Route::get('/settings', [SettingController::class, 'index'])->name('settings.index');
-    Route::post('/settings/general', [SettingController::class, 'updateGeneral'])->name('settings.general.update');
-    Route::post('/settings/gold', [SettingController::class, 'updateGold'])->name('settings.gold.update');
+    Route::post('/settings/general', [SettingController::class, 'storeGeneral'])->name('settings.general.store'); 
+    Route::post('/settings/gold', [SettingController::class, 'storeGold'])->name('settings.gold.store'); 
+    Route::post('/settings/appearance', [SettingController::class, 'storeAppearance'])->name('settings.appearance.store');
+    Route::get('/settings/show', [SettingController::class, 'show'])->name('settings.show');
+    Route::get('/settings/apparence', [SettingController::class, 'apparence'])->name('settings.apparence');
+     Route::get('/settings/goldrates', [SettingController::class, 'goldrates'])->name('settings.goldrates');
+    
 });

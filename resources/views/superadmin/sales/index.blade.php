@@ -913,7 +913,7 @@
 </div>
 
             </div>
-        </div>
+       
 
        <!-- Monthly Revenue Trend Card --> <div class="row"> <div class="col-md-8 mb-3 d-flex"> <div class="card p-3 position-relative flex-fill" style="background-color: #070c17ff; color: white;"> <div class="d-flex align-items-center mb-3" style="position: absolute; top: 15px; right: 15px;"> <div style="width: 20px; height: 20px; background-color: #fbbf24; border-radius: 50%; box-shadow: 0 0 5px rgba(255,255,0,0.6);"></div> <span style="margin-left: 5px; font-weight: bold; color: #333;">2023</span> </div> <h6 class="mb-3">Monthly Revenue Trend</h6> <canvas id="monthlyRevenueChart" height="150"></canvas> 
     </div> </div>
@@ -954,7 +954,6 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 
-
 <script>
 // Set up CSRF token for AJAX requests
 $.ajaxSetup({
@@ -974,8 +973,13 @@ function toggleSidebar() {
     document.body.style.overflow = sidebar.classList.contains("mobile-open") ? "hidden" : "";
 }
 
-sidebarToggle.addEventListener("click", toggleSidebar);
-sidebarOverlay.addEventListener("click", toggleSidebar);
+if (sidebarToggle) {
+    sidebarToggle.addEventListener("click", toggleSidebar);
+}
+
+if (sidebarOverlay) {
+    sidebarOverlay.addEventListener("click", toggleSidebar);
+}
 
 document.querySelectorAll('.sidebar-menu .nav-link').forEach(link => {
     link.addEventListener('click', () => {
@@ -993,21 +997,31 @@ window.addEventListener('resize', () => {
 
 // Toast functions
 function showSuccessToast(message) {
-    document.getElementById('toastMessage').textContent = message;
-    const toast = new bootstrap.Toast(document.getElementById('successToast'));
-    toast.show();
+    const toastMessage = document.getElementById('toastMessage');
+    if (toastMessage) {
+        toastMessage.textContent = message;
+        const toast = new bootstrap.Toast(document.getElementById('successToast'));
+        toast.show();
+    }
 }
 
 function showErrorToast(message) {
-    document.getElementById('errorToastMessage').textContent = message;
-    const toast = new bootstrap.Toast(document.getElementById('errorToast'));
-    toast.show();
+    const errorToastMessage = document.getElementById('errorToastMessage');
+    if (errorToastMessage) {
+        errorToastMessage.textContent = message;
+        const toast = new bootstrap.Toast(document.getElementById('errorToast'));
+        toast.show();
+    }
 }
 
 // Clear form validation errors
 function clearFormErrors() {
-    document.getElementById('errorContainer').classList.add('d-none');
-    document.getElementById('errorList').innerHTML = '';
+    const errorContainer = document.getElementById('errorContainer');
+    const errorList = document.getElementById('errorList');
+    
+    if (errorContainer) errorContainer.classList.add('d-none');
+    if (errorList) errorList.innerHTML = '';
+    
     document.querySelectorAll('.form-control, .form-select').forEach(field => {
         field.classList.remove('is-invalid');
         const feedback = field.nextElementSibling;
@@ -1021,8 +1035,10 @@ function clearFormErrors() {
 function displayFormErrors(errors) {
     const errorContainer = document.getElementById('errorContainer');
     const errorList = document.getElementById('errorList');
-    errorContainer.classList.remove('d-none');
-    errorList.innerHTML = '';
+    
+    if (errorContainer) errorContainer.classList.remove('d-none');
+    if (errorList) errorList.innerHTML = '';
+    
     Object.keys(errors).forEach(field => {
         const fieldElement = document.getElementById(field);
         if (fieldElement) {
@@ -1032,11 +1048,14 @@ function displayFormErrors(errors) {
                 feedback.textContent = errors[field][0];
             }
         }
-        errors[field].forEach(error => {
-            const li = document.createElement('li');
-            li.textContent = error;
-            errorList.appendChild(li);
-        });
+        
+        if (errorList) {
+            errors[field].forEach(error => {
+                const li = document.createElement('li');
+                li.textContent = error;
+                errorList.appendChild(li);
+            });
+        }
     });
 }
 
@@ -1065,10 +1084,15 @@ function updateStatCards() {
     })
     .then(data => {
         if (data.success) {
-            document.getElementById('todaySales').textContent = `$${data.stats.today_sales}`;
-            document.getElementById('totalOrders').textContent = data.stats.total_orders;
-            document.getElementById('pendingSales').textContent = `$${data.stats.pending_sales}`;
-            document.getElementById('growth').textContent = `${data.stats.growth}%`;
+            const todaySales = document.getElementById('todaySales');
+            const totalOrders = document.getElementById('totalOrders');
+            const pendingSales = document.getElementById('pendingSales');
+            const growth = document.getElementById('growth');
+            
+            if (todaySales) todaySales.textContent = `$${data.stats.today_sales}`;
+            if (totalOrders) totalOrders.textContent = data.stats.total_orders;
+            if (pendingSales) pendingSales.textContent = `$${data.stats.pending_sales}`;
+            if (growth) growth.textContent = `${data.stats.growth}%`;
         } else {
             showErrorToast(data.message || 'Failed to load stats');
         }
@@ -1100,7 +1124,9 @@ function viewSaleDetails(id) {
             document.getElementById('viewAmount').textContent = data.sale.amount;
             document.getElementById('viewTotal').textContent = `$${data.sale.total}`;
             document.getElementById('viewPayment').textContent = data.sale.payment;
-            document.getElementById('viewStatus').innerHTML = getStatusBadgeHtml(data.sale.status);
+            
+            const viewStatus = document.getElementById('viewStatus');
+            if (viewStatus) viewStatus.innerHTML = getStatusBadgeHtml(data.sale.status);
 
             document.getElementById('viewErrorContainer').classList.add('d-none');
 
@@ -1122,22 +1148,131 @@ function viewSaleDetails(id) {
     });
 }
 
+// Delete sale function (was missing from original code)
+function deleteSale(id) {
+    if (!confirm('Are you sure you want to delete this sale?')) return;
+    
+    fetch(`{{ route('superadmin.sales.destroy', '') }}/${id}`, {
+        method: 'DELETE',
+        headers: {
+            'Accept': 'application/json',
+            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        }
+    })
+    .then(response => {
+        if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
+        return response.json();
+    })
+    .then(data => {
+        if (data.success) {
+            const row = document.querySelector(`tr[data-id="${id}"]`);
+            if (row) row.remove();
+            
+            // Check if table is empty and show no records message
+            const tbody = document.getElementById('salesTableBody');
+            if (tbody && tbody.children.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" class="text-center py-4">No sales records found</td></tr>';
+            }
+            
+            updateStatCards();
+            showSuccessToast(data.message);
+        } else {
+            showErrorToast(data.message || 'Failed to delete sale');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showErrorToast('An error occurred while deleting the sale: ' + error.message);
+    });
+}
+
 // Add new sale submission
-document.getElementById('newSaleForm').addEventListener('submit', function(e) {
-    e.preventDefault();
-    const form = this;
-    const submitBtn = document.getElementById('submitBtn');
-    const originalText = submitBtn.textContent;
-    clearFormErrors();
-    submitBtn.disabled = true;
-    submitBtn.textContent = 'Saving...';
-    submitBtn.classList.add('btn-loading');
+const newSaleForm = document.getElementById('newSaleForm');
+if (newSaleForm) {
+    newSaleForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const form = this;
+        const submitBtn = document.getElementById('submitBtn');
+        const originalText = submitBtn.textContent;
+        clearFormErrors();
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Saving...';
+        submitBtn.classList.add('btn-loading');
 
-    const formData = new FormData(form);
+        const formData = new FormData(form);
 
-    fetch(form.action, {
-        method: 'POST',
-        body: formData,
+        fetch(form.action, {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'Accept': 'application/json'
+            }
+        })
+        .then(response => {
+            if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
+            return response.json();
+        })
+        .then(data => {
+            if (data.success) {
+                const tbody = document.getElementById('salesTableBody');
+                const noRecordsRow = tbody.querySelector('td[colspan="8"]');
+                if (noRecordsRow) {
+                    noRecordsRow.parentElement.remove();
+                }
+                const newRow = document.createElement('tr');
+                newRow.setAttribute('data-id', data.sale.id);
+                newRow.innerHTML = `
+                    <td class="order-id">${data.sale.order_id}</td>
+                    <td class="customer"><span class="customer-icon"><i class="bi bi-person-fill"></i></span>${data.sale.customer}</td>
+                    <td class="date">${data.sale.date}</td>
+                    <td class="item">${data.sale.items} x${data.sale.amount}</td>
+                    <td class="text-success">$${parseFloat(data.sale.total).toFixed(2)}</td>
+                    <td class="payment">${data.sale.payment}</td>
+                    <td>${getStatusBadgeHtml(data.sale.status)}</td>
+                    <td class="text-end">
+                        <i class="bi bi-eye text-info me-2" style="cursor: pointer;" title="View Details"></i>
+                        <i class="bi bi-trash text-danger me-2" style="cursor: pointer;" title="Delete" onclick="deleteSale(${data.sale.id})"></i>
+                        <i class="bi bi-printer-fill printer-icon" style="cursor: pointer;" title="Print"></i>
+                    </td>
+                `;
+                tbody.insertBefore(newRow, tbody.firstChild);
+
+                // Add event listeners to new row
+                newRow.querySelector('.bi-eye').addEventListener('click', function() {
+                    viewSaleDetails(data.sale.id);
+                });
+                
+                newRow.querySelector('.printer-icon').addEventListener('click', function() {
+                    printSale(data.sale.id);
+                });
+
+                updateStatCards();
+                bootstrap.Modal.getInstance(document.getElementById('addItemModal')).hide();
+                form.reset();
+                showSuccessToast(data.message);
+            } else {
+                showErrorToast(data.message || 'Failed to save sale');
+                if (data.errors) {
+                    displayFormErrors(data.errors);
+                }
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showErrorToast(error.message || 'An error occurred while saving the sale');
+        })
+        .finally(() => {
+            submitBtn.disabled = false;
+            submitBtn.textContent = originalText;
+            submitBtn.classList.remove('btn-loading');
+        });
+    });
+}
+
+// Print sale function
+function printSale(id) {
+    fetch(`{{ route('superadmin.sales.show', '') }}/${id}`, {
+        method: 'GET',
         headers: {
             'Accept': 'application/json'
         }
@@ -1148,52 +1283,51 @@ document.getElementById('newSaleForm').addEventListener('submit', function(e) {
     })
     .then(data => {
         if (data.success) {
-            const tbody = document.getElementById('salesTableBody');
-            const noRecordsRow = tbody.querySelector('td[colspan="8"]');
-            if (noRecordsRow) {
-                noRecordsRow.parentElement.remove();
-            }
-            const newRow = document.createElement('tr');
-            newRow.setAttribute('data-id', data.sale.id);
-            newRow.innerHTML = `
-                <td class="order-id">${data.sale.order_id}</td>
-                <td class="customer"><span class="customer-icon"><i class="bi bi-person-fill"></i></span>${data.sale.customer}</td>
-                <td class="date">${data.sale.date}</td>
-                <td class="item">${data.sale.items} x${data.sale.amount}</td>
-                <td class="text-success">$${parseFloat(data.sale.total).toFixed(2)}</td>
-                <td class="payment">${data.sale.payment}</td>
-                <td>${getStatusBadgeHtml(data.sale.status)}</td>
-                <td class="text-end">
-                    <i class="bi bi-eye text-info me-2" style="cursor: pointer;" title="View Details"></i>
-                    <i class="bi bi-trash text-danger me-2" style="cursor: pointer;" title="Delete" onclick="deleteSale(${data.sale.id})"></i>
-                    <i class="bi bi-printer-fill printer-icon" style="cursor: pointer;" title="Print"></i>
-                </td>
-            `;
-            tbody.insertBefore(newRow, tbody.firstChild);
-
-            updateStatCards();
-            bootstrap.Modal.getInstance(document.getElementById('addItemModal')).hide();
-            form.reset();
-            showSuccessToast(data.message);
+            const sale = data.sale;
+            const printWindow = window.open('', '', 'height=700,width=900');
+            printWindow.document.write(`
+                <html>
+                <head>
+                    <title>Sale Details - ${sale.order_id}</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; margin: 40px; color: #333; }
+                        h2 { text-align: center; color: #1a2035; }
+                        .details { width: 100%; border-collapse: collapse; margin-top: 20px; }
+                        .details th, .details td { border: 1px solid #ddd; padding: 12px 15px; text-align: left; }
+                        .details th { background-color: #1a2035; color: white; }
+                        .details tr:nth-child(even) { background-color: #f9f9f9; }
+                        .total { font-weight: bold; color: #28a745; }
+                        .footer { margin-top: 30px; text-align: center; font-size: 0.9em; color: #777; }
+                    </style>
+                </head>
+                <body>
+                    <h2>Sale Details</h2>
+                    <table class="details">
+                        <tr><th>Order ID</th><td>${sale.order_id}</td></tr>
+                        <tr><th>Customer</th><td>${sale.customer}</td></tr>
+                        <tr><th>Date</th><td>${sale.date}</td></tr>
+                        <tr><th>Items</th><td>${sale.items} x${sale.amount}</td></tr>
+                        <tr><th>Amount</th><td>${sale.amount}</td></tr>
+                        <tr><th>Total</th><td class="total">$${sale.total}</td></tr>
+                        <tr><th>Payment</th><td>${sale.payment}</td></tr>
+                        <tr><th>Status</th><td>${sale.status}</td></tr>
+                    </table>
+                    <div class="footer">Generated by Luxury Gems Sales System</div>
+                </body>
+                </html>
+            `);
+            printWindow.document.close();
+            printWindow.focus();
+            printWindow.print();
         } else {
-            showErrorToast(data.message || 'Failed to save sale');
-            if (data.errors) {
-                displayFormErrors(data.errors);
-            }
+            showErrorToast(data.message || 'Failed to load sale details for printing');
         }
     })
     .catch(error => {
-        console.error('Error:', error);
-        showErrorToast(error.message || 'An error occurred while saving the sale');
-    })
-    .finally(() => {
-        submitBtn.disabled = false;
-        submitBtn.textContent = originalText;
-        submitBtn.classList.remove('btn-loading');
+        console.error('Print error:', error);
+        showErrorToast('Failed to load sale details for printing: ' + error.message);
     });
-});
-
-
+}
 
 // Export sales
 function exportSales() {
@@ -1238,62 +1372,7 @@ document.addEventListener('DOMContentLoaded', function() {
     document.querySelectorAll('.printer-icon').forEach(icon => {
         icon.addEventListener('click', function() {
             const saleId = this.closest('tr').getAttribute('data-id');
-            fetch(`{{ route('superadmin.sales.show', '') }}/${saleId}`, {
-                method: 'GET',
-                headers: {
-                    'Accept': 'application/json'
-                }
-            })
-            .then(response => {
-                if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
-                return response.json();
-            })
-            .then(data => {
-                if (data.success) {
-                    const sale = data.sale;
-                    const printWindow = window.open('', '', 'height=700,width=900');
-                    printWindow.document.write(`
-                        <html>
-                        <head>
-                            <title>Sale Details - ${sale.order_id}</title>
-                            <style>
-                                body { font-family: Arial, sans-serif; margin: 40px; color: #333; }
-                                h2 { text-align: center; color: #1a2035; }
-                                .details { width: 100%; border-collapse: collapse; margin-top: 20px; }
-                                .details th, .details td { border: 1px solid #ddd; padding: 12px 15px; text-align: left; }
-                                .details th { background-color: #1a2035; color: white; }
-                                .details tr:nth-child(even) { background-color: #f9f9f9; }
-                                .total { font-weight: bold; color: #28a745; }
-                                .footer { margin-top: 30px; text-align: center; font-size: 0.9em; color: #777; }
-                            </style>
-                        </head>
-                        <body>
-                            <h2>Sale Details</h2>
-                            <table class="details">
-                                <tr><th>Order ID</th><td>${sale.order_id}</td></tr>
-                                <tr><th>Customer</th><td>${sale.customer}</td></tr>
-                                <tr><th>Date</th><td>${sale.date}</td></tr>
-                                <tr><th>Items</th><td>${sale.items} x${sale.amount}</td></tr>
-                                <tr><th>Amount</th><td>${sale.amount}</td></tr>
-                                <tr><th>Total</th><td class="total">$${sale.total}</td></tr>
-                                <tr><th>Payment</th><td>${sale.payment}</td></tr>
-                                <tr><th>Status</th><td>${sale.status}</td></tr>
-                            </table>
-                            <div class="footer">Generated by Luxury Gems Sales System</div>
-                        </body>
-                        </html>
-                    `);
-                    printWindow.document.close();
-                    printWindow.focus();
-                    printWindow.print();
-                } else {
-                    showErrorToast(data.message || 'Failed to load sale details for printing');
-                }
-            })
-            .catch(error => {
-                console.error('Print error:', error);
-                showErrorToast('Failed to load sale details for printing: ' + error.message);
-            });
+            printSale(saleId);
         });
     });
 
@@ -1301,84 +1380,107 @@ document.addEventListener('DOMContentLoaded', function() {
     const searchInput = document.getElementById('orderSearch');
     const mobileSearchInput = document.getElementById('mobileOrderSearch');
     const table = document.querySelector('.table tbody');
-    const rows = table.querySelectorAll('tr');
+    
+    if (table) {
+        const rows = table.querySelectorAll('tr');
 
-    [searchInput, mobileSearchInput].forEach(input => {
-        if (input) {
-            input.addEventListener('keyup', function() {
-                const query = this.value.toLowerCase();
-                rows.forEach(row => {
-                    const orderId = row.querySelector('.order-id')?.textContent.toLowerCase() || '';
-                    const customer = row.querySelector('.customer')?.textContent.toLowerCase() || '';
-                    const date = row.querySelector('.date')?.textContent.toLowerCase() || '';
-                    const item = row.querySelector('.item')?.textContent.toLowerCase() || '';
-                    const total = row.querySelector('.text-success')?.textContent.toLowerCase() || '';
-                    const payment = row.querySelector('.payment')?.textContent.toLowerCase() || '';
-                    const status = row.querySelector('td:nth-child(7)')?.textContent.toLowerCase() || '';
+        [searchInput, mobileSearchInput].forEach(input => {
+            if (input) {
+                input.addEventListener('keyup', function() {
+                    const query = this.value.toLowerCase();
+                    rows.forEach(row => {
+                        const orderId = row.querySelector('.order-id')?.textContent.toLowerCase() || '';
+                        const customer = row.querySelector('.customer')?.textContent.toLowerCase() || '';
+                        const date = row.querySelector('.date')?.textContent.toLowerCase() || '';
+                        const item = row.querySelector('.item')?.textContent.toLowerCase() || '';
+                        const total = row.querySelector('.text-success')?.textContent.toLowerCase() || '';
+                        const payment = row.querySelector('.payment')?.textContent.toLowerCase() || '';
+                        const status = row.querySelector('td:nth-child(7)')?.textContent.toLowerCase() || '';
 
-                    if (
-                        orderId.includes(query) ||
-                        customer.includes(query) ||
-                        date.includes(query) ||
-                        item.includes(query) ||
-                        total.includes(query) ||
-                        payment.includes(query) ||
-                        status.includes(query)
-                    ) {
-                        row.style.display = '';
-                    } else {
-                        row.style.display = 'none';
-                    }
+                        if (
+                            orderId.includes(query) ||
+                            customer.includes(query) ||
+                            date.includes(query) ||
+                            item.includes(query) ||
+                            total.includes(query) ||
+                            payment.includes(query) ||
+                            status.includes(query)
+                        ) {
+                            row.style.display = '';
+                        } else {
+                            row.style.display = 'none';
+                        }
+                    });
                 });
-            });
-        }
-    });
+            }
+        });
+    }
 
-// Monthly Revenue Chart
-const monthlyRevenueCtx = document.getElementById('monthlyRevenueChart').getContext('2d');
-new Chart(monthlyRevenueCtx, {
-    type: 'line',
-    data: {
-        
-        datasets: [{
-            label: 'Revenue',
-           
-            backgroundColor: 'rgba(255, 255, 0, 0.2)',
-            borderColor: 'yellow',
-            borderWidth: 2,
-            tension: 0.4,
-            fill: true,
-            pointBackgroundColor: 'yellow',
-            pointRadius: 5
-        }]
-    },
-    options: {
-        responsive: true,
-        plugins: { legend: { display: false } },
-        scales: {
-            x: { ticks: { color: 'white' }, grid: { color: '#333' } },
-            y: { ticks: { color: 'white' }, grid: { color: '#333' } }
-        }
+    // Monthly Revenue Chart - Fixed with sample data
+    const monthlyRevenueCtx = document.getElementById('monthlyRevenueChart');
+    if (monthlyRevenueCtx) {
+        new Chart(monthlyRevenueCtx.getContext('2d'), {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                datasets: [{
+                    label: 'Revenue',
+                    data: [12000, 19000, 15000, 25000, 22000, 30000, 28000, 35000, 32000, 40000, 38000, 45000],
+                    backgroundColor: 'rgba(255, 255, 0, 0.2)',
+                    borderColor: 'yellow',
+                    borderWidth: 2,
+                    tension: 0.4,
+                    fill: true,
+                    pointBackgroundColor: 'yellow',
+                    pointRadius: 5
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { 
+                    legend: { 
+                        display: false 
+                    } 
+                },
+                scales: {
+                    x: { 
+                        ticks: { color: 'white' }, 
+                        grid: { color: '#333' } 
+                    },
+                    y: { 
+                        ticks: { color: 'white' }, 
+                        grid: { color: '#333' } 
+                    }
+                }
+            }
+        });
+    }
+
+    // Reset form when modal is closed
+    const addItemModal = document.getElementById('addItemModal');
+    if (addItemModal) {
+        addItemModal.addEventListener('hidden.bs.modal', function() {
+            const form = document.getElementById('newSaleForm');
+            if (form) {
+                form.reset();
+                form.action = '{{ route("superadmin.sales.store") }}';
+                form.method = 'POST';
+                form.querySelector('input[name="_method"]')?.remove();
+                clearFormErrors();
+                
+                const dateInput = document.getElementById('date');
+                if (dateInput) {
+                    dateInput.value = new Date().toISOString().split('T')[0];
+                }
+            }
+            
+            const modalTitle = document.querySelector('#addItemModal .modal-title');
+            if (modalTitle) {
+                modalTitle.textContent = 'Add New Sale';
+            }
+        });
     }
 });
-
-
-// Reset form when modal is closed
-document.getElementById('addItemModal').addEventListener('hidden.bs.modal', function() {
-    const form = document.getElementById('newSaleForm');
-    form.reset();
-    form.action = '{{ route("superadmin.sales.store") }}';
-    form.method = 'POST';
-    form.querySelector('input[name="_method"]')?.remove();
-    document.querySelector('#addItemModal .modal-title').textContent = 'Add New Sale';
-    clearFormErrors();
-    const dateInput = document.getElementById('date');
-    if (dateInput) {
-        dateInput.value = new Date().toISOString().split('T')[0];
-    }
-});
-
-
 </script>
 </body>
 </html>
