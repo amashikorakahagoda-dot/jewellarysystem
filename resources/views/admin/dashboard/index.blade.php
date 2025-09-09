@@ -6,6 +6,9 @@
 <title>Luxury Gems - Admin Dashboard</title>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+
 <style>
 :root {
     --sidebar-width: 240px;
@@ -657,7 +660,8 @@ body {
             <div class="d-flex justify-content-between align-items-center mb-2">
                 <h6 class="card-title m-0 text-white">Recent Sales</h6>
                 <div class="d-flex gap-2">
-                   <button class="btn btn-sm btn-filter" id="filterSalesBtn">View All</button>
+                 <button class="btn btn-sm btn-filter" id="filterSalesBtn">View All</button>
+
                 </div>
             </div>
             <!-- Horizontal line under the button -->
@@ -665,98 +669,139 @@ body {
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-hover mb-0">
-                    <thead>
-                        <tr class="text-white">
-                            <th>Item</th>
-                            <th class="d-none d-sm-table-cell">Customer</th>
-                            <th class="d-none d-md-table-cell">Date</th>
-                            <th class="text-end">Amount</th>
-                            <th class="text-end">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody id="salesTableBody">
-                        <!-- Sales data will be populated here -->
-                    </tbody>
-                </table>
-            </div>
+                <table class="table table-hover align-middle text-white mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Items</th>
+                                    <th>Customer</th>
+                                     <th>Date</th>
+                                    <th>Amount</th>
+                                   
+                                </tr>
+                            </thead>
+                            <tbody id="salesTableBody">
+                                @forelse($sales as $sale)
+                                    <tr data-id="{{ $sale->id }}">
+                                        <td class="item">{{ $sale->items }}</td>
+                                        <td class="customer">{{ $sale->customer }}</td>
+                                        <td class="date">{{ $sale->date ? $sale->date->format('Y-m-d') : 'N/A' }}</td>
+                                        <td class="text-success">${{ number_format($sale->total, 2) }}</td>
+                              
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="8" class="text-center text-muted py-4">
+                                            <i class="bi bi-inbox fs-3 d-block mb-2"></i>
+                                            No sales records found
+                                        </td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                     </div>
+                    </div>
+                     </div>
+                   </div>
+
+   <!-- Alerts & Events -->
+<div class="col-lg-4">
+    <!-- Low Stock Alerts -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h6 class="card-title m-0" style="color:#fff; border-bottom: 1px solid #444; padding-bottom: 10px;">
+                Low Stock Alerts
+            </h6>
         </div>
+        <div class="card-body p-3">
+            @forelse($lowStockItems->take(3) as $item) <!-- only top 3 -->
+                @php
+                    $bgColor = $item->stock <= 2 ? '#330000' : '#332600';
+                    $iconBg = $item->stock <= 2 ? '#dc3545' : '#ffc107';
+                    $iconColor = $item->stock <= 2 ? '#fff' : '#000';
+                    $maxStock = 5;
+                @endphp
+                <div class="alert-item mb-3 p-2 rounded" style="background-color: {{ $bgColor }}; display:flex; gap:10px; align-items:center;">
+                    <div class="alert-icon rounded-circle d-flex align-items-center justify-content-center" style="width:35px; height:35px; background-color: {{ $iconBg }}; color: {{ $iconColor }};">
+                        <i class="bi bi-exclamation-lg"></i>
+                    </div>
+                    <div class="alert-info">
+                        <div class="alert-title" style="font-weight:600; color:#fff;">{{ $item->item_name }}</div>
+                        <div class="alert-desc" style="color:#fff;">Quantity: {{ $item->stock }} / {{ $maxStock }}</div>
+                    </div>
+                </div>
+            @empty
+                <div class="text-center text-success">No low stock items!</div>
+            @endforelse
+
+            @if($lowStockItems->count() > 3)
+                <div class="text-center text-warning fw-bold mt-2" style="cursor:pointer;" onclick="showMoreAlerts()">
+                    +{{ $lowStockItems->count() - 3 }} more...
+                </div>
+            @endif
+
+            <a href="{{ route('admin.inventory.index') }}" class="d-block text-center text-warning fw-bold mt-2" style="text-decoration: none; padding: 10px 0;">
+                View All Inventory
+            </a>
+        </div>
+    </div>
+
+
+
+                <!-- Upcoming Events -->
+<div class="card">
+    <div class="card-header" style="background-color:#000; color:#fff; display:flex; align-items:center; justify-content:space-between;">
+        <h6 class="card-title m-0">Upcoming Events</h6>
+         <!-- Add Event Button with Icon -->
+  <div class="d-flex align-items-center">
+    <!-- Add Event Icon -->
+    <a href="{{ route('admin.dashboard.events.create') }}" 
+       class="add-event-btn d-flex align-items-center justify-content-center me-1"
+       style="color:#ffc107; font-size:24px; text-decoration:none; padding:8px;">
+        <i class="bi bi-plus-circle"></i>
+    </a>
+
+    <!-- Calendar Icon -->
+    <i class="bi bi-calendar-event fs-5" style="color: #ffc107;"></i>
+</div>
+</div>
+    <div class="card-body p-3">
+        <!-- Line under title -->
+        <div style="height:0.5px; background-color:#444; margin-bottom:15px;"></div>
+
+        <!-- Event Items -->
+        @forelse($upcomingEvents as $index => $event)
+            @php
+                // Different color schemes for variety
+                $colors = [
+                    ['bg' => 'rgba(90, 50, 163, 0.3)', 'border' => '#5a32a3'],
+                    ['bg' => 'rgba(0, 98, 204, 0.3)', 'border' => '#0062cc'],
+                    ['bg' => 'rgba(107, 62, 31, 0.3)', 'border' => '#6b3e1f'],
+                ];
+                $color = $colors[$index % count($colors)];
+            @endphp
+
+            <div class="event-item mb-3 p-3 rounded"
+                 style="background-color: {{ $color['bg'] }}; color:#fff; border: 2px solid {{ $color['border'] }};">
+                <div class="event-date fw-bold">
+                    {{ \Carbon\Carbon::parse($event->date)->format('M d, Y') }}
+                    @if($event->time)
+                        - {{ \Carbon\Carbon::parse($event->time)->format('g:i A') }}
+                    @endif
+                </div>
+                <div class="event-title fw-semibold">{{ $event->title }}</div>
+            </div>
+        @empty
+            <p class="text-center text-muted">No upcoming events</p>
+        @endforelse
+
+        <!-- View Calendar Button -->
+        <a href="{{ route('admin.dashboard.events') }}" class="view-calendar-btn d-block text-center fw-bold mt-2"
+           style="text-decoration:none; color:#ffc107; padding:10px 0;">
+            View Calendar
+        </a>
     </div>
 </div>
 
-            <!-- Alerts & Events -->
-            <div class="col-lg-4">
-                <!-- Low Stock Alerts -->
-                <div class="card mb-4">
-                    <div class="card-header">
-                        <h6 class="card-title m-0" style="color:#fff; border-bottom: 1px solid #444; padding-bottom: 10px;">Low Stock Alerts</h6>
-                    </div>
-                    <div class="card-body p-3">
-                        <!-- Alert Items -->
-                        <div class="alert-item mb-3 p-2 rounded" style="background-color:#330000; display:flex; gap:10px; align-items:center;">
-                            <div class="alert-icon rounded-circle d-flex align-items-center justify-content-center" style="width:35px; height:35px; background-color:#dc3545; color:#fff;">
-                                <i class="bi bi-exclamation-lg"></i>
-                            </div>
-                             <div class="alert-info">
-                                <div class="alert-title" style="font-weight:600; color:#fff;">Diamond Studs 1ct</div>
-                                <div class="alert-desc" style="color: #fff;">Quantity: 2 / 5</div>
-                            </div>
-                        </div>
-                        <div class="alert-item mb-3 p-2 rounded" style="background-color:#332600; display:flex; gap:10px; align-items:center;">
-                            <div class="alert-icon rounded-circle d-flex align-items-center justify-content-center" style="width:35px; height:35px; background-color:#ffc107; color:#000;">
-                                <i class="bi bi-exclamation-lg"></i>
-                            </div>
-                            <div class="alert-info">
-                                <div class="alert-title" style="font-weight:600; color:#fff;">18K Gold Chain 20"</div>
-                                <div class="alert-desc" style="color: #fff;">Quantity: 3 / 5</div>
-                            </div>
-                        </div>
-                        <div class="alert-item mb-3 p-2 rounded" style="background-color:#330000; display:flex; gap:10px; align-items:center;">
-                            <div class="alert-icon rounded-circle d-flex align-items-center justify-content-center" style="width:35px; height:35px; background-color:#dc3545; color:#fff;">
-                                <i class="bi bi-exclamation-lg"></i>
-                            </div>
-                            <div class="alert-info">
-                                <div class="alert-title" style="font-weight:600; color:#fff;">Emerald Pendant</div>
-                                <div class="alert-desc" style="color: #fff;">Quantity: 1 / 3</div>
-                            </div>
-                        </div>
-                        <a href="#" class="d-block text-center text-warning fw-bold mt-2" style="text-decoration: none; padding: 10px 0;">
-                            View All Inventory
-                        </a>
-                    </div>
-                </div>
-
-                <!-- Upcoming Events -->
-                <div class="card">
-                    <div class="card-header" style="background-color:#000; color:#fff; display:flex; align-items:center; justify-content:space-between;">
-                        <h6 class="card-title m-0">Upcoming Events</h6>
-                        <i class="bi bi-calendar-event fs-5"></i>
-                    </div>
-                    <div class="card-body p-3">
-                        <!-- Line under title -->
-                        <div style="height:0.5px; background-color:#444; margin-bottom:15px;"></div>
-
-                        <!-- Event Items -->
-                       <div class="event-item mb-3 p-3 rounded" style="background-color: rgba(90, 50, 163, 0.3); color:#fff; border: 2px solid #5a32a3;">
-                       <div class="event-date fw-bold">May 15, 2023 - 9:00 AM</div>
-                       <div class="event-title fw-semibold">Inventory Audit</div>
-                       </div>
-
-                      <div class="event-item mb-3 p-3 rounded" style="background-color: rgba(0, 98, 204, 0.3); color:#fff; border: 2px solid #0062cc;">
-                     <div class="event-date fw-bold">May 20, 2023 - 10:00 AM</div>
-                     <div class="event-title fw-semibold">New Collection Launch</div>
-                     </div>
-
-                      <div class="event-item mb-3 p-3 rounded" style="background-color: rgba(107, 62, 31, 0.3); color:#fff; border: 2px solid #6b3e1f;">
-                      <div class="event-date fw-bold">May 22, 2023 - 2:00 PM</div>
-                      <div class="event-title fw-semibold">Staff Meeting</div>
-                      </div>
-
-                        <!-- View Calendar Button -->
-                        <a href="#" class="view-calendar-btn d-block text-center fw-bold mt-2" style="text-decoration:none; color:#ffc107; padding:10px 0;">
-                            View Calendar
-                        </a>
-                    </div>
                 </div>
             </div>
         </div>
@@ -803,351 +848,192 @@ body {
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     
 <script>
-// Database simulation for sales records
-let salesDatabase = [
-    { id: 1, item: "Diamond Engagement Ring", customer: "Emma Johnson", date: "2023-05-01", amount: 2499 },
-    { id: 2, item: "Gold Chain Necklace", customer: "Michael Smith", date: "2023-04-30", amount: 889 },
-    { id: 3, item: "Sapphire Earrings", customer: "Sophia Williams", date: "2023-04-29", amount: 1250 },
-    { id: 4, item: "Pearl Bracelet", customer: "James Brown", date: "2023-04-28", amount: 850 },
-    { id: 5, item: "Silver Watch", customer: "Olivia Davis", date: "2023-04-27", amount: 1190 },
-    { id: 6, item: "Ruby Ring", customer: "William Taylor", date: "2023-04-26", amount: 1750 },
-    { id: 7, item: "Emerald Pendant", customer: "Ava Martinez", date: "2023-04-25", amount: 950 },
-    { id: 8, item: "Diamond Tennis Bracelet", customer: "Benjamin Anderson", date: "2023-04-24", amount: 3200 },
-    { id: 9, item: "Gold Hoop Earrings", customer: "Charlotte Thomas", date: "2023-04-23", amount: 750 },
-    { id: 10, item: "Platinum Wedding Band", customer: "Henry Jackson", date: "2023-04-22", amount: 1500 }
-];
-
-// DOM Elements
-const salesTableBody = document.getElementById('salesTableBody');
-const addSaleBtn = document.getElementById('addSaleBtn');
-const saveSaleBtn = document.getElementById('saveSaleBtn');
-const refreshSalesBtn = document.getElementById('refreshSalesBtn');
-const monthlySalesElement = document.getElementById('monthlySales');
-const sidebar = document.getElementById('sidebar');
-const sidebarOverlay = document.getElementById('sidebarOverlay');
-const sidebarToggle = document.getElementById('sidebarToggle');
-
-// Initialize the dashboard
 document.addEventListener('DOMContentLoaded', function() {
-    // Initialize sales table
-    renderSalesTable();
-    
-    // Calculate and display monthly sales
-    updateMonthlySales();
-    
-    // Initialize modal
-    const addSaleModal = new bootstrap.Modal(document.getElementById('addSaleModal'));
-    
-    // Mobile sidebar event listeners
-    sidebarToggle.addEventListener('click', function() {
-        sidebar.classList.toggle('active');
-        sidebarOverlay.classList.toggle('active');
-        document.body.classList.toggle('sidebar-open');
-    });
-    
-    // Close sidebar when overlay is clicked
-    sidebarOverlay.addEventListener('click', function() {
-        sidebar.classList.remove('active');
-        sidebarOverlay.classList.remove('active');
-        document.body.classList.remove('sidebar-open');
-    });
-    
-    // Close sidebar when nav link is clicked on mobile
-    document.querySelectorAll('.sidebar .nav-link').forEach(link => {
-        link.addEventListener('click', function() {
-            if (window.innerWidth <= 768) {
-                sidebar.classList.remove('active');
-                sidebarOverlay.classList.remove('active');
-                document.body.classList.remove('sidebar-open');
-            }
+    const salesTableBody = document.getElementById('salesTableBody');
+    const filterSalesBtn = document.getElementById('filterSalesBtn');
+    const MAX_VISIBLE_ROWS = 5;
+    let showAllSales = false;
+
+    // Keep all sales in JS array
+    let salesData = [];
+
+    // Load initial sales from Blade (if using Laravel)
+    @foreach($sales as $sale)
+        salesData.push({
+            id: {{ $sale->id }},
+            items: "{{ $sale->items }}",
+            customer: "{{ $sale->customer }}",
+            date: "{{ $sale->date ? $sale->date->format('Y-m-d') : 'N/A' }}",
+            amount: "{{ $sale->total }}"
         });
-    });
-    
-    // Handle window resize
-    window.addEventListener('resize', function() {
-        if (window.innerWidth > 768) {
-            sidebar.classList.remove('active');
-            sidebarOverlay.classList.remove('active');
-            document.body.classList.remove('sidebar-open');
+    @endforeach
+
+    // Function to render all sales
+    function renderSalesTable() {
+        salesTableBody.innerHTML = '';
+        let rowsToShow = showAllSales ? salesData.length : MAX_VISIBLE_ROWS;
+        for (let i = 0; i < salesData.length; i++) {
+            const sale = salesData[i];
+            const row = document.createElement('tr');
+            row.setAttribute('data-id', sale.id);
+            row.innerHTML = `
+                <td class="item">${sale.items}</td>
+                <td class="customer">${sale.customer}</td>
+                <td class="date">${sale.date}</td>
+                <td class="text-success">$${Number(sale.amount).toFixed(2)}</td>
+            `;
+            salesTableBody.appendChild(row);
         }
-    });
-    
-    // Event listeners for sale management
-    if (addSaleBtn) {
-        addSaleBtn.addEventListener('click', function() {
-            // Reset form
-            document.getElementById('addSaleForm').reset();
-            // Set today's date as default
-            const today = new Date().toISOString().split('T')[0];
-            document.getElementById('saleDate').value = today;
-            // Show modal
-            addSaleModal.show();
-        });
+
+        updateVisibleRows();
     }
-    
-    saveSaleBtn.addEventListener('click', function() {
-        addSale();
-        addSaleModal.hide();
-    });
-    
-    if (refreshSalesBtn) {
-        refreshSalesBtn.addEventListener('click', function() {
-            renderSalesTable();
-            updateMonthlySales();
-        });
-    }
-    
-    // Add active class to nav items
-    document.querySelectorAll('.nav-link').forEach(link => {
-        link.addEventListener('click', function(e) {
-            if (!this.classList.contains('sidebar-logout')) {
-                e.preventDefault();
-                document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
-                this.classList.add('active');
+
+    // Limit visible rows to MAX_VISIBLE_ROWS when showAllSales is false
+    function updateVisibleRows() {
+        const rows = Array.from(salesTableBody.querySelectorAll('tr'));
+        rows.forEach((row, index) => {
+            if (!showAllSales && index >= MAX_VISIBLE_ROWS) {
+                row.style.display = 'none';
+            } else {
+                row.style.display = '';
             }
         });
-    });
-});
+    }
 
-// Function to render sales table
-function renderSalesTable() {
-    // Clear existing table rows
-    salesTableBody.innerHTML = '';
-    
-    // Sort sales by date (newest first)
-    const sortedSales = [...salesDatabase].sort((a, b) => 
-        new Date(b.date) - new Date(a.date)
-    );
-    
-    // Add sales to table
-    sortedSales.forEach(sale => {
-        const row = document.createElement('tr');
-        
-        // Format date for display
-        const formattedDate = new Date(sale.date).toLocaleDateString('en-US', {
-            year: 'numeric',
-            month: 'short',
-            day: 'numeric'
-        });
-        
-        // Format currency
-        const formattedAmount = new Intl.NumberFormat('en-US', {
-            style: 'currency',
-            currency: 'USD'
-        }).format(sale.amount);
-        
-        row.innerHTML = `
-            <td>${sale.item}</td>
-            <td class="d-none d-sm-table-cell">${sale.customer}</td>
-            <td class="d-none d-md-table-cell">${formattedDate}</td>
-            <td class="text-end">${formattedAmount}</td>
-            <td class="text-end">
-                <button class="btn btn-sm btn-outline-warning me-1 edit-sale" data-id="${sale.id}" title="Edit">
-                    <i class="bi bi-pencil"></i>
-                </button>
-                <button class="btn btn-sm btn-outline-danger delete-sale" data-id="${sale.id}" title="Delete">
-                    <i class="bi bi-trash"></i>
-                </button>
-            </td>
-        `;
-        
-        salesTableBody.appendChild(row);
+    // Toggle View All / Show Less
+    filterSalesBtn.addEventListener('click', function() {
+        showAllSales = !showAllSales;
+        filterSalesBtn.textContent = showAllSales ? 'Show Less' : 'View All';
+        updateVisibleRows();
     });
-    
-    // Add event listeners for delete buttons
-    document.querySelectorAll('.delete-sale').forEach(button => {
-        button.addEventListener('click', function() {
-            const saleId = parseInt(this.getAttribute('data-id'));
-            deleteSale(saleId);
-        });
-    });
-    
-    // Add event listeners for edit buttons
-    document.querySelectorAll('.edit-sale').forEach(button => {
-        button.addEventListener('click', function() {
-            const saleId = parseInt(this.getAttribute('data-id'));
-            editSale(saleId);
-        });
-    });
-}
 
-// Function to add a new sale
-function addSale() {
-    const item = document.getElementById('saleItem').value;
-    const customer = document.getElementById('saleCustomer').value;
-    const date = document.getElementById('saleDate').value;
-    const amount = parseFloat(document.getElementById('saleAmount').value);
-    
-    if (item && customer && date && !isNaN(amount)) {
-        // Create new sale object
-        const newSale = {
-            id: salesDatabase.length > 0 ? Math.max(...salesDatabase.map(s => s.id)) + 1 : 1,
-            item: item,
-            customer: customer,
-            date: date,
-            amount: amount
+    // Save new sale
+    document.getElementById('saveSaleBtn').addEventListener('click', function() {
+        const items = document.getElementById('saleItem').value;
+        const customer = document.getElementById('saleCustomer').value;
+        const date = document.getElementById('saleDate').value;
+        const amount = document.getElementById('saleAmount').value;
+
+        if (!items || !customer || !date || !amount) {
+            alert('Please fill all fields!');
+            return;
+        }
+
+        const sale = {
+            id: Date.now(), // temporary ID
+            items,
+            customer,
+            date,
+            amount
         };
-        
-        // Add to database
-        salesDatabase.push(newSale);
-        
-        // Update table
+
+        // Add to top of sales array
+        salesData.unshift(sale);
+
+        // Re-render table
         renderSalesTable();
-        updateMonthlySales();
-        
-        // Show success message
+
+        // Clear form
+        document.getElementById('addSaleForm').reset();
+
+        // Close modal
+        const modal = bootstrap.Modal.getInstance(document.getElementById('addSaleModal'));
+        if (modal) modal.hide();
+
         showToast('Sale added successfully!', 'success');
-    }
-}
+    });
 
-// Function to delete a sale
-function deleteSale(id) {
-    if (confirm('Are you sure you want to delete this sale record?')) {
-        // Remove from database
-        salesDatabase = salesDatabase.filter(sale => sale.id !== id);
-        
-        // Update table
-        renderSalesTable();
-        updateMonthlySales();
-        
-        // Show success message
-        showToast('Sale deleted successfully!', 'success');
-    }
-}
+    // Toast notifications
+    function showToast(message, type) {
+        let toastContainer = document.getElementById('toast-container');
+        if (!toastContainer) {
+            toastContainer = document.createElement('div');
+            toastContainer.id = 'toast-container';
+            toastContainer.style.position = 'fixed';
+            toastContainer.style.bottom = '20px';
+            toastContainer.style.right = '20px';
+            toastContainer.style.zIndex = '2000';
+            document.body.appendChild(toastContainer);
+        }
 
-// Function to edit a sale (simplified for this example)
-function editSale(id) {
-    const sale = salesDatabase.find(s => s.id === id);
-    if (sale) {
-        // For simplicity, we'll just populate the modal with the sale data
-        document.getElementById('saleItem').value = sale.item;
-        document.getElementById('saleCustomer').value = sale.customer;
-        document.getElementById('saleDate').value = sale.date;
-        document.getElementById('saleAmount').value = sale.amount;
-        
-        // Change modal title and button
-        document.querySelector('#addSaleModal .modal-title').textContent = 'Edit Sale';
-        document.getElementById('saveSaleBtn').textContent = 'Update Sale';
-        
-        // Store the sale ID in a data attribute for later reference
-        document.getElementById('saveSaleBtn').setAttribute('data-sale-id', id);
-        
-        // Show modal
-        const addSaleModal = new bootstrap.Modal(document.getElementById('addSaleModal'));
-        addSaleModal.show();
-        
-        // Update save button behavior for edit
-        saveSaleBtn.onclick = function() {
-            updateSale(id);
-            addSaleModal.hide();
-        };
-    }
-}
+        const toast = document.createElement('div');
+        toast.className = `toast show align-items-center text-white bg-${type === 'success' ? 'success' : 'danger'} border-0`;
+        toast.style.marginBottom = '10px';
+        toast.setAttribute('role', 'alert');
+        toast.setAttribute('aria-live', 'assertive');
+        toast.setAttribute('aria-atomic', 'true');
 
-// Function to update a sale
-function updateSale(id) {
-    const item = document.getElementById('saleItem').value;
-    const customer = document.getElementById('saleCustomer').value;
-    const date = document.getElementById('saleDate').value;
-    const amount = parseFloat(document.getElementById('saleAmount').value);
-    
-    if (item && customer && date && !isNaN(amount)) {
-        // Find the sale in the database
-        const saleIndex = salesDatabase.findIndex(s => s.id === id);
-        
-        if (saleIndex !== -1) {
-            // Update the sale
-            salesDatabase[saleIndex] = {
-                id: id,
-                item: item,
-                customer: customer,
-                date: date,
-                amount: amount
-            };
-            
-            // Update table
-            renderSalesTable();
-            updateMonthlySales();
-            
-            // Show success message
-            showToast('Sale updated successfully!', 'success');
-            
-            // Reset save button behavior
-            saveSaleBtn.onclick = function() {
-                addSale();
-                document.getElementById('addSaleModal').hide();
-            };
+        toast.innerHTML = `
+            <div class="d-flex">
+                <div class="toast-body">${message}</div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+        `;
+
+        toastContainer.appendChild(toast);
+        setTimeout(() => toast.remove(), 3000);
+    }
+
+    // Initialize table on page load
+    renderSalesTable();
+});
+
+
+
+//STATE CARD
+document.addEventListener('DOMContentLoaded', function() {
+    const salesTableBody = document.getElementById('salesTableBody');
+
+    const statElements = {
+        totalCustomers: document.querySelector('.stat-card-1 .stat-value'),
+        inventoryItems: document.querySelector('.stat-card-2 .stat-value'),
+        monthlySales: document.querySelector('.stat-card-3 .stat-value'),
+        growth: document.querySelector('.stat-card-4 .stat-value'),
+    };
+
+    function updateStatsFromTable() {
+        const rows = Array.from(salesTableBody.querySelectorAll('tr'))
+            .filter(r => !r.classList.contains('no-data'));
+
+        const totalRows = rows.length;
+
+        // Make Total Customers and Inventory Items the same
+        statElements.totalCustomers.textContent = totalRows.toLocaleString();
+        statElements.inventoryItems.textContent = totalRows.toLocaleString();
+
+        // Monthly Sales
+        let totalSales = 0;
+        rows.forEach(r => {
+            const amountText = r.querySelector('td.text-success').textContent.replace('$','').replace(/,/g,'');
+            totalSales += parseFloat(amountText) || 0;
+        });
+        statElements.monthlySales.textContent = `$${totalSales.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+
+        // Growth (compare first row to last row)
+        if(rows.length >= 2) {
+            const firstAmount = parseFloat(rows[0].querySelector('td.text-success').textContent.replace('$','').replace(/,/g,''));
+            const lastAmount = parseFloat(rows[rows.length-1].querySelector('td.text-success').textContent.replace('$','').replace(/,/g,''));
+            const growth = ((firstAmount - lastAmount) / (lastAmount || 1) * 100).toFixed(2);
+            statElements.growth.textContent = `${growth >=0 ? '+' : ''}${growth}%`;
+        } else {
+            statElements.growth.textContent = '+0%';
         }
     }
-}
 
-// Function to calculate and update monthly sales
-function updateMonthlySales() {
-    const now = new Date();
-    const currentMonth = now.getMonth();
-    const currentYear = now.getFullYear();
-    
-    // Filter sales for current month
-    const monthlySales = salesDatabase.filter(sale => {
-        const saleDate = new Date(sale.date);
-        return saleDate.getMonth() === currentMonth && saleDate.getFullYear() === currentYear;
-    });
-    
-    // Calculate total sales
-    const totalSales = monthlySales.reduce((sum, sale) => sum + sale.amount, 0);
-    
-    // Update display
-    monthlySalesElement.textContent = new Intl.NumberFormat('en-US', {
-        style: 'currency',
-        currency: 'USD'
-    }).format(totalSales);
-}
+    // Initial update
+    updateStatsFromTable();
 
-// Function to show toast notifications
-function showToast(message, type) {
-    // Create toast element if it doesn't exist
-    let toastContainer = document.getElementById('toast-container');
-    if (!toastContainer) {
-        toastContainer = document.createElement('div');
-        toastContainer.id = 'toast-container';
-        toastContainer.style.position = 'fixed';
-        toastContainer.style.bottom = '20px';
-        toastContainer.style.right = '20px';
-        toastContainer.style.zIndex = '2000';
-        document.body.appendChild(toastContainer);
-    }
-    
-    // Create toast
-    const toast = document.createElement('div');
-    toast.className = `toast show align-items-center text-white bg-${type === 'success' ? 'success' : 'danger'} border-0`;
-    toast.style.marginBottom = '10px';
-    toast.setAttribute('role', 'alert');
-    toast.setAttribute('aria-live', 'assertive');
-    toast.setAttribute('aria-atomic', 'true');
-    
-    toast.innerHTML = `
-        <div class="d-flex">
-            <div class="toast-body">
-                ${message}
-            </div>
-            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
-        </div>
-    `;
-    
-    toastContainer.appendChild(toast);
-    
-    // Auto remove after 3 seconds
-    setTimeout(() => {
-        toast.remove();
-    }, 3000);
-}
-
-// Prevent body scroll when sidebar is open on mobile
-document.body.addEventListener('click', function(e) {
-    if (e.target.closest('.sidebar') && window.innerWidth <= 768) {
-        e.stopPropagation();
-    }
+    // Observe table changes
+    const observer = new MutationObserver(updateStatsFromTable);
+    observer.observe(salesTableBody, { childList: true });
 });
+
+
+ function showMoreAlerts() {
+        // Simple page reload or modal approach
+        window.location.href = "{{ route('admin.inventory.index') }}";
+    }
 </script>
+
 </body>
 </html>
