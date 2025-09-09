@@ -13,6 +13,7 @@ return new class extends Migration
             $table->unsignedBigInteger('inventory_item_id');
             $table->string('movement_type'); // 'in', 'out', 'adjustment'
             $table->integer('quantity'); // positive for in, negative for out
+            $table->string('type'); // e.g., 'in', 'out', 'sale', 'damage', etc.
             $table->integer('previous_stock');
             $table->integer('new_stock');
             $table->string('reason')->nullable(); // 'new_item', 'item_deleted', 'stock_updated', etc.

@@ -54,6 +54,10 @@ Route::prefix('password')->name('password.')->group(function () {
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
+    Route::get('/dashboard/events', [DashboardController::class, 'events'])->name('dashboard.events');
+    Route::get('/dashboard/events/create', [DashboardController::class, 'createEvent'])->name('dashboard.events.create');
+    Route::post('/dashboard/events/store', [DashboardController::class, 'storeEvent'])->name('dashboard.events.store');
+
     // Inventory Routes
     Route::get('/inventory', [InventoryController::class, 'index'])->name('inventory.index');
     Route::post('/inventory', [InventoryController::class, 'store'])->name('inventory.add');

@@ -4,45 +4,170 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use App\Models\Sale;
+use App\Models\InventoryItem;
+use App\Models\Event; // upcoming events model
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\Log;
 
 class DashboardController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        // Sample data - in a real app this would come from your database
-        $stats = [
-            'customers' => 1247,
-            'inventory' => 842,
-            'sales' => 58492,
-            'growth' => 12.5
-        ];
+        try {
+            // Existing sales query...
+            $status = $request->query('status');
+            $search = $request->query('search');
+            $dateFilter = $request->query('date_filter');
 
-        $recentSales = [
-            ['item' => 'Diamond Engagement Ring', 'customer' => 'Emma Johnson', 'date' => '2023-05-01', 'amount' => 2499],
-            ['item' => 'Gold Chain Necklace', 'customer' => 'Michael Smith', 'date' => '2023-04-30', 'amount' => 889],
-            ['item' => 'Pearl Bracelet', 'customer' => 'James Brown', 'date' => '2023-04-28', 'amount' => 850],
-            ['item' => 'Silver Watch', 'customer' => 'Olivia Davis', 'date' => '2023-04-27', 'amount' => 1190],
-            ['item' => 'Supplier Earnings', 'customer' => 'Sophia Williams', 'date' => '2023-04-29', 'amount' => 1250]
-        ];
+            $query = Sale::query();
 
-        $lowStockItems = [
-            ['name' => 'Diamond Studs 1ct', 'current' => 2, 'max' => 5],
-            ['name' => '18K Gold Chain 20"', 'current' => 3, 'max' => 5],
-            ['name' => 'Emerald Pendant', 'current' => 1, 'max' => 3]
-        ];
+            if ($status && $status !== 'All Statuses') {
+                $query->where('status', $status);
+            }
 
-        $upcomingEvents = [
-            ['title' => 'Inventory Audit', 'date' => 'May 15, 2023', 'time' => '9:00 AM'],
-            ['title' => 'New Collection Launch', 'date' => 'May 20, 2023', 'time' => '10:00 AM'],
-            ['title' => 'Staff Meeting', 'date' => 'May 22, 2023', 'time' => '2:00 PM']
-        ];
+            if ($search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('order_id', 'LIKE', "%{$search}%")
+                      ->orWhere('customer', 'LIKE', "%{$search}%")
+                      ->orWhere('items', 'LIKE', "%{$search}%");
+                });
+            }
 
-        return view('admin.dashboard.index', compact(
-        'stats', 
-        'recentSales',
-        'lowStockItems',
-        'upcomingEvents'
-    ));
+            if ($dateFilter && $dateFilter !== 'All Time') {
+                if ($dateFilter === 'Last 30 Days') {
+                    $query->where('date', '>=', now()->subDays(30));
+                } elseif ($dateFilter === 'Last 7 Days') {
+                    $query->where('date', '>=', now()->subDays(7));
+                } elseif ($dateFilter === 'Today') {
+                    $query->whereDate('date', now());
+                }
+            }
+
+            $sales = $query->get();
+
+            // Fetch low-stock items (threshold = 5)
+            $lowStockItems = InventoryItem::where('stock', '<=', 5)
+                ->orderBy('stock', 'asc')
+                ->get();
+
+            // Fetch upcoming events
+            $upcomingEvents = Event::where('date', '>=', now())
+                ->orderBy('date', 'asc')
+                ->get();
+
+            return view('admin.dashboard.index', compact('sales', 'lowStockItems', 'upcomingEvents'));
+        } catch (\Exception $e) {
+            Log::error('Error fetching dashboard data: ' . $e->getMessage());
+            return back()->with('error', 'Failed to load dashboard data');
+        }
+    }
+
+    public function store(Request $request)
+    {
+        try {
+            $validator = Validator::make($request->all(), [
+                'customer' => 'required|string|max:255',
+                'date' => 'required|date',
+                'items' => 'required|string',
+                'total' => 'required|numeric|min:0',
+                'payment' => 'required|string|in:PayPal,Credit Card,Cash',
+                'status' => 'required|string|in:Completed,Pending,Cancelled',
+            ]);
+
+            if ($validator->fails()) {
+                return response()->json([
+                    'success' => false,
+                    'errors' => $validator->errors(),
+                ], 422);
+            }
+
+            // Generate unique order_id
+            $lastSale = Sale::latest('id')->first();
+            $nextId = $lastSale ? $lastSale->id + 1 : 1;
+            $orderId = 'ORD' . str_pad($nextId, 4, '0', STR_PAD_LEFT);
+
+            $sale = Sale::create([
+                'order_id' => $orderId,
+                'customer' => $request->customer,
+                'date' => $request->date,
+                'amount' => $request->total,
+                'items' => $request->items,
+                'total' => $request->total,
+                'payment' => $request->payment,
+                'status' => $request->status,
+            ]);
+
+            return response()->json([
+                'success' => true,
+                'sale' => [
+                    'id' => $sale->id,
+                    'order_id' => $sale->order_id,
+                    'customer' => $sale->customer,
+                    'date' => $sale->date->format('Y-m-d'),
+                    'amount' => $sale->amount,
+                    'items' => $sale->items,
+                    'total' => $sale->total,
+                    'payment' => $sale->payment,
+                    'status' => $sale->status,
+                ],
+                'message' => 'Sale added successfully!',
+            ], 201);
+        } catch (\Exception $e) {
+            Log::error('Error creating sale: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to add sale',
+                'errors' => [$e->getMessage()],
+            ], 500);
+        }
+    }
+
+    public function show($id)
+    {
+        $sale = Sale::findOrFail($id);
+
+        return response()->json([
+            'id' => $sale->id,
+            'order_id' => $sale->order_id,
+            'customer' => $sale->customer,
+            'date' => $sale->date ? $sale->date->format('Y-m-d') : null,
+            'items' => $sale->items,
+            'total' => $sale->total,
+            'payment' => $sale->payment,
+            'status' => $sale->status,
+        ]);
+    }
+    public function events()
+{
+    try {
+        $events = \App\Models\Event::orderBy('date', 'asc')->get();
+        return view('admin.dashboard.events', compact('events'));
+    } catch (\Exception $e) {
+        \Log::error('Error fetching events: ' . $e->getMessage());
+        return back()->with('error', 'Failed to load events');
     }
 }
-?>
+public function createEvent()
+{
+    return view('admin.dashboard.create-event');
+}
+
+public function storeEvent(Request $request)
+{
+    $request->validate([
+        'title' => 'required|string|max:255',
+        'date' => 'required|date',
+        'time' => 'nullable|date_format:H:i',
+    ]);
+
+    \App\Models\Event::create([
+        'title' => $request->title,
+        'date' => $request->date,
+        'time' => $request->time,
+    ]);
+
+    return redirect()->route('admin.dashboard.events')->with('success', 'Event added successfully!');
+}
+
+}
