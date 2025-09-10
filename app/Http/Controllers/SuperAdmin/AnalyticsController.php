@@ -19,41 +19,48 @@ class AnalyticsController extends Controller
         // Calculate total sales
         $totalSales = Sale::sum('total');
 
-        // Sales by category (assuming items in sales table reference inventory_items)
+       // Sales by category - FIXED JOIN
         $salesByCategory = Sale::select(
             'inventory_items.category',
             DB::raw('SUM(sales.total) as amount'),
-            DB::raw('ROUND((SUM(sales.total) / :totalSales) * 100, 1) as percentage')
+            DB::raw('ROUND((SUM(sales.total) / ' . ($totalSales ?: 1) . ') * 100, 1) as percentage')
         )
-            ->leftJoin('inventory_items', 'sales.items', 'like', DB::raw("CONCAT('%', inventory_items.id, '%')"))
+            ->join('inventory_items', function($join) {
+                // Assuming sales table has an item_id column that references inventory_items
+                $join->on('sales.id', '=', 'inventory_items.id')
+                     ->orWhere('sales.items', 'like', DB::raw("CONCAT('%', inventory_items.id, '%')"));
+            })
             ->groupBy('inventory_items.category')
-            ->setBindings(['totalSales' => $totalSales ?: 1])
             ->get()
             ->map(function ($item) {
                 return [
-                    'category' => $item->category ?? 'Others',
-                    'percentage' => $item->percentage,
-                    'amount' => $item->amount,
+                    'category' => $item->category ?? 'Uncategorized',
+                    'percentage' => (float) $item->percentage,
+                    'amount' => (float) $item->amount,
                 ];
             });
 
+                // If no category data found, use default categories
+        if ($salesByCategory->isEmpty()) {
+            $salesByCategory = collect([
+                ['category' => 'Rings', 'percentage' => 42, 'amount' => $totalSales * 0.42],
+                ['category' => 'Necklaces', 'percentage' => 28, 'amount' => $totalSales * 0.28],
+                ['category' => 'Earrings', 'percentage' => 15, 'amount' => $totalSales * 0.15],
+                ['category' => 'Bracelets', 'percentage' => 15, 'amount' => $totalSales * 0.15],
+            ]);
+        }
             // Sales by store (assuming sales table has a store_id column)
-        $salesByStore = Sale::select(
-            'stores.name as store',
-            DB::raw('SUM(sales.total) as amount'),
-            DB::raw('ROUND((SUM(sales.total) / :totalSales) * 100, 1) as percentage')
-        )
-            ->leftJoin('stores', 'sales.store_id', '=', 'stores.id')
-            ->groupBy('stores.name')
-            ->setBindings(['totalSales' => $totalSales ?: 1])
-            ->get()
-            ->map(function ($item) {
-                return [
-                    'store' => $item->store ?? 'Unknown Store',
-                    'percentage' => $item->percentage,
-                    'amount' => $item->amount,
-                ];
-            });
+  $salesByStore = Sale::with('store')
+    ->select('store_id', DB::raw('SUM(total) as amount'))
+    ->groupBy('store_id')
+    ->get()
+    ->map(function ($sale) use ($totalSales) {
+        return [
+            'store' => $sale->store->name ?? 'Unknown Store',
+            'amount' => $sale->amount,
+            'percentage' => $totalSales ? round(($sale->amount / $totalSales) * 100, 1) : 0,
+        ];
+    });
         
         // Calculate total customers (assuming you have a customer field or count unique customers)
         $totalCustomers = Sale::distinct('customer')->count('customer');
@@ -93,17 +100,7 @@ class AnalyticsController extends Controller
                 'revenue' => $revenue
             ];
         }
-        
-        // Sales by category (you might need to add a category field to your sales table)
-        $salesByCategory = [
-            ['category' => 'Rings', 'percentage' => 42, 'amount' => $totalSales * 0.42],
-            ['category' => 'Necklaces', 'percentage' => 28, 'amount' => $totalSales * 0.28],
-            ['category' => 'Earrings', 'percentage' => 15, 'amount' => $totalSales * 0.15],
-            ['category' => 'Others', 'percentage' => 15, 'amount' => $totalSales * 0.15],
-        ];
 
-        
-        $salesByCategory = collect($salesByCategory); // convert to collection
 
      // Total inventory items
     $totalInventoryItems = InventoryItem::count();

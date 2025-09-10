@@ -59,7 +59,7 @@ body {
 .sidebar-menu .nav-link:hover,
 .sidebar-menu .nav-link.active {
     color: #e6b800;
-    background-color: #1a1a1a;
+    background-color: #070c17ff;
     border-left: 3px solid #e6b800;
 }
 .sidebar-menu .nav-link i { margin-right: 12px; font-size: 1.1rem; width: 24px; text-align: center; }
@@ -88,6 +88,73 @@ body {
     z-index: 999;
 }
 
+/* Notification styles */
+.notification-dropdown {
+    width: 320px;
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.notification-item {
+    padding: 12px 15px;
+    border-bottom: 1px solid #2a2a2a;
+    transition: background-color 0.2s;
+    cursor: pointer;
+}
+
+.notification-item:hover {
+    background-color: #1a1a1a;
+}
+
+.notification-item.unread {
+    background-color: rgba(241, 196, 15, 0.1);
+}
+
+.notification-title {
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 5px;
+    display: flex;
+    justify-content: space-between;
+}
+
+.notification-time {
+    font-size: 0.75rem;
+    color: #aaa;
+}
+
+.notification-content {
+    font-size: 0.9rem;
+    color: #ccc;
+}
+
+.notification-badge {
+    width: 8px;
+    height: 8px;
+    background-color: #ffc107;
+    border-radius: 50%;
+    display: inline-block;
+    margin-left: 5px;
+}
+
+.empty-notifications {
+    padding: 20px;
+    text-align: center;
+    color: #666;
+}
+
+.mark-all-read {
+    padding: 10px 15px;
+    text-align: center;
+    border-top: 1px solid #2a2a2a;
+    cursor: pointer;
+    color: #ffc107;
+    font-weight: 500;
+}
+
+.mark-all-read:hover {
+    background-color: #1a1a1a;
+}
 /* Topbar */
 .topbar {
     height: var(--topbar-height);
@@ -296,6 +363,8 @@ body {
     .topbar input {
         display: none;
     }
+    
+
     
     /* Stat cards mobile layout */
     .stat-card .card-body {
@@ -540,17 +609,31 @@ body {
 
         <div class="sidebar-menu px-2">
             <ul class="nav flex-column">
-                <li class="nav-item"><a class="nav-link active" href="#"><i class="bi bi-house me-2"></i>Dashboard</a></li>
-                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-person me-2"></i>Accounts</a></li>
-                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-box me-2"></i>Inventory</a></li>
-                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-cart me-2"></i>Sales</a></li>
+                <li class="nav-item"><a class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}" href="{{ route('admin.dashboard') }}">
+                <i class="bi bi-house me-2"></i>Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link {{ request()->routeIs('admin.customers.*') ? 'active' : '' }}" href="{{ route('admin.customers.index') }}">
+                <i class="bi bi-person me-2"></i>Accounts</a></li>
+                <li class="nav-item"><a class="nav-link {{ request()->routeIs('admin.inventory.*') ? 'active' : '' }}" href="{{ route('admin.inventory.index') }}">
+                <i class="bi bi-box me-2"></i>Inventory</a></li>
+                <li class="nav-item"><a class="nav-link {{ request()->routeIs('admin.sales.*') ? 'active' : '' }}" href="{{ route('admin.sales.index') }}">
+                <i class="bi bi-cart me-2"></i>Sales</a></li>
             </ul>
         </div>
     </div>
     <div class="px-3 mb-3">
         <div class="sidebar-divider my-2"></div>
         <ul class="nav flex-column">
-            <li class="nav-item"><a class="nav-link sidebar-logout" href="#"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+           <li class="nav-item">
+    <a class="nav-link sidebar-logout" href="{{ route('logout') }}"
+       onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+       <i class="bi bi-box-arrow-right me-2"></i>Logout
+    </a>
+
+    <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
+        @csrf
+    </form>
+</li>
+
         </ul>
     </div>
 </div>
@@ -563,38 +646,59 @@ body {
         <h5 class="mb-0 text-white d-lg-none">Dashboard</h5>
     </div>
      <div class="d-flex align-items-center ms-auto gap-2 gap-lg-3">
-           <!-- Search Box -->
-         <form class="d-flex w-100 w-md-auto d-none d-md-block">
-            <input type="text" class="form-control form-control-sm text-white border-0" 
-                   value="Search" 
-                   style="min-width: 150px; background-color: #070c17ff;">
-        </form>
-
-        <!-- Notification Icon -->
-        <div class="topbar-icon position-relative" style="background: none;">
-            <i class="bi bi-bell fs-5 text-white"></i>
-            <span class="notification-badge d-inline-block rounded-circle" 
-                  style="width: 10px; height: 10px; background-color: #ffc107; position: absolute; top: 0; right: 0;"></span>
+          <!-- Search Box -->
+   <form class="d-flex w-100 w-md-auto d-mobile-none align-items-center gap-2" role="search">
+    <div class="search-container" style="position: relative; display: inline-block;">
+        <input type="text" name="search" class="search-input form-control form-control-sm" 
+               placeholder="Search ..." 
+               aria-label="Search"
+               value="{{ request()->query('search') }}"
+               style="background-color: #070c17ff; color: #fff; border: 1px solid #333; padding: 5px 5px 5px 28px; border-radius: 5px; width: 200px;">
+    </div>
+</form>
+  <!-- Replace the notification icon in the topbar with this code -->
+<div class="dropdown">
+    <div class="topbar-icon position-relative" id="notificationDropdown" data-bs-toggle="dropdown" aria-expanded="false" style="background: none; cursor: pointer;">
+        <i class="bi bi-bell fs-5 text-white"></i>
+        <span id="notificationBadge" class="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle" style="display: none;">
+            <span class="visually-hidden">New notifications</span>
+        </span>
+    </div>
+    <ul class="dropdown-menu dropdown-menu-dark notification-dropdown" aria-labelledby="notificationDropdown">
+        <li class="dropdown-item-text fw-bold px-3 py-2">Notifications</li>
+        <div id="notificationList">
+            <!-- Notifications will be populated here by JavaScript -->
+            <div class="empty-notifications">No notifications</div>
         </div>
+        <div class="mark-all-read" id="markAllRead">Mark all as read</div>
+    </ul>
+</div>
 
         <!-- User Dropdown -->
-        <div class="dropdown">
-            <a href="#" class="d-flex align-items-center text-white text-decoration-none dropdown-toggle" id="dropdownUser" data-bs-toggle="dropdown" aria-expanded="false">
-                <div class="d-flex justify-content-center align-items-center rounded-circle" 
-                     style="width:35px; height:35px; background-color:#070c17ff; color: #ffc107; margin-right:8px;">
-                    <i class="bi bi-person-fill" style="font-size:20px;"></i>
-                </div>
-                <div class="d-flex flex-column">
-                    <span class="d-none d-md-inline">Mihin Ariyasingha</span>
-                    <small class="text-warning" style="font-size:0.75rem;">admin</small>
-                </div>
-            </a>
-            <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end" aria-labelledby="dropdownUser">
-                <li><a class="dropdown-item" href="#"><i class="bi bi-gear me-2"></i>Settings</a></li>
-                <li><hr class="dropdown-divider"></li>
-                <li><a class="dropdown-item" href="#"><i class="bi bi-box-arrow-right me-2"></i>Sign out</a></li>
-            </ul>
+<div class="dropdown">
+    <a href="#" class="d-flex align-items-center text-white text-decoration-none dropdown-toggle" id="dropdownUser" data-bs-toggle="dropdown" aria-expanded="false">
+        <div class="d-flex justify-content-center align-items-center rounded-circle" 
+             style="width:35px; height:35px; background-color:#070c17ff; color: #ffc107; margin-right:8px;">
+            <i class="bi bi-person-fill" style="font-size:20px;"></i>
         </div>
+        <div class="d-flex flex-column">
+            <span class="d-none d-md-inline">{{ $user->name }}</span>
+            <small class="text-warning" style="font-size:0.75rem;">{{ $user->role }}</small>
+        </div>
+    </a>
+    <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end" aria-labelledby="dropdownUser">
+        <li>
+            <a class="dropdown-item" href="{{ route('logout') }}"
+               onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+               <i class="bi bi-box-arrow-right me-2"></i>Sign out
+            </a>
+            <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
+                @csrf
+            </form>
+        </li>
+    </ul>
+</div>
+
     </div>
 </div>
 
@@ -794,11 +898,14 @@ body {
             <p class="text-center text-muted">No upcoming events</p>
         @endforelse
 
-        <!-- View Calendar Button -->
-        <a href="{{ route('admin.dashboard.events') }}" class="view-calendar-btn d-block text-center fw-bold mt-2"
-           style="text-decoration:none; color:#ffc107; padding:10px 0;">
-            View Calendar
-        </a>
+      <!-- View Calendar Button -->
+<a href="{{ route('admin.dashboard.events') }}" 
+   id="viewCalendarBtn"
+   class="view-calendar-btn d-block text-center fw-bold mt-2"
+   style="text-decoration:none; color:#ffc107; padding:10px 0;">
+    View Calendar
+</a>
+
     </div>
 </div>
 
@@ -848,6 +955,354 @@ body {
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     
 <script>
+
+    document.addEventListener("DOMContentLoaded", function () {
+    const sidebar = document.getElementById("sidebar");
+    const sidebarToggle = document.getElementById("sidebarToggle");
+    const sidebarOverlay = document.getElementById("sidebarOverlay");
+    const mainContent = document.querySelector(".main-content");
+
+    // Open sidebar
+    sidebarToggle.addEventListener("click", function () {
+        sidebar.classList.add("active");
+        sidebarOverlay.classList.add("active");
+    });
+
+    // Close sidebar when clicking overlay
+    sidebarOverlay.addEventListener("click", function () {
+        sidebar.classList.remove("active");
+        sidebarOverlay.classList.remove("active");
+    });
+
+    // Optional: close sidebar on link click (mobile)
+    const sidebarLinks = sidebar.querySelectorAll(".nav-link");
+    sidebarLinks.forEach(link => {
+        link.addEventListener("click", function () {
+            if (window.innerWidth <= 768) { // only on mobile
+                sidebar.classList.remove("active");
+                sidebarOverlay.classList.remove("active");
+            }
+        });
+    });
+});
+
+// Notification system
+document.addEventListener("DOMContentLoaded", function() {
+    const notificationBadge = document.getElementById('notificationBadge');
+    const notificationList = document.getElementById('notificationList');
+    const markAllReadBtn = document.getElementById('markAllRead');
+    
+    // Real notification data connected to dashboard components
+    let notifications = [];
+    
+    // Function to update notification badge
+    function updateNotificationBadge() {
+        const unreadCount = notifications.filter(n => !n.read).length;
+        if (unreadCount > 0) {
+            notificationBadge.style.display = "block";
+            notificationBadge.setAttribute('data-count', unreadCount);
+        } else {
+            notificationBadge.style.display = "none";
+        }
+    }
+    
+    // Function to render notifications
+    function renderNotifications() {
+        if (notifications.length === 0) {
+            notificationList.innerHTML = '<div class="empty-notifications">No notifications</div>';
+            return;
+        }
+        
+        notificationList.innerHTML = '';
+        notifications.forEach(notification => {
+            const notificationItem = document.createElement('div');
+            notificationItem.className = `notification-item ${notification.read ? '' : 'unread'}`;
+            notificationItem.dataset.id = notification.id;
+            
+            notificationItem.innerHTML = `
+                <div class="notification-title">
+                    <span>${notification.title}</span>
+                    ${!notification.read ? '<span class="notification-badge"></span>' : ''}
+                </div>
+                <div class="notification-content">${notification.content}</div>
+                <div class="notification-time">${notification.time}</div>
+            `;
+            
+            notificationItem.addEventListener('click', () => {
+                markAsRead(notification.id);
+                // Navigate to relevant page based on notification type
+                if (notification.type === 'order') {
+                    window.location.href = "{{ route('admin.sales.index') }}";
+                } else if (notification.type === 'inventory') {
+                    window.location.href = "{{ route('admin.inventory.index') }}";
+                } else if (notification.type === 'customer') {
+                    window.location.href = "{{ route('admin.customers.index') }}";
+                }
+            });
+            
+            notificationList.appendChild(notificationItem);
+        });
+    }
+    
+    // Function to mark a notification as read
+    function markAsRead(id) {
+        const notification = notifications.find(n => n.id === id);
+        if (notification && !notification.read) {
+            notification.read = true;
+            updateNotificationBadge();
+            renderNotifications();
+            // In a real app, you would send an API request to update the notification status
+        }
+    }
+    
+    // Function to mark all notifications as read
+    function markAllAsRead() {
+        let updated = false;
+        notifications.forEach(notification => {
+            if (!notification.read) {
+                notification.read = true;
+                updated = true;
+            }
+        });
+        
+        if (updated) {
+            updateNotificationBadge();
+            renderNotifications();
+            // In a real app, you would send an API request to update all notifications
+        }
+    }
+    
+    // Event listener for mark all as read button
+    markAllReadBtn.addEventListener('click', markAllAsRead);
+    
+    // Function to generate notifications from real dashboard data
+    function generateRealNotifications() {
+        // Clear existing notifications
+        notifications = [];
+        
+        // Generate notifications from recent sales
+        const salesRows = document.querySelectorAll('#salesTableBody tr');
+        if (salesRows.length > 0) {
+            salesRows.forEach((row, index) => {
+                if (index < 3) { // Only show notifications for the first 3 sales
+                    const items = row.querySelector('.item').textContent;
+                    const customer = row.querySelector('.customer').textContent;
+                    const amount = row.querySelector('.text-success').textContent;
+                    
+                    notifications.push({
+                        id: Date.now() + index,
+                        title: "New Sale Completed",
+                        content: `${customer} purchased ${items} for ${amount}`,
+                        time: "Recently",
+                        read: false,
+                        type: "order"
+                    });
+                }
+            });
+        }
+        
+        // Generate notifications from low stock alerts
+        const lowStockItems = document.querySelectorAll('.alert-item');
+        if (lowStockItems.length > 0) {
+            lowStockItems.forEach((item, index) => {
+                const title = item.querySelector('.alert-title').textContent;
+                const desc = item.querySelector('.alert-desc').textContent;
+                
+                notifications.push({
+                    id: Date.now() + 100 + index,
+                    title: "Low Stock Alert",
+                    content: `${title} - ${desc}`,
+                    time: "Recently",
+                    read: false,
+                    type: "inventory"
+                });
+            });
+        }
+        
+        // Generate notifications from upcoming events
+        const upcomingEvents = document.querySelectorAll('.event-item');
+        if (upcomingEvents.length > 0) {
+            upcomingEvents.forEach((event, index) => {
+                const date = event.querySelector('.event-date').textContent;
+                const title = event.querySelector('.event-title').textContent;
+                
+                notifications.push({
+                    id: Date.now() + 200 + index,
+                    title: "Upcoming Event",
+                    content: `${title} on ${date}`,
+                    time: "Recently",
+                    read: false,
+                    type: "event"
+                });
+            });
+        }
+        
+        // Update UI
+        updateNotificationBadge();
+        renderNotifications();
+    }
+    
+    // Initialize with real notifications
+    generateRealNotifications();
+    
+    // Function to check for new data and create notifications
+    function checkForNewData() {
+        // Check for new sales
+        const salesRows = document.querySelectorAll('#salesTableBody tr');
+        if (salesRows.length > 0) {
+            salesRows.forEach((row, index) => {
+                // Check if this sale already has a notification
+                const items = row.querySelector('.item').textContent;
+                const customer = row.querySelector('.customer').textContent;
+                const amount = row.querySelector('.text-success').textContent;
+                
+                const saleExists = notifications.some(n => 
+                    n.type === 'order' && 
+                    n.content.includes(items) && 
+                    n.content.includes(customer)
+                );
+                
+                if (!saleExists && index < 3) {
+                    notifications.unshift({
+                        id: Date.now() + index,
+                        title: "New Sale Completed",
+                        content: `${customer} purchased ${items} for ${amount}`,
+                        time: "Just now",
+                        read: false,
+                        type: "order"
+                    });
+                    
+                    showToast(`New sale: ${customer} purchased ${items}`, 'success');
+                }
+            });
+        }
+        
+        // Check for new low stock items
+        const lowStockItems = document.querySelectorAll('.alert-item');
+        if (lowStockItems.length > 0) {
+            lowStockItems.forEach((item, index) => {
+                const title = item.querySelector('.alert-title').textContent;
+                const desc = item.querySelector('.alert-desc').textContent;
+                
+                const alertExists = notifications.some(n => 
+                    n.type === 'inventory' && 
+                    n.content.includes(title)
+                );
+                
+                if (!alertExists) {
+                    notifications.unshift({
+                        id: Date.now() + 100 + index,
+                        title: "Low Stock Alert",
+                        content: `${title} - ${desc}`,
+                        time: "Just now",
+                        read: false,
+                        type: "inventory"
+                    });
+                    
+                    showToast(`Low stock alert: ${title}`, 'warning');
+                }
+            });
+        }
+        
+        // Check for new upcoming events
+        const upcomingEvents = document.querySelectorAll('.event-item');
+        if (upcomingEvents.length > 0) {
+            upcomingEvents.forEach((event, index) => {
+                const date = event.querySelector('.event-date').textContent;
+                const title = event.querySelector('.event-title').textContent;
+                
+                const eventExists = notifications.some(n => 
+                    n.type === 'event' && 
+                    n.content.includes(title) && 
+                    n.content.includes(date)
+                );
+                
+                if (!eventExists) {
+                    notifications.unshift({
+                        id: Date.now() + 200 + index,
+                        title: "Upcoming Event",
+                        content: `${title} on ${date}`,
+                        time: "Just now",
+                        read: false,
+                        type: "event"
+                    });
+                    
+                    showToast(`New event: ${title}`, 'info');
+                }
+            });
+        }
+        
+        // Update UI
+        updateNotificationBadge();
+        renderNotifications();
+    }
+    
+    // Function to show toast notifications
+    function showToast(message, type) {
+        // Create toast container if it doesn't exist
+        let toastContainer = document.getElementById('toast-container');
+        if (!toastContainer) {
+            toastContainer = document.createElement('div');
+            toastContainer.id = 'toast-container';
+            toastContainer.style.position = 'fixed';
+            toastContainer.style.bottom = '20px';
+            toastContainer.style.right = '20px';
+            toastContainer.style.zIndex = '2000';
+            document.body.appendChild(toastContainer);
+        }
+        
+        const toast = document.createElement('div');
+        toast.className = `toast show align-items-center text-white bg-${type === 'success' ? 'success' : type === 'warning' ? 'warning' : type === 'error' ? 'danger' : 'info'} border-0`;
+        toast.style.marginBottom = '10px';
+        toast.setAttribute('role', 'alert');
+        toast.setAttribute('aria-live', 'assertive');
+        toast.setAttribute('aria-atomic', 'true');
+        
+        toast.innerHTML = `
+            <div class="d-flex">
+                <div class="toast-body">${message}</div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+        `;
+        
+        toastContainer.appendChild(toast);
+        
+        // Auto remove after 5 seconds
+        setTimeout(() => {
+            toast.remove();
+        }, 5000);
+    }
+    
+    // Set up a MutationObserver to watch for changes in dashboard sections
+    function setupObservers() {
+        // Watch for changes in sales table
+        const salesTable = document.getElementById('salesTableBody');
+        if (salesTable) {
+            const salesObserver = new MutationObserver(checkForNewData);
+            salesObserver.observe(salesTable, { childList: true, subtree: true });
+        }
+        
+        // Watch for changes in low stock alerts
+        const alertsContainer = document.querySelector('.alerts-container');
+        if (alertsContainer) {
+            const alertsObserver = new MutationObserver(checkForNewData);
+            alertsObserver.observe(alertsContainer, { childList: true, subtree: true });
+        }
+        
+        // Watch for changes in upcoming events
+        const eventsContainer = document.querySelector('.events-container');
+        if (eventsContainer) {
+            const eventsObserver = new MutationObserver(checkForNewData);
+            eventsObserver.observe(eventsContainer, { childList: true, subtree: true });
+        }
+    }
+    
+    // Initialize observers
+    setTimeout(setupObservers, 1000);
+    
+    // Also check for new data periodically
+    setInterval(checkForNewData, 10000);
+});
 document.addEventListener('DOMContentLoaded', function() {
     const salesTableBody = document.getElementById('salesTableBody');
     const filterSalesBtn = document.getElementById('filterSalesBtn');
@@ -1033,6 +1488,26 @@ document.addEventListener('DOMContentLoaded', function() {
         // Simple page reload or modal approach
         window.location.href = "{{ route('admin.inventory.index') }}";
     }
+
+//VIEW CALANDER
+    document.addEventListener("DOMContentLoaded", function () {
+    const viewCalendarBtn = document.getElementById("viewCalendarBtn");
+
+    viewCalendarBtn.addEventListener("click", function (event) {
+        event.preventDefault(); // stop direct redirect
+        let confirmAction = confirm("Are you sure? Saved events will be marked in the calendar.");
+
+        if (confirmAction) {
+            // user clicked OK → go to calendar
+            window.location.href = this.href;
+        } else {
+            // user clicked Cancel → stay in page
+            return false;
+        }
+    });
+});
+
+
 </script>
 
 </body>

@@ -424,14 +424,14 @@
 
         <div class="sidebar-menu px-2">
             <ul class="nav flex-column">
-                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-house"></i><span>Dashboard</span></a></li>
-                <li class="nav-item"><a class="nav-link" href="http://127.0.0.1:8000/superadmin/accounts"><i class="bi bi-person"></i><span>Accounts</span></a></li>
-                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-box"></i><span>Inventory</span></a></li>
-                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-cart"></i><span>Sales</span></a></li>
-                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-bag-plus me-2"></i><span>Products</span></a></li>
-                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-people me-2"></i><span>User Management</span></a></li>
-                <li class="nav-item"><a class="nav-link active" href="#"><i class="bi bi-bar-chart-line me-2"></i><span>Analytics</span></a></li>
-                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-gear me-2"></i><span>Settings</span></a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url('/superadmin/dashboard') }}"><i class="bi bi-house"></i><span>Dashboard</span></a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url('/superadmin/accounts') }}"><i class="bi bi-person"></i><span>Accounts</span></a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url('/superadmin/inventory') }}"><i class="bi bi-box"></i><span>Inventory</span></a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url('/superadmin/sales') }}"><i class="bi bi-cart"></i><span>Sales</span></a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url('/superadmin/products') }}"><i class="bi bi-bag-plus me-2"></i><span>Products</span></a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url('/superadmin/users') }}"><i class="bi bi-people me-2"></i><span>User Management</span></a></li>
+                <li class="nav-item"><a class="nav-link active" href="{{ url('/superadmin/analytics') }}"><i class="bi bi-bar-chart-line me-2"></i><span>Analytics</span></a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url('/superadmin/settings') }}"><i class="bi bi-gear me-2"></i><span>Settings</span></a></li>
             </ul>
         </div>
     </div>
@@ -635,41 +635,41 @@
                     </div>
                 </div>
 
-                <!-- Sales Distribution -->
-                <div class="card p-3 flex-fill" style="background-color: #000; border-radius: 10px; min-width: 300px; max-width: 50%;">
-                    <div class="d-flex align-items-center justify-content-between mb-2">
-                        <h6 style="color: #fff; display: flex; align-items: center; gap: 8px;">
-                            <i class="bi bi-pie-chart-fill" style="color: #FFD700;"></i>
-                            Sales Distribution
-                        </h6>
-                        <div>
-                            <button class="category-btn btn me-2 active">By Category</button>
-                            <button class="store-btn btn">By Store</button>
+        <!-- Sales Distribution -->
+<div class="card p-3 flex-fill" style="background-color: #000; border-radius: 10px; min-width: 300px; max-width: 50%;">
+    <div class="d-flex align-items-center justify-content-between mb-2">
+        <h6 style="color: #fff; display: flex; align-items: center; gap: 8px;">
+            <i class="bi bi-pie-chart-fill" style="color: #FFD700;"></i>
+            Sales Distribution
+        </h6>
+        <div>
+            <button class="category-btn btn me-2 active">By Category</button>
+            <button class="store-btn btn">By Store</button>
+        </div>
+    </div>
+    <hr style="border-top: 1px solid #333; margin-bottom: 15px;">
+    <canvas id="salesPieChart" style="height: 200px;"></canvas>
+    <div class="mt-3" style="display: flex; flex-direction: column; gap: 8px;" id="salesLegend">
+        @if ($salesByCategory->isEmpty())
+            <div style="color: #fff; text-align: center;">No sales data available</div>
+        @else
+            @foreach ($salesByCategory as $index => $category)
+                <div style="display: flex; gap: 20px;">
+                    <div style="color: #fff;">
+                        <p style="margin: 0; display: flex; align-items: center; gap: 10px; color: #fff;">
+                            <span style="width:12px; height:12px; background-color: {{ ['#FFD700', '#0d6efd', '#a020f0', '#00c853', '#FF5733', '#33FF57', '#3357FF', '#F3FF33'][$index % 8] }}; border-radius:50%; display:inline-block;"></span>
+                            <span style="margin-right: {{ 167 - (strlen($category['category']) * 5) }}px;">{{ $category['category'] }}</span>
+                            <span>{{ number_format($category['percentage'], 1) }}%</span>
+                        </p>
+                        <div style="background-color:#333; width:275px; height:8px; border-radius:4px; overflow:hidden; margin-top:6px;">
+                            <div style="width:{{ $category['percentage'] }}%; height:100%; background-color: {{ ['#FFD700', '#0d6efd', '#a020f0', '#00c853', '#FF5733', '#33FF57', '#3357FF', '#F3FF33'][$index % 8] }};"></div>
                         </div>
                     </div>
-                    <hr style="border-top: 1px solid #333; margin-bottom: 15px;">
-                    <canvas id="salesPieChart" style="height: 200px;"></canvas>
-                    <div class="mt-3" style="display: flex; flex-direction: column; gap: 8px;" id="salesLegend">
-                        @if ($salesByCategory->isEmpty())
-                            <div style="color: #fff; text-align: center;">No category sales data available</div>
-                        @else
-                            @foreach ($salesByCategory as $index => $category)
-                                <div style="display: flex; gap: 20px;">
-                                    <div style="color: #fff;">
-                                        <p style="margin: 0; display: flex; align-items: center; gap: 10px; color: #fff;">
-                                            <span style="width:12px; height:12px; background-color: {{ ['#FFD700', '#0d6efd', '#a020f0', '#00c853'][$index % 4] }}; border-radius:50%; display:inline-block;"></span>
-                                            <span style="margin-right: {{ 167 - (strlen($category['category']) * 5) }}px;">{{ $category['category'] }}</span>
-                                            <span>{{ number_format($category['percentage'], 1) }}%</span>
-                                        </p>
-                                        <div style="background-color:#333; width:275px; height:8px; border-radius:4px; overflow:hidden; margin-top:6px;">
-                                            <div style="width:{{ $category['percentage'] }}%; height:100%; background-color: {{ ['#FFD700', '#0d6efd', '#a020f0', '#00c853'][$index % 4] }};"></div>
-                                        </div>
-                                    </div>
-                                </div>
-                            @endforeach
-                        @endif
-                    </div>
                 </div>
+            @endforeach
+        @endif
+    </div>
+</div>
             </div>
 
          <!-- Top Selling Products -->
@@ -840,96 +840,96 @@
         }
     });
 
-    // Sales Distribution Pie Chart
-    const categoryData = {
-        labels: @json($salesByCategory->pluck('category')),
-        datasets: [{
-            label: 'Sales by Category',
-            data: @json($salesByCategory->pluck('amount')),
-            backgroundColor: ['#FFD700', '#0d6efd', '#a020f0', '#00c853'],
-            borderColor: ['#FFD700', '#0d6efd', '#a020f0', '#00c853'],
-            borderWidth: 1
-        }]
-    };
+   // Sales Distribution Pie Chart
+const categoryData = {
+    labels: @json($salesByCategory->pluck('category')),
+    datasets: [{
+        label: 'Sales by Category',
+        data: @json($salesByCategory->pluck('amount')),
+        backgroundColor: ['#FFD700', '#0d6efd', '#a020f0', '#00c853', '#FF5733', '#33FF57', '#3357FF', '#F3FF33'],
+        borderColor: ['#FFD700', '#0d6efd', '#a020f0', '#00c853', '#FF5733', '#33FF57', '#3357FF', '#F3FF33'],
+        borderWidth: 1
+    }]
+};
 
-    const storeData = {
-        labels: @json($salesByStore->pluck('store')),
-        datasets: [{
-            label: 'Sales by Store',
-            data: @json($salesByStore->pluck('amount')),
-            backgroundColor: ['#FF5733', '#33FF57', '#3357FF', '#F3FF33'],
-            borderColor: ['#FF5733', '#33FF57', '#3357FF', '#F3FF33'],
-            borderWidth: 1
-        }]
-    };
+const storeData = {
+    labels: @json($salesByStore->pluck('store')),
+    datasets: [{
+        label: 'Sales by Store',
+        data: @json($salesByStore->pluck('amount')),
+        backgroundColor: ['#FF5733', '#33FF57', '#3357FF', '#F3FF33', '#FFD700', '#0d6efd', '#a020f0', '#00c853'],
+        borderColor: ['#FF5733', '#33FF57', '#3357FF', '#F3FF33', '#FFD700', '#0d6efd', '#a020f0', '#00c853'],
+        borderWidth: 1
+    }]
+};
 
-    let pieChart = new Chart(document.getElementById('salesPieChart'), {
-        type: 'pie',
-        data: categoryData,
-        options: {
-            responsive: true,
-            plugins: {
-                legend: { position: 'bottom', labels: { color: '#fff' } },
-                tooltip: {
-                    callbacks: {
-                        label: function(context) {
-                            let total = context.dataset.data.reduce((a, b) => a + b, 0);
-                            let percentage = ((context.raw / total) * 100).toFixed(1);
-                            return `${context.label}: $${context.raw.toLocaleString()} (${percentage}%)`;
-                        }
+let pieChart = new Chart(document.getElementById('salesPieChart'), {
+    type: 'pie',
+    data: categoryData,
+    options: {
+        responsive: true,
+        plugins: {
+            legend: { position: 'bottom', labels: { color: '#fff' } },
+            tooltip: {
+                callbacks: {
+                    label: function(context) {
+                        let total = context.dataset.data.reduce((a, b) => a + b, 0);
+                        let percentage = ((context.raw / total) * 100).toFixed(1);
+                        return `${context.label}: $${context.raw.toLocaleString()} (${percentage}%)`;
                     }
                 }
             }
         }
-    });
+    }
+});
 
-    const categoryBtn = document.querySelector('.category-btn');
-    const storeBtn = document.querySelector('.store-btn');
-    const salesLegend = document.getElementById('salesLegend');
+const categoryBtn = document.querySelector('.category-btn');
+const storeBtn = document.querySelector('.store-btn');
+const salesLegend = document.getElementById('salesLegend');
 
-    categoryBtn.addEventListener('click', () => {
-        categoryBtn.classList.add('active');
-        storeBtn.classList.remove('active');
-        pieChart.data = categoryData;
-        pieChart.update();
-        salesLegend.innerHTML = @json($salesByCategory).length === 0 ? '<div style="color: #fff; text-align: center;">No category sales data available</div>' :
-            @json($salesByCategory).map((item, index) => `
-                <div style="display: flex; gap: 20px;">
-                    <div style="color: #fff;">
-                        <p style="margin: 0; display: flex; align-items: center; gap: 10px; color: #fff;">
-                            <span style="width:12px; height:12px; background-color: ${['#FFD700', '#0d6efd', '#a020f0', '#00c853'][index % 4]}; border-radius:50%; display:inline-block;"></span>
-                            <span style="margin-right: ${167 - (item.category.length * 5)}px;">${item.category}</span>
-                            <span>${parseFloat(item.percentage).toFixed(1)}%</span>
-                        </p>
-                        <div style="background-color:#333; width:275px; height:8px; border-radius:4px; overflow:hidden; margin-top:6px;">
-                            <div style="width:${item.percentage}%; height:100%; background-color: ${['#FFD700', '#0d6efd', '#a020f0', '#00c853'][index % 4]};"></div>
-                        </div>
+categoryBtn.addEventListener('click', () => {
+    categoryBtn.classList.add('active');
+    storeBtn.classList.remove('active');
+    pieChart.data = categoryData;
+    pieChart.update();
+    salesLegend.innerHTML = @json($salesByCategory).length === 0 ? '<div style="color: #fff; text-align: center;">No category sales data available</div>' :
+        @json($salesByCategory).map((item, index) => `
+            <div style="display: flex; gap: 20px;">
+                <div style="color: #fff;">
+                    <p style="margin: 0; display: flex; align-items: center; gap: 10px; color: #fff;">
+                        <span style="width:12px; height:12px; background-color: ${['#FFD700', '#0d6efd', '#a020f0', '#00c853', '#FF5733', '#33FF57', '#3357FF', '#F3FF33'][index % 8]}; border-radius:50%; display:inline-block;"></span>
+                        <span style="margin-right: ${167 - (item.category.length * 5)}px;">${item.category}</span>
+                        <span>${parseFloat(item.percentage).toFixed(1)}%</span>
+                    </p>
+                    <div style="background-color:#333; width:275px; height:8px; border-radius:4px; overflow:hidden; margin-top:6px;">
+                        <div style="width:${item.percentage}%; height:100%; background-color: ${['#FFD700', '#0d6efd', '#a020f0', '#00c853', '#FF5733', '#33FF57', '#3357FF', '#F3FF33'][index % 8]};"></div>
                     </div>
                 </div>
-            `).join('');
-    });
+            </div>
+        `).join('');
+});
 
-    storeBtn.addEventListener('click', () => {
-        storeBtn.classList.add('active');
-        categoryBtn.classList.remove('active');
-        pieChart.data = storeData;
-        pieChart.update();
-        salesLegend.innerHTML = @json($salesByStore).length === 0 ? '<div style="color: #fff; text-align: center;">No store sales data available</div>' :
-            @json($salesByStore).map((item, index) => `
-                <div style="display: flex; gap: 20px;">
-                    <div style="color: #fff;">
-                        <p style="margin: 0; display: flex; align-items: center; gap: 10px; color: #fff;">
-                            <span style="width:12px; height:12px; background-color: ${['#FF5733', '#33FF57', '#3357FF', '#F3FF33'][index % 4]}; border-radius:50%; display:inline-block;"></span>
-                            <span style="margin-right: ${167 - (item.store.length * 5)}px;">${item.store}</span>
-                            <span>${parseFloat(item.percentage).toFixed(1)}%</span>
-                        </p>
-                        <div style="background-color:#333; width:275px; height:8px; border-radius:4px; overflow:hidden; margin-top:6px;">
-                            <div style="width:${item.percentage}%; height:100%; background-color: ${['#FF5733', '#33FF57', '#3357FF', '#F3FF33'][index % 4]};"></div>
-                        </div>
+storeBtn.addEventListener('click', () => {
+    storeBtn.classList.add('active');
+    categoryBtn.classList.remove('active');
+    pieChart.data = storeData;
+    pieChart.update();
+    salesLegend.innerHTML = @json($salesByStore).length === 0 ? '<div style="color: #fff; text-align: center;">No store sales data available</div>' :
+        @json($salesByStore).map((item, index) => `
+            <div style="display: flex; gap: 20px;">
+                <div style="color: #fff;">
+                    <p style="margin: 0; display: flex; align-items: center; gap: 10px; color: #fff;">
+                        <span style="width:12px; height:12px; background-color: ${['#FF5733', '#33FF57', '#3357FF', '#F3FF33', '#FFD700', '#0d6efd', '#a020f0', '#00c853'][index % 8]}; border-radius:50%; display:inline-block;"></span>
+                        <span style="margin-right: ${167 - (item.store.length * 5)}px;">${item.store}</span>
+                        <span>${parseFloat(item.percentage).toFixed(1)}%</span>
+                    </p>
+                    <div style="background-color:#333; width:275px; height:8px; border-radius:4px; overflow:hidden; margin-top:6px;">
+                        <div style="width:${item.percentage}%; height:100%; background-color: ${['#FF5733', '#33FF57', '#3357FF', '#F3FF33', '#FFD700', '#0d6efd', '#a020f0', '#00c853'][index % 8]};"></div>
                     </div>
                 </div>
-            `).join('');
-    });
+            </div>
+        `).join('');
+});
 
     // Sales Trend Chart
     document.addEventListener('DOMContentLoaded', () => {

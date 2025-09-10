@@ -13,6 +13,7 @@ class CustomerController extends Controller
      */
     public function index(Request $request)
     {
+        
         $search = $request->query('search');
         $filter = $request->query('filter');
         $query = Customer::query();
@@ -32,10 +33,11 @@ class CustomerController extends Controller
             $query->orderBy('created_at', 'desc');
         }
 
-        $customers = $query->paginate(10);
+        $customers = $query->paginate(5);
         $totalCustomers = Customer::count();
         $showingCount = $customers->count();
-
+         
+        
         if ($request->expectsJson()) {
             return response()->json([
                 'success' => true,
@@ -92,7 +94,8 @@ class CustomerController extends Controller
                     'customer' => $customer
                 ]);
             }
-
+            
+            
             return redirect()->route('admin.customers.index')->with('success', 'Customer added successfully!');
         } catch (\Exception $e) {
             if ($request->expectsJson()) {
@@ -189,4 +192,25 @@ class CustomerController extends Controller
 
         return $customerNumber;
     }
+
+  
+public function filter(Request $request)
+{
+    $filter = $request->query('filter');
+
+    $query = Customer::query();
+
+    if ($filter === 'recent_orders') {
+        $query->orderBy('last_purchase', 'desc');
+    } elseif ($filter === 'items_supplied') {
+        $query->orderBy('purchases', 'desc');
+    }
+
+    $customers = $query->get();
+
+    // Return JSON for JS to update table
+    return response()->json($customers);
+}
+
+
 }

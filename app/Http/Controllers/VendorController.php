@@ -29,7 +29,7 @@ class VendorController extends Controller
             $query->orderBy('items_supplied', 'desc');
         }
 
-        $vendors = $query->paginate(10);
+        $vendors = $query->paginate(3);
 
         if ($request->expectsJson()) {
             return response()->json([
@@ -49,50 +49,68 @@ class VendorController extends Controller
     }
 
     // Store a new vendor
-    public function store(Request $request): JsonResponse
-    {
-        try {
-            $validator = Validator::make($request->all(), [
-                'name' => 'required|string|max:255',
-                'contact_person' => 'required|string|max:255',
-                'email' => 'required|email|unique:vendors,email',
-                'phone' => 'nullable|string|max:20',
-            ]);
+  public function store(Request $request)
+{
+    try {
+        $validator = Validator::make($request->all(), [
+            'name' => 'required|string|max:255',
+            'contact_person' => 'required|string|max:255',
+            'email' => 'required|email|unique:vendors,email',
+            'phone' => 'nullable|string|max:20',
+        ]);
 
-            if ($validator->fails()) {
-                throw new ValidationException($validator);
-            }
+        if ($validator->fails()) {
+            throw new ValidationException($validator);
+        }
 
-            $vendor = Vendor::create([
-                'name' => $request->name,
-                'contact_person' => $request->contact_person,
-                'email' => $request->email,
-                'phone' => $request->phone,
-                'items_supplied' => 0,
-                'last_order' => null,
-            ]);
+        $vendor = Vendor::create([
+            'name' => $request->name,
+            'contact_person' => $request->contact_person,
+            'email' => $request->email,
+            'phone' => $request->phone,
+            'items_supplied' => 0,
+            'last_order' => null,
+        ]);
 
+        if ($request->expectsJson()) {
             return response()->json([
                 'success' => true,
                 'message' => 'Vendor added successfully.'
             ], 200, [], JSON_PRETTY_PRINT);
-            
-        } catch (ValidationException $e) {
+        }
+
+        // Normal form submission redirect
+        return redirect()->route('admin.vendors.index')
+                         ->with('success', 'Vendor added successfully.');
+
+    } catch (ValidationException $e) {
+        if ($request->expectsJson()) {
             return response()->json([
                 'success' => false,
                 'errors' => $e->errors(),
             ], 422);
-        } catch (\Exception $e) {
-            \Log::error('Vendor store error: ' . $e->getMessage(), [
-                'request' => $request->all(),
-                'trace' => $e->getTraceAsString(),
-            ]);
+        }
+        return redirect()->back()
+                         ->withErrors($e->errors())
+                         ->withInput();
+    } catch (\Exception $e) {
+        \Log::error('Vendor store error: ' . $e->getMessage(), [
+            'request' => $request->all(),
+            'trace' => $e->getTraceAsString(),
+        ]);
+
+        if ($request->expectsJson()) {
             return response()->json([
                 'success' => false,
                 'message' => 'An error occurred while adding the vendor: ' . $e->getMessage(),
             ], 500);
         }
+
+        return redirect()->back()
+                         ->with('error', 'An error occurred while adding the vendor: ' . $e->getMessage())
+                         ->withInput();
     }
+}
 
     // Show the edit form (for HTML, if needed)
     public function edit($id)
@@ -102,72 +120,38 @@ class VendorController extends Controller
     }
 
     // Update a vendor
-    public function update(Request $request, $id): JsonResponse
-    {
-        try {
-            $vendor = Vendor::findOrFail($id);
+   public function update(Request $request, $id)
+{
+    $vendor = Vendor::findOrFail($id);
 
-            $validator = Validator::make($request->all(), [
-                'name' => 'required|string|max:255',
-                'contact_person' => 'required|string|max:255',
-                'email' => 'required|email|unique:vendors,email,' . $id,
-                'phone' => 'nullable|string|max:20',
-            ]);
+    $request->validate([
+        'name' => 'required|string|max:255',
+        'contact_person' => 'required|string|max:255',
+        'email' => 'required|email|unique:vendors,email,' . $id,
+        'phone' => 'nullable|string|max:20',
+    ]);
 
-            if ($validator->fails()) {
-                throw new ValidationException($validator);
-            }
+    $vendor->update([
+        'name' => $request->name,
+        'contact_person' => $request->contact_person,
+        'email' => $request->email,
+        'phone' => $request->phone,
+    ]);
 
-            $vendor->update([
-                'name' => $request->name,
-                'contact_person' => $request->contact_person,
-                'email' => $request->email,
-                'phone' => $request->phone,
-            ]);
-
-            return response()->json([
-                'success' => true,
-                'message' => 'Vendor updated successfully.'
-            ], 200, [], JSON_PRETTY_PRINT);
-
-        } catch (ValidationException $e) {
-            return response()->json([
-                'success' => false,
-                'errors' => $e->errors(),
-            ], 422);
-        } catch (\Exception $e) {
-            \Log::error('Vendor update error: ' . $e->getMessage(), [
-                'id' => $id,
-                'request' => $request->all(),
-                'trace' => $e->getTraceAsString(),
-            ]);
-            return response()->json([
-                'success' => false,
-                'message' => 'An error occurred while updating the vendor: ' . $e->getMessage(),
-            ], 500);
-        }
-    }
+    return redirect()->route('admin.vendors.index')
+                     ->with('success', 'Vendor updated successfully.');
+}
 
     // Delete a vendor
-    public function destroy(Request $request, $id): JsonResponse
-    {
-        try {
-            $vendor = Vendor::findOrFail($id);
-            $vendor->delete();
+   // Delete vendor
+public function destroy($id)
+{
+    $vendor = Vendor::findOrFail($id);
+    $vendor->delete();
 
-            return response()->json([
-                'success' => true,
-                'message' => 'Vendor deleted successfully.',
-            ], 200, [], JSON_PRETTY_PRINT);
-        } catch (\Exception $e) {
-            \Log::error('Vendor delete error: ' . $e->getMessage(), [
-                'id' => $id,
-                'trace' => $e->getTraceAsString(),
-            ]);
-            return response()->json([
-                'success' => false,
-                'message' => 'An error occurred while deleting the vendor: ' . $e->getMessage(),
-            ], 500);
-        }
-    }
+    return redirect()->route('admin.vendors.index')
+                     ->with('success', 'Vendor deleted successfully.');
+}
+
+
 }

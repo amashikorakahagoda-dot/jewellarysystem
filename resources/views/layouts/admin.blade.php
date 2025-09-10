@@ -330,92 +330,108 @@
             color: #888;
             opacity: 1;
         }
-        /* Mobile optimizations */
-        @media (max-width: 768px) {
-            .sidebar {
-                width: 0;
-                overflow: hidden;
-                transition: all 0.3s ease;
-            }
-            .sidebar.active {
-                width: var(--sidebar-width);
-                overflow: visible;
-            }
-            .topbar {
-                left: 0;
-                display: none;
-            }
-            .mobile-topbar {
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-            }
-            .main-content {
-                margin-left: 0;
-                padding-top: 60px;
-            }
-            .inventory-header {
-                padding: 10px;
-            }
-            .inventory-title {
-                font-size: 1.3rem;
-            }
-            .d-mobile-none {
-                display: none !important;
-            }
-            .d-mobile-flex {
-                display: flex !important;
-            }
-            .table-responsive {
-                overflow-x: auto;
-            }
-            .table>:not(caption)>*>* {
-                padding: 0.4rem 0.4rem;
-                font-size: 0.85rem;
-            }
-            .inventory-buttons {
-                flex-direction: column;
-                gap: 8px;
-                margin-top: 10px;
-            }
-            .inventory-buttons .btn {
-                width: 100%;
-                justify-content: center;
-            }
-            .search-categories-container {
-                flex-direction: column;
-            }
-            .search-categories-container .btn {
-                width: 100%;
-                margin-top: 10px;
-            }
-            .pagination-container {
-                flex-direction: column;
-                align-items: center;
-                gap: 10px;
-            }
-            .pagination-container p {
-                order: 2;
-            }
-            .pagination {
-                order: 1;
-            }
-            .card {
-                margin-bottom: 15px;
-            }
-            .table th:nth-child(3),
-            .table td:nth-child(3),
-            .table th:nth-child(6),
-            .table td:nth-child(6) {
-                display: none;
-            }
-            .table th:nth-child(7),
-            .table td:nth-child(7) {
-                position: sticky;
-                right: 0;
-                background-color: #000;
-            }
-        }
+       /* Mobile optimizations */
+@media (max-width: 768px) {
+    .sidebar {
+        width: 0;
+        overflow: hidden;
+        transition: all 0.3s ease;
+    }
+    .sidebar.active {
+        width: var(--sidebar-width);
+        overflow: visible;
+    }
+
+    /* Topbar adjustments */
+    .topbar {
+        left: 0;
+        display: none;
+    }
+    .mobile-topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 10px; /* Add some gap from the top/sidebar */
+        padding: 10px;    /* Optional: make it a bit taller */
+        background-color: #000; /* optional to match design */
+        z-index: 1000;    /* stay above content */
+    }
+
+    .main-content {
+        margin-left: 0;
+        padding-top: 100px; /* Increased to include mobile topbar height + gap */
+    }
+
+    .inventory-header {
+        padding: 10px;
+    }
+
+    .inventory-title {
+        font-size: 1.3rem;
+    }
+
+    .d-mobile-none {
+        display: none !important;
+    }
+    .d-mobile-flex {
+        display: flex !important;
+    }
+
+    /* Table adjustments */
+    .table-responsive {
+        overflow-x: auto;
+    }
+    .table>:not(caption)>*>* {
+        padding: 0.4rem 0.4rem;
+        font-size: 0.85rem;
+    }
+
+    /* Buttons and layout adjustments */
+    .inventory-buttons {
+        flex-direction: column;
+        gap: 8px;
+        margin-top: 10px;
+    }
+    .inventory-buttons .btn {
+        width: 100%;
+        justify-content: center;
+    }
+    .search-categories-container {
+        flex-direction: column;
+    }
+    .search-categories-container .btn {
+        width: 100%;
+        margin-top: 10px;
+    }
+    .pagination-container {
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+    }
+    .pagination-container p {
+        order: 2;
+    }
+    .pagination {
+        order: 1;
+    }
+
+    .card {
+        margin-bottom: 15px;
+    }
+    .table th:nth-child(3),
+    .table td:nth-child(3),
+    .table th:nth-child(6),
+    .table td:nth-child(6) {
+        display: none;
+    }
+    .table th:nth-child(7),
+    .table td:nth-child(7) {
+        position: sticky;
+        right: 0;
+        background-color: #000;
+    }
+}
+
         @media (min-width: 769px) {
             .d-mobile-none {
                 display: block !important;
@@ -452,9 +468,6 @@
                 </div>
             </a>
             <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end" aria-labelledby="dropdownUserMobile">
-                <li><a class="dropdown-item" href="#"><i class="bi bi-person me-2"></i>Profile</a></li>
-                <li><a class="dropdown-item" href="#"><i class="bi bi-gear me-2"></i>Settings</a></li>
-                <li><hr class="dropdown-divider"></li>
                 <li><a class="dropdown-item" href="#"><i class="bi bi-box-arrow-right me-2"></i>Sign out</a></li>
             </ul>
         </div>
@@ -477,10 +490,14 @@
         </div>
         <div class="sidebar-menu px-2">
             <ul class="nav flex-column">
-                <li class="nav-item"><a class="nav-link" href="{{ route('admin.dashboard') }}"><i class="bi bi-house me-2"></i>Dashboard</a></li>
-                <li class="nav-item"><a class="nav-link active" href="{{ route('admin.vendors.index') }}"><i class="bi bi-person me-2"></i>Accounts</a></li>
-                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-box me-2"></i>Inventory</a></li>
-                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-cart me-2"></i>Sales</a></li>
+               <li class="nav-item"><a class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}" href="{{ route('admin.dashboard') }}">
+                <i class="bi bi-house me-2"></i>Dashboard</a></li>
+                 <li class="nav-item"><a class="nav-link {{ request()->routeIs('admin.vendors.*') ? 'active' : '' }}" href="{{ route('admin.customers.index') }}">
+                <i class="bi bi-person me-2"></i>Accounts</a></li>
+                <li class="nav-item"><a class="nav-link {{ request()->routeIs('admin.inventory.*') ? 'active' : '' }}" href="{{ route('admin.inventory.index') }}">
+                <i class="bi bi-box me-2"></i>Inventory</a></li>
+                <li class="nav-item"><a class="nav-link {{ request()->routeIs('admin.sales.*') ? 'active' : '' }}" href="{{ route('admin.sales.index') }}">
+                <i class="bi bi-cart me-2"></i>Sales</a></li>
             </ul>
         </div>
     </div>
@@ -488,9 +505,14 @@
         <div class="sidebar-divider my-2"></div>
         <ul class="nav flex-column">
             <li class="nav-item">
-                <a class="nav-link text-secondary fw-semibold" href="#">
-                    <i class="bi bi-box-arrow-right me-3"></i>Logout
-                </a>
+                        <a class="nav-link text-secondary fw-semibold" href="{{ route('logout') }}"
+   onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+    <i class="bi bi-box-arrow-right me-3"></i>Logout
+</a>
+
+<form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
+    @csrf
+</form>
             </li>
         </ul>
     </div>
@@ -503,29 +525,59 @@
         <h4 class="mb-0 text-white d-none d-lg-block">Accounts Management(Super Admin)</h4>
     </div>
     <div class="d-flex align-items-center ms-auto gap-2 gap-lg-3">
-        <form class="d-flex w-100 w-md-auto d-mobile-none">
-            <input type="text" class="form-control form-control-sm text-white border-0" placeholder="Search" style="min-width: 150px; background-color: #070c17ff;">
-        </form>
+          <form class="d-flex w-100 w-md-auto d-mobile-none align-items-center gap-2" role="search">
+    <div class="search-container" style="position: relative; display: inline-block;">
+        <input type="text" name="search" class="search-input form-control form-control-sm" 
+               placeholder="Search ..." 
+               aria-label="Search customers"
+               value="{{ request()->query('search') }}"
+               style="background-color: #070c17ff; color: #fff; border: 1px solid #333; padding: 5px 5px 5px 28px; border-radius: 5px; width: 200px;">
+    </div>
+</form>
+
         <div class="topbar-icon position-relative" style="background: none;">
             <i class="bi bi-bell fs-5 text-white"></i>
             <span class="notification-badge d-inline-block rounded-circle" style="width: 10px; height: 10px; background-color: #ffc107; position: absolute; top: 0; right: 0;"></span>
         </div>
+               <!--user dropdown-->
         <div class="dropdown">
             <a href="#" class="d-flex align-items-center text-white text-decoration-none dropdown-toggle" id="dropdownUser" data-bs-toggle="dropdown" aria-expanded="false">
-                <div class="d-flex justify-content-center align-items-center rounded-circle" style="width:35px; height:35px; background-color:#070c17ff; color: #ffc107; margin-right:8px;">
+                <div class="d-flex justify-content-center align-items-center rounded-circle" 
+                     style="width:35px; height:35px; background-color:#070c17ff; color: #ffc107; margin-right:8px;">
                     <i class="bi bi-person-fill" style="font-size:20px;"></i>
                 </div>
-                <div class="d-flex flex-column">
-                    <span class="d-none d-md-inline">Yashy Silva</span>
-                    <small class="text-warning" style="font-size:0.75rem;">superadmin</small>
-                </div>
-            </a>
-            <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end" aria-labelledby="dropdownUser">
-                <li><a class="dropdown-item" href="#"><i class="bi bi-person me-2"></i>Profile</a></li>
-                <li><a class="dropdown-item" href="#"><i class="bi bi-gear me-2"></i>Settings</a></li>
-                <li><hr class="dropdown-divider"></li>
-                <li><a class="dropdown-item" href="#"><i class="bi bi-box-arrow-right me-2"></i>Sign out</a></li>
-            </ul>
+        @php
+    use App\Models\User;
+
+    // Get the latest registered superadmin
+    $superAdmin = User::where('role', 'super_admin')
+                      ->orderBy('created_at', 'desc')
+                      ->first();
+@endphp
+
+<div class="d-flex flex-column">
+    @if($superAdmin)
+        <span class="d-none d-md-inline">{{ $superAdmin->name }}</span>
+        <small class="text-warning" style="font-size:0.75rem;">superadmin</small>
+    @else
+        <span class="d-none d-md-inline">Super Admin</span>
+        <small class="text-warning" style="font-size:0.75rem;">superadmin</small>
+    @endif
+</div>
+</a>
+
+<ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end" aria-labelledby="dropdownUser">
+    <li>
+        <a class="dropdown-item" href="{{ route('logout') }}"
+           onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+            <i class="bi bi-box-arrow-right me-2"></i>Sign out
+        </a>
+        <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
+            @csrf
+        </form>
+    </li>
+</ul>
+    </div>
         </div>
     </div>
 </div>

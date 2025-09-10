@@ -10,14 +10,7 @@ class Sale extends Model
     use HasFactory;
     
     protected $fillable = [
-        'order_id',
-        'customer',
-        'date',
-        'amount', // Make sure this is included
-        'items',
-        'total',
-        'payment',
-        'status',
+        'order_id', 'store_id', 'customer', 'date', 'total', 'amount', 'items', 'payment', 'status'
     ];
 
     protected $casts = [
@@ -25,4 +18,14 @@ class Sale extends Model
         'amount' => 'decimal:2',
         'total' => 'decimal:2',
     ];
+
+    public function inventoryItem()
+{
+    return $this->belongsTo(InventoryItem::class, 'item_id');
+}
+
+public function store()
+{
+    return $this->belongsTo(Store::class, 'store_id');
+}
 }

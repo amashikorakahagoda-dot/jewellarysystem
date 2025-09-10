@@ -57,6 +57,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/dashboard/events', [DashboardController::class, 'events'])->name('dashboard.events');
     Route::get('/dashboard/events/create', [DashboardController::class, 'createEvent'])->name('dashboard.events.create');
     Route::post('/dashboard/events/store', [DashboardController::class, 'storeEvent'])->name('dashboard.events.store');
+    Route::get('/admin/dashboard/events', [DashboardController::class, 'events'])->name('admin.dashboard.events');
 
     // Inventory Routes
     Route::get('/inventory', [InventoryController::class, 'index'])->name('inventory.index');
@@ -81,6 +82,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::put('/customers/{id}', [CustomerController::class, 'update'])->name('customers.update');
     Route::delete('/customers/{id}', [CustomerController::class, 'destroy'])->name('customers.destroy');
     Route::get('/customers/search', [CustomerController::class, 'search'])->name('customers.search');
+    Route::get('/admin/customers/filter', [CustomerController::class, 'filter'])->name('admin.customers.filter');
 
     // Vendor Routes
     Route::get('/vendors', [VendorController::class, 'index'])->name('vendors.index');
