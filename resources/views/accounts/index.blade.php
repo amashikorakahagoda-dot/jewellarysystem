@@ -145,12 +145,12 @@
             margin-left: var(--sidebar-width);
             padding-top: calc(var(--topbar-height) + 20px); 
             min-height: 100vh;
-            padding-left: 10px;
+            padding-left: 20px;
             padding-right: 5px;
             padding-bottom: 25px;
             transition: all 0.3s ease;
         }
-
+    
         /* Normal button style */
         .header-btn {
             background-color: transparent;
@@ -470,20 +470,21 @@
             opacity: 1;     
         }
 
-        .custom-input {
-            color: #ccc;
-            background-color: #1a1a1a;
-            border: 1px solid #444;
-        }
+       .custom-input {
+    background-color: #1a2035;
+    color: #fff; 
+    border: 1px solid #444; 
+}
+
 
         .custom-input::placeholder {
-            color: #888;
+            color: #fff7f7ff;
             opacity: 1;
         }
 
         .custom-input {
-            background-color: #b0b0b0;  
-            color: #ffffff;              
+           background-color: #191f36ff;  
+             color: #fff;              
             border: 1px solid #888888;  
             border-radius: 6px;
             font-size: 0.85rem;
@@ -606,31 +607,40 @@
 
         /* Mobile optimizations */
         @media (max-width: 768px) {
-            .sidebar {
-                width: 0;
-                overflow: hidden;
-                transition: all 0.3s ease;
-                z-index: 1002;
-            }
-            .sidebar.active {
-                width: 100%;
-                overflow: visible;
-            }
+          .sidebar {
+    width: 0;                /* hidden by default */
+    overflow: hidden;
+    transition: width 0.3s ease; /* smooth slide */
+    z-index: 1002;
+}
+
+.sidebar.active {
+    width: 250px;            /* smaller width instead of 100% */
+    overflow: visible;
+}
+
             .topbar {
-                left: 0;
-                display: none;
-            }
-            .mobile-topbar {
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-            }
-            .main-content {
-                margin-left: 0;
-                padding-top: 60px;
-                padding-left: 10px;
-                padding-right: 10px;
-            }
+    left: 0;
+    display: none; /* keep hidden on mobile if needed */
+    height: 60px; /* make sure height is defined */
+    background-color: #000000ff;
+    z-index: 1000; /* stay above content */
+}
+
+.mobile-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 60px;
+}
+
+.main-content {
+    margin-left: 0; /* adjust if sidebar is open */
+    padding-top: 70px; /* gap from topbar (topbar height + 10px spacing) */
+    padding-left: 10px;
+    padding-right: 10px;
+}
+
             .inventory-header {
                 padding: 10px;
             }
@@ -818,45 +828,7 @@
     </style>
 </head>
 <body>
-<!-- Mobile Topbar -->
-<div class="mobile-topbar">
-    <div class="d-flex align-items-center">
-        <button class="btn btn-dark me-2" id="mobileSidebarToggle"><i class="bi bi-list"></i></button>
-        <h5 class="mb-0 text-white">Accounts Management (Super Admin)</h5>
-    </div>
-    <div class="d-flex align-items-center">
-        <button class="btn btn-dark me-2 d-mobile-flex" id="mobileSearchToggle"><i class="bi bi-search"></i></button>
-        <div class="topbar-icon me-2" style="background: none;">
-            <i class="bi bi-bell fs-5 text-white"></i>
-            <span class="notification-badge d-inline-block rounded-circle" 
-                  style="width: 10px; height: 10px; background-color: #ffc107; position: absolute; top: 0; right: 0;"></span>
-        </div>
-        <div class="dropdown">
-            <a href="#" class="d-flex align-items-center text-white text-decoration-none dropdown-toggle" id="dropdownUserMobile" data-bs-toggle="dropdown" aria-expanded="false">
-                <div class="d-flex justify-content-center align-items-center rounded-circle" 
-                     style="width:35px; height:35px; background-color:#070c17ff; color: #ffc107;">
-                    <i class="bi bi-person-fill" style="font-size:20px;"></i>
-                </div>
-            </a>
-            <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end" aria-labelledby="dropdownUserMobile">
-                <li><a class="dropdown-item" href="#"><i class="bi bi-person me-2"></i>Profile</a></li>
-                <li><a class="dropdown-item" href="#"><i class="bi bi-gear me-2"></i>Settings</a></li>
-                <li><hr class="dropdown-divider"></li>
-                <li><a class="dropdown-item" href="#"><i class="bi bi-box-arrow-right me-2"></i>Sign out</a></li>
-            </ul>
-        </div>
-        <!-- Mobile Search -->
-        <div class="mobile-search d-mobile-flex" style="display: none; padding: 10px; background-color: #000;">
-            <div class="d-flex align-items-center gap-2">
-                <input type="text" class="search-input form-control form-control-sm text-white" 
-                       placeholder="Search customer..." 
-                       aria-label="Search customers"
-                       style="background-color: #000; border: 1px solid #444; color: #fff;">
-                <button type="button" class="btn btn-sm btn-secondary" onclick="clearSearch()">Clear</button>
-            </div>
-        </div>
-    </div>
-</div>
+
 
 <!-- Sidebar -->
 <div class="sidebar">
@@ -875,10 +847,14 @@
 
         <div class="sidebar-menu px-2">
             <ul class="nav flex-column">
-                <li class="nav-item"><a class="nav-link" href="{{ url('/admin/dashboard') }}"><i class="bi bi-house me-2"></i>Dashboard</a></li>
-                <li class="nav-item"><a class="nav-link active" href="{{ url('/admin/customers') }}"><i class="bi bi-person me-2"></i>Accounts</a></li>
-                <li class="nav-item"><a class="nav-link" href="{{ url('/admin/inventory') }}"><i class="bi bi-box me-2"></i>Inventory</a></li>
-                <li class="nav-item"><a class="nav-link" href="{{ url('/admin/sales') }}"><i class="bi bi-cart me-2"></i>Sales</a></li>
+                <li class="nav-item"><a class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}" href="{{ route('admin.dashboard') }}">
+                <i class="bi bi-house me-2"></i>Dashboard</a></li>
+                 <li class="nav-item"><a class="nav-link {{ request()->routeIs('admin.customers.*') ? 'active' : '' }}" href="{{ route('admin.customers.index') }}">
+                <i class="bi bi-person me-2"></i>Accounts</a></li>
+                <li class="nav-item"><a class="nav-link {{ request()->routeIs('admin.inventory.*') ? 'active' : '' }}" href="{{ route('admin.inventory.index') }}">
+                <i class="bi bi-box me-2"></i>Inventory</a></li>
+                <li class="nav-item"><a class="nav-link {{ request()->routeIs('admin.sales.*') ? 'active' : '' }}" href="{{ route('admin.sales.index') }}">
+                <i class="bi bi-cart me-2"></i>Sales</a></li>
             </ul>
         </div>
     </div>
@@ -886,9 +862,15 @@
         <div class="sidebar-divider my-2"></div>
         <ul class="nav flex-column">
             <li class="nav-item">
-                <a class="nav-link text-secondary fw-semibold" href="{{ url('/login') }}">
-                    <i class="bi bi-box-arrow-right me-3"></i>Logout
-                </a>
+                <a class="nav-link text-secondary fw-semibold" href="{{ route('logout') }}"
+   onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+    <i class="bi bi-box-arrow-right me-3"></i>Logout
+</a>
+
+<form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
+    @csrf
+</form>
+
             </li>
         </ul>
     </div>
@@ -905,7 +887,7 @@
        <form class="d-flex w-100 w-md-auto d-mobile-none align-items-center gap-2" role="search">
     <div class="search-container" style="position: relative; display: inline-block;">
         <input type="text" name="search" class="search-input form-control form-control-sm" 
-               placeholder="Search customer..." 
+               placeholder="Search ..." 
                aria-label="Search customers"
                value="{{ request()->query('search') }}"
                style="background-color: #070c17ff; color: #fff; border: 1px solid #333; padding: 5px 5px 5px 28px; border-radius: 5px; width: 200px;">
@@ -917,24 +899,47 @@
             <span class="notification-badge d-inline-block rounded-circle" 
                   style="width: 10px; height: 10px; background-color: #ffc107; position: absolute; top: 0; right: 0;"></span>
         </div>
+
+        <!--user dropdown-->
         <div class="dropdown">
             <a href="#" class="d-flex align-items-center text-white text-decoration-none dropdown-toggle" id="dropdownUser" data-bs-toggle="dropdown" aria-expanded="false">
                 <div class="d-flex justify-content-center align-items-center rounded-circle" 
                      style="width:35px; height:35px; background-color:#070c17ff; color: #ffc107; margin-right:8px;">
                     <i class="bi bi-person-fill" style="font-size:20px;"></i>
                 </div>
-                <div class="d-flex flex-column">
-                    <span class="d-none d-md-inline">Yashy Silva</span>
-                    <small class="text-warning" style="font-size:0.75rem;">superadmin</small>
-                </div>
-            </a>
-            <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end" aria-labelledby="dropdownUser">
-                <li><a class="dropdown-item" href="#"><i class="bi bi-person me-2"></i>Profile</a></li>
-                <li><a class="dropdown-item" href="#"><i class="bi bi-gear me-2"></i>Settings</a></li>
-                <li><hr class="dropdown-divider"></li>
-                <li><a class="dropdown-item" href="#"><i class="bi bi-box-arrow-right me-2"></i>Sign out</a></li>
-            </ul>
-        </div>
+        @php
+    use App\Models\User;
+
+    // Get the latest registered superadmin
+    $superAdmin = User::where('role', 'super_admin')
+                      ->orderBy('created_at', 'desc')
+                      ->first();
+@endphp
+
+<div class="d-flex flex-column">
+    @if($superAdmin)
+        <span class="d-none d-md-inline">{{ $superAdmin->name }}</span>
+        <small class="text-warning" style="font-size:0.75rem;">superadmin</small>
+    @else
+        <span class="d-none d-md-inline">Super Admin</span>
+        <small class="text-warning" style="font-size:0.75rem;">superadmin</small>
+    @endif
+</div>
+</a>
+
+<ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end" aria-labelledby="dropdownUser">
+    <li>
+        <a class="dropdown-item" href="{{ route('logout') }}"
+           onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+            <i class="bi bi-box-arrow-right me-2"></i>Sign out
+        </a>
+        <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
+            @csrf
+        </form>
+    </li>
+</ul>
+
+    </div>
     </div>
 </div>
 
@@ -1022,7 +1027,7 @@
         <!-- Edit Customer Modal -->
         <div class="modal fade" id="editCustomerModal" tabindex="-1">
             <div class="modal-dialog modal-dialog-centered">
-                <div class="modal-content" style="background-color:#1a2035; color:white; border-radius:12px;">
+                <div class="modal-content" style="background-color: #1a2035; color:white; border-radius:12px;">
                     <!-- Header -->
                     <div class="modal-header" style="border: none;">
                         <h5 class="modal-title">Edit Customer</h5>
@@ -1035,21 +1040,21 @@
                             @method('PUT')
                             <input type="hidden" id="edit_customer_id" name="id">
                             <div class="mb-3">
-                                <label for="edit_fullname" class="form-label" style="color:#ccc;">Full Name</label>
+                                <label for="edit_fullname" class="form-label" style="color: #ffffffff;">Full Name</label>
                                 <input type="text" class="form-control form-control-sm custom-input" id="edit_fullname" name="name" placeholder="">
                                 @error('name')
                                     <div class="text-danger">{{ $message }}</div>
                                 @enderror
                             </div>
                             <div class="mb-3">
-                                <label for="edit_email" class="form-label" style="color:#ccc;">Email Address</label>
+                                <label for="edit_email" class="form-label" style="color: #ffffffff;">Email Address</label>
                                 <input type="email" class="form-control form-control-sm custom-input" id="edit_email" name="email" placeholder="">
                                 @error('email')
                                     <div class="text-danger">{{ $message }}</div>
                                 @enderror
                             </div>
                             <div class="mb-3">
-                                <label for="edit_phone" class="form-label" style="color:#ccc;">Phone Number</label>
+                                <label for="edit_phone" class="form-label" style="color: #fffbfbff;">Phone Number</label>
                                 <input type="text" class="form-control form-control-sm custom-input" id="edit_phone" name="phone" placeholder="">
                                 @error('phone')
                                     <div class="text-danger">{{ $message }}</div>
@@ -1104,11 +1109,21 @@
                            style="min-width: 150px; background-color:#000; border: 1px solid #444; color: #fff;">
                 </div>
 
-                <!-- Icon Button with centered icon -->
-                <button class="btn d-flex align-items-center justify-content-center" 
-                        style="background-color: #000; color: #fff; border: 1px solid #444; padding: 7px; border-radius: 7px;"> 
-                    <i class="bi bi-funnel"></i>
-                </button>
+                 <!-- Filter Button -->
+<div class="dropdown">
+    <button class="btn d-flex align-items-center justify-content-center dropdown-toggle" 
+            type="button" 
+            data-bs-toggle="dropdown" 
+            style="background-color: #000; color: #fff; border: 1px solid #444; padding: 7px; border-radius: 7px;">
+        <i class="bi bi-funnel"></i>
+    </button>
+    <ul class="dropdown-menu dropdown-menu-dark" id="filterMenu">
+    <li><a class="dropdown-item" href="#" data-filter="recent_orders">Recent Orders</a></li>
+    <li><a class="dropdown-item" href="#" data-filter="items_supplied">Items Supplied</a></li>
+    <li><a class="dropdown-item" href="#" data-filter="">Clear Filter</a></li>
+</ul>
+
+</div>
 
                 <!-- Add Customer Button -->
                 <button class="btn d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#addCustomerModal"
@@ -1163,12 +1178,45 @@
         </div>
 
         <!-- Table Footer -->
-        <div class="d-flex justify-content-between align-items-center flex-wrap mt-3">
-            <p class="footer-text">Showing {{ $showingCount }} of {{ $totalCustomers }} customers</p>
-            <nav>
-                {{ $customers->links('pagination::bootstrap-5') }}
-            </nav>
-        </div>
+      <div class="d-flex justify-content-between align-items-center flex-wrap mt-3">
+    <p class="footer-text">
+        Showing {{ $customers->firstItem() }} to {{ $customers->lastItem() }} of {{ $customers->total() }} customers
+    </p>
+
+    <nav>
+        <ul class="pagination mb-0">
+
+            {{-- Previous Button --}}
+            @if ($customers->onFirstPage())
+                <li class="page-item disabled"><span class="page-link">Previous</span></li>
+            @else
+                <li class="page-item">
+                    <a class="page-link" href="{{ $customers->previousPageUrl() }}">Previous</a>
+                </li>
+            @endif
+
+            {{-- Page Numbers --}}
+            @foreach ($customers->getUrlRange(1, $customers->lastPage()) as $page => $url)
+                @if ($page == $customers->currentPage())
+                    <li class="page-item active"><span class="page-link">{{ $page }}</span></li>
+                @else
+                    <li class="page-item"><a class="page-link" href="{{ $url }}">{{ $page }}</a></li>
+                @endif
+            @endforeach
+
+            {{-- Next Button --}}
+            @if ($customers->hasMorePages())
+                <li class="page-item">
+                    <a class="page-link" href="{{ $customers->nextPageUrl() }}">Next</a>
+                </li>
+            @else
+                <li class="page-item disabled"><span class="page-link">Next</span></li>
+            @endif
+
+        </ul>
+    </nav>
+</div>
+
     </div>
 </main>
 
@@ -1177,9 +1225,14 @@
 
 <script>
     // Mobile sidebar toggle
-    document.getElementById('mobileSidebarToggle').addEventListener('click', function() {
-        document.querySelector('.sidebar').classList.toggle('active');
+    document.addEventListener('DOMContentLoaded', function() {
+    const sidebarToggle = document.getElementById('sidebarToggle');
+    const sidebar = document.querySelector('.sidebar');
+
+    sidebarToggle.addEventListener('click', function() {
+        sidebar.classList.toggle('collapsed'); // adds/removes 'collapsed' class
     });
+});
 
     // Desktop sidebar toggle
     document.getElementById('sidebarToggle').addEventListener('click', function() {
@@ -1642,6 +1695,57 @@
             performSearch();
         };
     });
+    document.addEventListener("DOMContentLoaded", function() {
+    const filterLinks = document.querySelectorAll("#filterMenu .dropdown-item");
+    const tableBody = document.querySelector(".customer-table tbody");
+
+    filterLinks.forEach(link => {
+        link.addEventListener("click", function(e) {
+            e.preventDefault();
+
+            const filter = this.getAttribute("data-filter");
+
+            // AJAX request to fetch filtered data
+            fetch(`{{ route('admin.admin.customers.filter') }}?filter=${filter}`)
+                .then(response => response.json())
+                .then(data => {
+                    tableBody.innerHTML = ''; // clear table
+
+                    data.forEach(customer => {
+                        const lastPurchase = customer.last_purchase ?? 'N/A';
+                        const phone = customer.phone ?? 'N/A';
+                        const row = `
+                            <tr>
+                                <td>
+                                    <div class="customer-info">
+                                        <div class="customer-avatar">${customer.name.substring(0,2).toUpperCase()}</div>
+                                        <div>
+                                            <div class="customer-name">${customer.name}</div>
+                                            <div class="customer-sub">${customer.customer_number}</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="contact-info">
+                                    <div class="customer-email"><i class="bi bi-envelope"></i> ${customer.email}</div>
+                                    <div class="customer-phone"><i class="bi bi-telephone"></i> ${phone}</div>
+                                </td>
+                                <td class="customer-purchases">${customer.purchases}</td>
+                                <td class="customer-total-spent">$${Number(customer.total_spent).toFixed(2)}</td>
+                                <td class="customer-last-purchase">${lastPurchase}</td>
+                                <td>
+                                    <button class="action-btn action-edit" data-id="${customer.id}" data-name="${customer.name}" data-email="${customer.email}" data-phone="${customer.phone}" aria-label="Edit customer"><i class="bi bi-pencil-square"></i></button>
+                                    <button class="action-btn action-delete" data-id="${customer.id}" aria-label="Delete customer"><i class="bi bi-trash"></i></button>
+                                </td>
+                            </tr>
+                        `;
+                        tableBody.insertAdjacentHTML('beforeend', row);
+                    });
+                })
+                .catch(error => console.error('Error fetching data:', error));
+        });
+    });
+});
+
 </script>
 </body>
 </html>

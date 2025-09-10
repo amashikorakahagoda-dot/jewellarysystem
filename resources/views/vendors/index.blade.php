@@ -40,11 +40,11 @@
                     <button class="btn d-flex align-items-center justify-content-center dropdown-toggle" type="button" data-bs-toggle="dropdown" style="background-color: #000; color: #fff; border: 1px solid #444; padding: 7px; border-radius: 7px;">
                         <i class="bi bi-funnel"></i>
                     </button>
-                    <ul class="dropdown-menu dropdown-menu-dark">
-                        <li><a class="dropdown-item" href="{{ route('admin.vendors.index', ['filter' => 'recent_orders']) }}">Recent Orders</a></li>
-                        <li><a class="dropdown-item" href="{{ route('admin.vendors.index', ['filter' => 'items_supplied']) }}">Items Supplied</a></li>
-                        <li><a class="dropdown-item" href="{{ route('admin.vendors.index') }}">Clear Filter</a></li>
-                    </ul>
+                   <ul class="dropdown-menu dropdown-menu-dark" aria-labelledby="vendorFilterDropdown">
+        <li><a class="dropdown-item" href="#" data-filter="recent_orders">Recent Orders</a></li>
+        <li><a class="dropdown-item" href="#" data-filter="items_supplied">Items Supplied</a></li>
+        <li><a class="dropdown-item" href="#" data-filter="">Clear Filter</a></li>
+    </ul>
                 </div>
 
                 <!-- Add Vendor Button -->
@@ -112,15 +112,48 @@
                 @endforelse
             </tbody>
         </table>
-    </div>
+</div>
 
-    <!-- Footer -->
-    <div class="d-flex justify-content-between align-items-center flex-wrap mt-3">
-        <div class="footer-text">Showing {{ $vendors->firstItem() }} to {{ $vendors->lastItem() }} of {{ $vendors->total() }} vendors</div>
-        <nav>
-            {{ $vendors->links('pagination::bootstrap-5') }}
-        </nav>
-    </div>
+    <!-- Table Footer -->
+     <div class="d-flex justify-content-between align-items-center flex-wrap mt-3">
+  <p class="footer-text">
+    Showing {{ $vendors->count() }} of {{ $vendors->total() }} vendors
+</p>
+
+    <nav>
+        <ul class="pagination mb-0">
+
+            {{-- Previous Button --}}
+            @if ($vendors->onFirstPage())
+                <li class="page-item disabled"><span class="page-link">Previous</span></li>
+            @else
+                <li class="page-item"><a class="page-link" href="{{ $vendors->previousPageUrl() }}">Previous</a></li>
+            @endif
+
+            {{-- Page Numbers (limit to 5 pages) --}}
+            @php
+                $start = max($vendors->currentPage() - 2, 1);
+                $end = min($vendors->currentPage() + 2, $vendors->lastPage());
+            @endphp
+
+            @for ($page = $start; $page <= $end; $page++)
+                @if ($page == $vendors->currentPage())
+                    <li class="page-item active"><span class="page-link">{{ $page }}</span></li>
+                @else
+                    <li class="page-item"><a class="page-link" href="{{ $vendors->url($page) }}">{{ $page }}</a></li>
+                @endif
+            @endfor
+
+            {{-- Next Button --}}
+            @if ($vendors->hasMorePages())
+                <li class="page-item"><a class="page-link" href="{{ $vendors->nextPageUrl() }}">Next</a></li>
+            @else
+                <li class="page-item disabled"><span class="page-link">Next</span></li>
+            @endif
+
+        </ul>
+    </nav>
+</div>
 
     <!-- Add Vendor Modal -->
     <div class="modal fade" id="addvendorModal" tabindex="-1">
@@ -175,19 +208,234 @@
         </div>
     </div>
 </div>
+
+<style>
+/* Mobile responsive improvements */
+@media (max-width: 768px) {
+    .container-fluid {
+        padding-left: 5px;
+        padding-right: 5px;
+    }
+    
+    .inventory-header {
+        padding: 10px;
+    }
+    
+    /* Header section mobile adjustments */
+    .inventory-header .d-flex.justify-content-between {
+        flex-direction: column;
+        align-items: flex-start !important;
+        gap: 15px !important;
+    }
+    
+    .inventory-header .d-flex.align-items-center[style*="gap: 5px"] {
+        flex-wrap: wrap;
+        width: 100%;
+        gap: 8px !important;
+    }
+    
+    /* Search bar mobile */
+    .inventory-header .d-flex.align-items-center[style*="gap: 5px"] > div[style*="position: relative"] {
+        width: 100% !important;
+        order: 1;
+        margin-bottom: 8px;
+    }
+    
+    .inventory-header .d-flex.align-items-center[style*="gap: 5px"] > div[style*="position: relative"] input {
+        width: 100% !important;
+        min-width: unset !important;
+    }
+    
+    /* Buttons container mobile */
+    .inventory-header .dropdown,
+    .inventory-header button[data-bs-target="#addvendorModal"] {
+        order: 2;
+    }
+    
+    /* Mobile table improvements */
+    .table-responsive {
+        font-size: 0.8rem;
+        overflow-x: auto;
+    }
+    
+    .table th,
+    .table td {
+        padding: 0.5rem 0.3rem;
+        white-space: nowrap;
+    }
+    
+    .customer-info {
+        display: flex;
+        align-items: center;
+        min-width: 120px;
+    }
+    
+    .customer-avatar {
+        width: 30px !important;
+        height: 30px !important;
+        flex-shrink: 0;
+    }
+    
+    .customer-name {
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+    
+    .customer-sub {
+        font-size: 0.7rem;
+        color: #666;
+    }
+    
+    .contact-info {
+        min-width: 140px;
+        font-size: 0.7rem;
+    }
+    
+    .contact-info div {
+        margin-bottom: 2px;
+    }
+    
+    .action-btn {
+        padding: 4px 6px;
+        margin: 0 2px;
+    }
+    
+    /* Footer mobile */
+    .d-flex.justify-content-between.align-items-center.flex-wrap {
+        flex-direction: column;
+        gap: 15px;
+        text-align: center;
+    }
+    
+    .footer-text {
+        order: 2;
+        margin: 0;
+    }
+    
+    .pagination {
+        order: 1;
+        justify-content: center;
+    }
+    
+    .pagination .page-link {
+        padding: 0.25rem 0.5rem;
+        font-size: 0.8rem;
+    }
+    
+    /* Modal mobile */
+    .modal-dialog {
+        margin: 0.5rem;
+        max-width: calc(100% - 1rem);
+    }
+    
+    .modal-content {
+        border-radius: 8px !important;
+    }
+    
+    .modal-body {
+        padding: 1rem;
+    }
+    
+    .modal-footer {
+        padding: 1rem;
+        flex-direction: column;
+        gap: 10px;
+    }
+    
+    .modal-footer .btn {
+        width: 100%;
+    }
+    
+    .modal-footer .btn:last-child {
+        order: -1;
+    }
+}
+
+/* Very small screens (phones) */
+@media (max-width: 576px) {
+    .container-fluid {
+        padding-left: 2px;
+        padding-right: 2px;
+    }
+    
+    .inventory-header {
+        padding: 8px;
+    }
+    
+    .inventory-header h5 {
+        font-size: 1rem;
+    }
+    
+    .table-responsive {
+        font-size: 0.7rem;
+    }
+    
+    .table th,
+    .table td {
+        padding: 0.3rem 0.2rem;
+    }
+    
+    .customer-info > div {
+        margin-left: 6px !important;
+    }
+    
+    .pagination .page-link {
+        padding: 0.2rem 0.4rem;
+        font-size: 0.7rem;
+    }
+    
+    /* Hide some columns on very small screens */
+    .table td:nth-child(4),
+    .table th:nth-child(4) {
+        display: none;
+    }
+}
+
+/* Horizontal scroll indicator for mobile tables */
+@media (max-width: 768px) {
+    .table-responsive::after {
+        content: "← Scroll horizontally to see more →";
+        display: block;
+        text-align: center;
+        font-size: 0.7rem;
+        color: #666;
+        padding: 5px;
+        font-style: italic;
+    }
+}
+
+/* Touch-friendly improvements */
+@media (hover: none) and (pointer: coarse) {
+    .btn, .action-btn, .page-link, .dropdown-toggle {
+        min-height: 44px;
+        min-width: 44px;
+    }
+    
+    .dropdown-item {
+        padding: 12px 16px;
+    }
+}
+</style>
+
 @endsection
 
 @section('scripts')
 <script>
     // Mobile sidebar toggle
-    document.getElementById('mobileSidebarToggle').addEventListener('click', function() {
-        document.querySelector('.sidebar').classList.toggle('active');
-    });
+    const mobileSidebarToggle = document.getElementById('mobileSidebarToggle');
+    if (mobileSidebarToggle) {
+        mobileSidebarToggle.addEventListener('click', function() {
+            document.querySelector('.sidebar').classList.toggle('active');
+        });
+    }
 
     // Desktop sidebar toggle
-    document.getElementById('sidebarToggle').addEventListener('click', function() {
-        document.querySelector('.sidebar').classList.toggle('active');
-    });
+    const sidebarToggle = document.getElementById('sidebarToggle');
+    if (sidebarToggle) {
+        sidebarToggle.addEventListener('click', function() {
+            document.querySelector('.sidebar').classList.toggle('active');
+        });
+    }
 
     // Toggle active class on header buttons
     const buttons = document.querySelectorAll('.header-btn');
@@ -197,5 +445,128 @@
             btn.classList.add('active');
         });
     });
+
+    // Filter functionality
+    document.addEventListener('DOMContentLoaded', function () {
+        const dropdownItems = document.querySelectorAll('.dropdown-item');
+
+        dropdownItems.forEach(item => {
+            item.addEventListener('click', function (e) {
+                e.preventDefault();
+
+                const filter = this.getAttribute('data-filter');
+                let url = '{{ route("admin.vendors.index") }}';
+
+                if (filter) {
+                    url += '?filter=' + filter;
+                }
+
+                window.location.href = url;
+            });
+        });
+    });
+
+    // Mobile-specific enhancements
+    if (window.innerWidth <= 768) {
+        // Auto-hide pagination text on very small screens
+        const paginationText = document.querySelector('.footer-text');
+        if (paginationText && window.innerWidth <= 480) {
+            paginationText.style.fontSize = '0.7rem';
+        }
+        
+        // Add touch feedback for action buttons
+        document.querySelectorAll('.action-btn').forEach(btn => {
+            btn.addEventListener('touchstart', function() {
+                this.style.backgroundColor = '#e9ecef';
+            });
+            
+            btn.addEventListener('touchend', function() {
+                setTimeout(() => {
+                    this.style.backgroundColor = '';
+                }, 150);
+            });
+        });
+        
+        // Improve dropdown behavior on mobile
+        document.querySelectorAll('.dropdown-toggle').forEach(toggle => {
+            toggle.addEventListener('click', function(e) {
+                e.preventDefault();
+                const dropdown = this.closest('.dropdown');
+                const menu = dropdown.querySelector('.dropdown-menu');
+                
+                // Close other dropdowns
+                document.querySelectorAll('.dropdown-menu.show').forEach(otherMenu => {
+                    if (otherMenu !== menu) {
+                        otherMenu.classList.remove('show');
+                    }
+                });
+                
+                // Toggle current dropdown
+                menu.classList.toggle('show');
+            });
+        });
+        
+        // Close dropdowns when clicking outside
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('.dropdown')) {
+                document.querySelectorAll('.dropdown-menu.show').forEach(menu => {
+                    menu.classList.remove('show');
+                });
+            }
+        });
+    }
+
+    // Responsive table behavior
+    function handleTableResponsiveness() {
+        const table = document.querySelector('.table-responsive');
+        if (table && window.innerWidth <= 768) {
+            // Add scroll hint
+            let scrollHint = table.querySelector('.scroll-hint');
+            if (!scrollHint) {
+                scrollHint = document.createElement('div');
+                scrollHint.className = 'scroll-hint';
+                scrollHint.style.cssText = 'text-align: center; font-size: 0.7rem; color: #666; padding: 5px; font-style: italic;';
+                scrollHint.textContent = '← Scroll horizontally to see more →';
+                table.appendChild(scrollHint);
+            }
+            
+            // Hide scroll hint after user scrolls
+            table.addEventListener('scroll', function() {
+                if (scrollHint && table.scrollLeft > 0) {
+                    scrollHint.style.opacity = '0.3';
+                }
+            });
+        }
+    }
+
+    // Initialize responsive features
+    handleTableResponsiveness();
+    window.addEventListener('resize', handleTableResponsiveness);
+
+    // Enhanced search experience for mobile
+    const searchInput = document.querySelector('input[name="search"]');
+    if (searchInput && window.innerWidth <= 768) {
+        let searchTimeout;
+        
+        searchInput.addEventListener('input', function() {
+            clearTimeout(searchTimeout);
+            const query = this.value.trim();
+            
+            // Auto-submit after user stops typing for 1.5 seconds
+            searchTimeout = setTimeout(() => {
+                if (query.length >= 2 || query.length === 0) {
+                    this.form.submit();
+                }
+            }, 1500);
+        });
+        
+        // Submit on Enter key
+        searchInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                clearTimeout(searchTimeout);
+                this.form.submit();
+            }
+        });
+    }
 </script>
 @endsection

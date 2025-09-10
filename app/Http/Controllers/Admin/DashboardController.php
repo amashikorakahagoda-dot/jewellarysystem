@@ -10,12 +10,14 @@ use App\Models\Event; // upcoming events model
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Log;
 
+use Illuminate\Support\Facades\Auth; // make sure this is at the top
+
 class DashboardController extends Controller
 {
     public function index(Request $request)
     {
         try {
-            // Existing sales query...
+            // Existing sales query
             $status = $request->query('status');
             $search = $request->query('search');
             $dateFilter = $request->query('date_filter');
@@ -56,12 +58,23 @@ class DashboardController extends Controller
                 ->orderBy('date', 'asc')
                 ->get();
 
-            return view('admin.dashboard.index', compact('sales', 'lowStockItems', 'upcomingEvents'));
+            // Get authenticated user
+            $user = Auth::user();
+
+            // Pass everything to the view
+            return view('admin.dashboard.index', compact(
+                'sales', 
+                'lowStockItems', 
+                'upcomingEvents', 
+                'user' // <-- add this
+            ));
         } catch (\Exception $e) {
             Log::error('Error fetching dashboard data: ' . $e->getMessage());
             return back()->with('error', 'Failed to load dashboard data');
         }
     }
+
+
 
     public function store(Request $request)
     {
@@ -138,16 +151,43 @@ class DashboardController extends Controller
             'status' => $sale->status,
         ]);
     }
-    public function events()
+// app/Http/Controllers/Admin/DashboardController.php
+
+public function events()
 {
     try {
-        $events = \App\Models\Event::orderBy('date', 'asc')->get();
-        return view('admin.dashboard.events', compact('events'));
+        // Fetch all events for the calendar
+        $events = Event::orderBy('date', 'asc')->get();
+
+        // Map events for FullCalendar
+        $calendarEvents = $events->map(function ($event) {
+            return [
+                'title' => $event->title,
+                'start' => $event->time
+                    ? $event->date->format('Y-m-d') . 'T' . $event->time
+                    : $event->date->format('Y-m-d'),
+                'color' => $event->color ?? '#ffc107',
+                'textColor' => '#000',
+            ];
+        });
+
+        // Fetch next 3 upcoming events for sidebar
+        $upcomingEvents = Event::where('date', '>=', now())
+            ->orderBy('date', 'asc')
+            ->take(3)
+            ->get();
+
+        // Pass both to the view
+        return view('admin.calendar', [
+            'events' => $calendarEvents,
+            'upcomingEvents' => $upcomingEvents
+        ]);
     } catch (\Exception $e) {
         \Log::error('Error fetching events: ' . $e->getMessage());
         return back()->with('error', 'Failed to load events');
     }
 }
+
 public function createEvent()
 {
     return view('admin.dashboard.create-event');
@@ -161,13 +201,17 @@ public function storeEvent(Request $request)
         'time' => 'nullable|date_format:H:i',
     ]);
 
-    \App\Models\Event::create([
+    Event::create([
         'title' => $request->title,
         'date' => $request->date,
         'time' => $request->time,
     ]);
 
-    return redirect()->route('admin.dashboard.events')->with('success', 'Event added successfully!');
+    // Redirect to admin dashboard with success message
+    return redirect()->route('admin.dashboard') // make sure your route name matches dashboard index
+                     ->with('success', 'Event added successfully!');
 }
+
+
 
 }
