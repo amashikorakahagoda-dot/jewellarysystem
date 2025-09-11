@@ -14,9 +14,24 @@ use Illuminate\Support\Collection;
 class AnalyticsController extends Controller
 {
    
-    public function index()
+   public function index(Request $request)
     { 
+
+         $filter = $request->get('filter', 'monthly'); // default to monthly
         // Calculate total sales
+
+        
+    // Total sales calculation
+    $query = Sale::query();
+
+    if ($filter === 'monthly') {
+        $query->whereMonth('date', Carbon::now()->month)
+              ->whereYear('date', Carbon::now()->year);
+    } elseif ($filter === 'yearly') {
+        $query->whereYear('date', Carbon::now()->year);
+    } 
+    // you can add more filters if needed
+
         $totalSales = Sale::sum('total');
 
        // Sales by category - FIXED JOIN
@@ -150,6 +165,9 @@ class AnalyticsController extends Controller
         }
 
 
+       
+
+
         
         return view('superadmin.analytics.index', compact(
             'totalSales',
@@ -163,7 +181,8 @@ class AnalyticsController extends Controller
             'salesByStore',
             'totalInventoryItems' ,
              'growthPercentage' ,
-             'stockSummary'
+             'stockSummary',
+             'filter'
         ));
  
     

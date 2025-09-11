@@ -293,38 +293,77 @@
 
 /* ------------------ MOBILE VIEW ADJUSTMENTS ------------------ */
 @media (max-width: 768px) {
-    /* Hide desktop topbar on mobile */
-    .topbar {
-        display: none !important;
-    }
+  /* Hide desktop topbar on mobile */
+.topbar {
+    display: none !important;
+}
 
-    /* Show mobile topbar and search */
-    .mobile-topbar {
-        display: flex !important;
-    }
+/* Show mobile topbar */
+.mobile-topbar {
+    display: flex !important;
+    position: fixed;       /* keep at top */
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 50px;          /* adjust as needed */
+    z-index: 1100;         /* above sidebar */
+    padding: 0 10px;
+    align-items: center;
+    justify-content: space-between;
+}
 
-    .mobile-search {
-        display: block !important;
-    }
+/* Mobile search inside topbar (hidden by default) */
+.mobile-search {
+    display: none;         /* toggle with JS */
+    position: absolute;    /* optional for overlay */
+    top: 50px;             /* below topbar */
+    left: 0;
+    right: 0;
+    padding: 5px 10px;
+    z-index: 1101;         /* above sidebar */
+}
 
-    /* Sidebar */
-    .sidebar {
-        left: -240px;
-        z-index: 1050;
-    }
-    .sidebar.mobile-active {
-        left: 0;
-    }
-    .sidebar-overlay.active {
-        display: block;
-    }
+/* Sidebar positioning */
+.sidebar {
+    position: fixed;
+    top: 50px;             /* below mobile topbar */
+    left: -240px;          /* hidden by default */
+    width: 240px;
+    height: calc(100% - 50px); /* full height minus topbar */
+    transition: left 0.3s ease;
+    z-index: 1050;         /* under topbar */
+}
 
-    /* Main Content */
-    .main-content {
-        margin-left: 0 !important;
-        margin-top: calc(var(--mobile-topbar-height) + 60px) !important;
-        padding: 15px !important;
-    }
+.sidebar.mobile-active {
+    left: 0;
+}
+
+/* Sidebar overlay */
+.sidebar-overlay {
+    position: fixed;
+    top: 50px;              /* below topbar */
+    left: 0;
+    width: 100%;
+    height: calc(100% - 50px);
+    display: none;
+    z-index: 1040;          /* under sidebar */
+}
+
+.sidebar-overlay.active {
+    display: block;
+}
+
+ /* Define mobile topbar height as a variable for convenience */
+:root {
+    --mobile-topbar-height: 50px; /* adjust if your topbar height is different */
+}
+
+/* Main content on mobile */
+.main-content {
+    margin-left: 0 !important;  
+    margin-top: var(--mobile-topbar-height) !important; /* starts below topbar */
+    padding: 15px !important;
+}
 
     /* Form adjustments */
     .row {
@@ -419,25 +458,44 @@
         </button>
         <h6 class="mb-0 text-white">Admin Dashboard</h6>
     </div>
-    <div class="d-flex align-items-center">
-        <div class="topbar-icon position-relative me-2" style="background: none; width: 30px; height: 30px;">
+    <div class="d-flex align-items-center gap-2 position-relative">
+        <!-- Notification Bell for Mobile -->
+        <div class="topbar-icon position-relative d-flex justify-content-center align-items-center"
+             style="background: none; width: 30px; height: 30px; cursor:pointer;" id="mobileNotificationBell">
             <i class="bi bi-bell fs-6 text-white"></i>
-            <span class="notification-badge d-inline-block rounded-circle" 
-                  style="width: 8px; height: 8px; background-color: #ffc107; position: absolute; top: 2px; right: 2px;"></span>
+            <span class="notification-badge d-inline-block rounded-circle"
+                  style="width: 8px; height: 8px; background-color: #ffc107; position: absolute; top: 2px; right: 2px; display:none;"></span>
         </div>
-        <div class="d-flex justify-content-center align-items-center rounded-circle" 
-             style="width:30px; height:30px; background-color:#070c17ff; color: #ffc107;">
+
+        <!-- Mobile Notification Dropdown -->
+        <div id="mobileNotificationDropdown" class="dropdown-menu p-2"
+             style="min-width: 250px; display:none; position:absolute; top:35px; right:0; background:#fff; box-shadow:0 2px 8px rgba(0,0,0,0.2); z-index:1050;">
+            <h6 class="mb-2">Event Notifications</h6>
+            <ul id="mobileNotificationList" class="list-unstyled mb-0"></ul>
+        </div>
+
+        <!-- User Avatar for Mobile -->
+        <div class="d-flex justify-content-center align-items-center rounded-circle mobile-profile"
+             style="width:30px; height:30px; background-color:#070c17ff; color:#ffc107; cursor:pointer;">
             <i class="bi bi-person-fill" style="font-size:16px;"></i>
         </div>
+
+        <!-- Mobile Profile Dropdown -->
+        <ul class="dropdown-menu dropdown-menu-dark" id="mobileProfileDropdown"
+            style="display:none; position:absolute; top:35px; right:0; z-index:1050;">
+            <li>
+                <a class="dropdown-item" href="{{ route('logout') }}"
+                   onclick="event.preventDefault(); document.getElementById('logout-form-mobile').submit();">
+                   <i class="bi bi-box-arrow-right me-2"></i>Sign out
+                </a>
+                <form id="logout-form-mobile" action="{{ route('logout') }}" method="POST" class="d-none">
+                    @csrf
+                </form>
+            </li>
+        </ul>
     </div>
 </div>
 
-<!-- Mobile Search -->
-<div class="mobile-search">
-    <input type="text" class="form-control form-control-sm text-white border-0" 
-           placeholder="Search products..." 
-           style="background-color: #070c17ff;">
-</div>
 
 <!-- Sidebar -->
 <div class="sidebar" id="sidebar">
@@ -455,23 +513,31 @@
         </div>
 
         <div class="sidebar-menu px-2">
-            <ul class="nav flex-column">
-                <li class="nav-item"><a class="nav-link active" href="#"><i class="bi bi-house"></i><span>Dashboard</span></a></li>
-                <li class="nav-item"><a class="nav-link " href="#"><i class="bi bi-person"></i><span>Accounts</span></a></li>
-                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-box"></i><span>Inventory</span></a></li>
-                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-cart"></i><span>Sales</span></a></li>
-
+           <ul class="nav flex-column">
+                <li class="nav-item"><a class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}" href="{{ route('admin.dashboard') }}">
+                <i class="bi bi-house me-2"></i>Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link {{ request()->routeIs('admin.customers.*') ? 'active' : '' }}" href="{{ route('admin.customers.index') }}">
+                <i class="bi bi-person me-2"></i>Accounts</a></li>
+                <li class="nav-item"><a class="nav-link {{ request()->routeIs('admin.inventory.*') ? 'active' : '' }}" href="{{ route('admin.inventory.index') }}">
+                <i class="bi bi-box me-2"></i>Inventory</a></li>
+                <li class="nav-item"><a class="nav-link {{ request()->routeIs('admin.sales.*') ? 'active' : '' }}" href="{{ route('admin.sales.index') }}">
+                <i class="bi bi-cart me-2"></i>Sales</a></li>
             </ul>
         </div>
     </div>
     <div class="px-0 mb-0.5 mt-auto">
         <div class="sidebar-divider my-2"></div>
         <ul class="nav flex-column">
-            <li class="nav-item">
-                <a class="nav-link text-secondary fw-semibold" href="http://127.0.0.1:8000/login">
-                    <i class="bi bi-box-arrow-right me-3"></i><span>Logout</span>
-                </a>
-            </li>
+             <li class="nav-item">
+    <a class="nav-link sidebar-logout" href="{{ route('logout') }}"
+       onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+       <i class="bi bi-box-arrow-right me-2"></i>Logout
+    </a>
+
+    <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
+        @csrf
+    </form>
+</li>
         </ul>
     </div>
 </div>
@@ -484,38 +550,55 @@
 
     <div class="d-flex align-items-center ms-auto gap-2 gap-lg-3">
         <!-- Search Box -->
-        <form class="d-flex w-100 w-md-auto">
-            <input type="text" class="form-control form-control-sm text-white border-0" 
-                   value="Search" 
-                   style="min-width: 150px; background-color: #070c17ff;">
-        </form>
+     <form class="d-flex w-100 w-md-auto d-mobile-none align-items-center gap-2" 
+      action="{{ route('admin.inventory.index') }}" method="GET">
+    <input type="text" name="search" class="search-input form-control form-control-sm" 
+           placeholder="Search products..." 
+           value="{{ request()->query('search') }}"
+           style="background-color: #070c17ff; color: #fff; border: 1px solid #333; padding: 5px 5px 5px 10px; border-radius: 5px; width: 200px;">
+   
+</form>
 
-        <!-- Notification Icon -->
-        <div class="topbar-icon position-relative" style="background: none;">
-            <i class="bi bi-bell fs-5 text-white"></i>
-            <span class="notification-badge d-inline-block rounded-circle" 
-                  style="width: 10px; height: 10px; background-color: #ffc107; position: absolute; top: 0; right: 0;"></span>
-        </div>
+       <div class="topbar-icon position-relative" id="notificationBell" style="background: none; cursor:pointer;">
+    <i class="bi bi-bell fs-5 text-white"></i>
+    <span id="notificationBadge" class="notification-badge d-inline-block rounded-circle"
+          style="width: 10px; height: 10px; background-color: #ffc107; position: absolute; top: 0; right: 0; display:none;"></span>
+</div>
+
+<!-- Dropdown -->
+<div id="notificationDropdown" class="dropdown-menu dropdown-menu-end p-2" style="min-width: 250px; display:none; position:absolute; right:0; background:#fff; box-shadow:0 2px 8px rgba(0,0,0,0.2);">
+    <h6 class="mb-2">Event Notifications</h6>
+    <ul id="notificationList" class="list-unstyled mb-0"></ul>
+</div>
+
 
         <!-- User Dropdown -->
-        <div class="dropdown">
-            <a href="#" class="d-flex align-items-center text-white text-decoration-none dropdown-toggle" id="dropdownUser" data-bs-toggle="dropdown" aria-expanded="false">
-                <div class="d-flex justify-content-center align-items-center rounded-circle" 
-                     style="width:35px; height:35px; background-color:#070c17ff; color: #ffc107; margin-right:8px;">
-                    <i class="bi bi-person-fill" style="font-size:20px;"></i>
-                </div>
-                <div class="d-flex flex-column">
-                    <span class="d-none d-md-inline">Mihin Ariyasingha</span>
-                    <small class="text-warning" style="font-size:0.75rem;">admin</small>
-                </div>
-            </a>
-            <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end" aria-labelledby="dropdownUser">
-                
-                <li><a class="dropdown-item" href="#"><i class="bi bi-gear me-2"></i>Settings</a></li>
-                <li><hr class="dropdown-divider"></li>
-                <li><a class="dropdown-item" href="#"><i class="bi bi-box-arrow-right me-2"></i>Sign out</a></li>
-            </ul>
+<div class="dropdown">
+    <a href="#" class="d-flex align-items-center text-white text-decoration-none dropdown-toggle" id="dropdownUser" data-bs-toggle="dropdown" aria-expanded="false">
+        <div class="d-flex justify-content-center align-items-center rounded-circle" 
+             style="width:35px; height:35px; background-color:#070c17ff; color: #ffc107; margin-right:8px;">
+            <i class="bi bi-person-fill" style="font-size:20px;"></i>
         </div>
+        <div class="d-flex flex-column">
+            <!-- Display logged-in user's name -->
+            <span class="d-none d-md-inline">{{ Auth::user()->name ?? 'User' }}</span>
+            <!-- Display logged-in user's role -->
+            <small class="text-warning" style="font-size:0.75rem;">{{ Auth::user()->role ?? 'role' }}</small>
+        </div>
+    </a>
+    <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end" aria-labelledby="dropdownUser">
+        <li>
+            <a class="dropdown-item" href="{{ route('logout') }}"
+               onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+               <i class="bi bi-box-arrow-right me-2"></i>Sign out
+            </a>
+            <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
+                @csrf
+            </form>
+        </li>
+    </ul>
+</div>
+
     </div>
 </div>
 
@@ -561,6 +644,58 @@
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
   <script>
+    
+    document.addEventListener('DOMContentLoaded', function() {
+    const mobileBell = document.getElementById('mobileNotificationBell');
+    const mobileDropdown = document.getElementById('mobileNotificationDropdown');
+    const mobileList = document.getElementById('mobileNotificationList');
+    const mobileBadge = mobileBell.querySelector('.notification-badge');
+
+    const mobileProfile = document.querySelector('.mobile-profile');
+    const mobileProfileDropdown = document.getElementById('mobileProfileDropdown');
+
+    // Fetch mobile notifications
+    async function fetchMobileNotifications() {
+        try {
+            const res = await fetch("{{ route('admin.admin.event.notifications') }}");
+            const data = await res.json();
+
+            // Badge visibility
+            mobileBadge.style.display = data.unread_count > 0 ? 'inline-block' : 'none';
+
+            // Populate list
+            mobileList.innerHTML = '';
+            if (data.notifications.length > 0) {
+                data.notifications.forEach(n => {
+                    const li = document.createElement('li');
+                    li.classList.add('mb-1');
+                    li.innerHTML = `<small>${n.message}</small>`;
+                    mobileList.appendChild(li);
+                });
+            } else {
+                mobileList.innerHTML = '<li><small>No notifications</small></li>';
+            }
+        } catch (err) {
+            console.error('Error fetching mobile notifications:', err);
+        }
+    }
+
+    // Toggle notification dropdown
+    mobileBell.addEventListener('click', () => {
+        mobileDropdown.style.display = mobileDropdown.style.display === 'none' ? 'block' : 'none';
+        mobileProfileDropdown.style.display = 'none'; // close profile if open
+    });
+
+    // Toggle profile dropdown
+    mobileProfile.addEventListener('click', () => {
+        mobileProfileDropdown.style.display = mobileProfileDropdown.style.display === 'none' ? 'block' : 'none';
+        mobileDropdown.style.display = 'none'; // close notifications if open
+    });
+
+    // Initial fetch & auto-refresh
+    fetchMobileNotifications();
+    setInterval(fetchMobileNotifications, 30000);
+});
 // Enhanced Mobile sidebar toggle functionality
 document.addEventListener('DOMContentLoaded', function() {
     const sidebar = document.getElementById('sidebar');
@@ -726,7 +861,57 @@ document.addEventListener('touchend', function(e) {
     startX = null;
     currentX = null;
 }, { passive: true });
-    
+    document.addEventListener('DOMContentLoaded', function() {
+    const bell = document.getElementById('notificationBell');
+    const dropdown = document.getElementById('notificationDropdown');
+    const list = document.getElementById('notificationList');
+    const badge = document.getElementById('notificationBadge');
+
+    async function fetchNotifications() {
+        try {
+            const res = await fetch("{{ route('admin.admin.event.notifications') }}");
+            const data = await res.json();
+
+            // Update badge
+            if (data.unread_count > 0) {
+                badge.style.display = 'inline-block';
+            } else {
+                badge.style.display = 'none';
+            }
+
+            // Populate list
+            list.innerHTML = '';
+            if (data.notifications.length > 0) {
+                data.notifications.forEach(n => {
+                    const li = document.createElement('li');
+                    li.classList.add('mb-1');
+                    li.innerHTML = `
+                        <small>${n.message}</small>
+                    `;
+                    list.appendChild(li);
+                });
+            } else {
+                const li = document.createElement('li');
+                li.innerHTML = '<small>No notifications</small>';
+                list.appendChild(li);
+            }
+        } catch (err) {
+            console.error('Error fetching notifications:', err);
+        }
+    }
+
+    // Toggle dropdown
+    bell.addEventListener('click', () => {
+        dropdown.style.display = dropdown.style.display === 'none' ? 'block' : 'none';
+    });
+
+    // Fetch notifications initially
+    fetchNotifications();
+
+    // Optional: refresh every 30 seconds
+    setInterval(fetchNotifications, 30000);
+});
+
 </script>
 </body>
 </html>

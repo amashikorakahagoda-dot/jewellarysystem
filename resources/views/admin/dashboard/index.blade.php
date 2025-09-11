@@ -660,19 +660,21 @@ body {
 <div class="dropdown">
     <div class="topbar-icon position-relative" id="notificationDropdown" data-bs-toggle="dropdown" aria-expanded="false" style="background: none; cursor: pointer;">
         <i class="bi bi-bell fs-5 text-white"></i>
-        <span id="notificationBadge" class="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle" style="display: none;">
-            <span class="visually-hidden">New notifications</span>
-        </span>
+       <span id="notificationBadge" 
+      class="position-absolute top-0 start-100 translate-middle badge rounded-pill" 
+      style="display:none; font-size:0.65rem; min-width:16px; height:16px; line-height:16px; text-align:center; background-color: #ffc107; color: #000;">
+</span>
+
     </div>
     <ul class="dropdown-menu dropdown-menu-dark notification-dropdown" aria-labelledby="notificationDropdown">
         <li class="dropdown-item-text fw-bold px-3 py-2">Notifications</li>
         <div id="notificationList">
-            <!-- Notifications will be populated here by JavaScript -->
             <div class="empty-notifications">No notifications</div>
         </div>
-        <div class="mark-all-read" id="markAllRead">Mark all as read</div>
+        <div class="mark-all-read px-3 py-2 text-primary" id="markAllRead" style="cursor:pointer;">Mark all as read</div>
     </ul>
 </div>
+
 
         <!-- User Dropdown -->
 <div class="dropdown">
@@ -986,323 +988,7 @@ body {
     });
 });
 
-// Notification system
-document.addEventListener("DOMContentLoaded", function() {
-    const notificationBadge = document.getElementById('notificationBadge');
-    const notificationList = document.getElementById('notificationList');
-    const markAllReadBtn = document.getElementById('markAllRead');
-    
-    // Real notification data connected to dashboard components
-    let notifications = [];
-    
-    // Function to update notification badge
-    function updateNotificationBadge() {
-        const unreadCount = notifications.filter(n => !n.read).length;
-        if (unreadCount > 0) {
-            notificationBadge.style.display = "block";
-            notificationBadge.setAttribute('data-count', unreadCount);
-        } else {
-            notificationBadge.style.display = "none";
-        }
-    }
-    
-    // Function to render notifications
-    function renderNotifications() {
-        if (notifications.length === 0) {
-            notificationList.innerHTML = '<div class="empty-notifications">No notifications</div>';
-            return;
-        }
-        
-        notificationList.innerHTML = '';
-        notifications.forEach(notification => {
-            const notificationItem = document.createElement('div');
-            notificationItem.className = `notification-item ${notification.read ? '' : 'unread'}`;
-            notificationItem.dataset.id = notification.id;
-            
-            notificationItem.innerHTML = `
-                <div class="notification-title">
-                    <span>${notification.title}</span>
-                    ${!notification.read ? '<span class="notification-badge"></span>' : ''}
-                </div>
-                <div class="notification-content">${notification.content}</div>
-                <div class="notification-time">${notification.time}</div>
-            `;
-            
-            notificationItem.addEventListener('click', () => {
-                markAsRead(notification.id);
-                // Navigate to relevant page based on notification type
-                if (notification.type === 'order') {
-                    window.location.href = "{{ route('admin.sales.index') }}";
-                } else if (notification.type === 'inventory') {
-                    window.location.href = "{{ route('admin.inventory.index') }}";
-                } else if (notification.type === 'customer') {
-                    window.location.href = "{{ route('admin.customers.index') }}";
-                }
-            });
-            
-            notificationList.appendChild(notificationItem);
-        });
-    }
-    
-    // Function to mark a notification as read
-    function markAsRead(id) {
-        const notification = notifications.find(n => n.id === id);
-        if (notification && !notification.read) {
-            notification.read = true;
-            updateNotificationBadge();
-            renderNotifications();
-            // In a real app, you would send an API request to update the notification status
-        }
-    }
-    
-    // Function to mark all notifications as read
-    function markAllAsRead() {
-        let updated = false;
-        notifications.forEach(notification => {
-            if (!notification.read) {
-                notification.read = true;
-                updated = true;
-            }
-        });
-        
-        if (updated) {
-            updateNotificationBadge();
-            renderNotifications();
-            // In a real app, you would send an API request to update all notifications
-        }
-    }
-    
-    // Event listener for mark all as read button
-    markAllReadBtn.addEventListener('click', markAllAsRead);
-    
-    // Function to generate notifications from real dashboard data
-    function generateRealNotifications() {
-        // Clear existing notifications
-        notifications = [];
-        
-        // Generate notifications from recent sales
-        const salesRows = document.querySelectorAll('#salesTableBody tr');
-        if (salesRows.length > 0) {
-            salesRows.forEach((row, index) => {
-                if (index < 3) { // Only show notifications for the first 3 sales
-                    const items = row.querySelector('.item').textContent;
-                    const customer = row.querySelector('.customer').textContent;
-                    const amount = row.querySelector('.text-success').textContent;
-                    
-                    notifications.push({
-                        id: Date.now() + index,
-                        title: "New Sale Completed",
-                        content: `${customer} purchased ${items} for ${amount}`,
-                        time: "Recently",
-                        read: false,
-                        type: "order"
-                    });
-                }
-            });
-        }
-        
-        // Generate notifications from low stock alerts
-        const lowStockItems = document.querySelectorAll('.alert-item');
-        if (lowStockItems.length > 0) {
-            lowStockItems.forEach((item, index) => {
-                const title = item.querySelector('.alert-title').textContent;
-                const desc = item.querySelector('.alert-desc').textContent;
-                
-                notifications.push({
-                    id: Date.now() + 100 + index,
-                    title: "Low Stock Alert",
-                    content: `${title} - ${desc}`,
-                    time: "Recently",
-                    read: false,
-                    type: "inventory"
-                });
-            });
-        }
-        
-        // Generate notifications from upcoming events
-        const upcomingEvents = document.querySelectorAll('.event-item');
-        if (upcomingEvents.length > 0) {
-            upcomingEvents.forEach((event, index) => {
-                const date = event.querySelector('.event-date').textContent;
-                const title = event.querySelector('.event-title').textContent;
-                
-                notifications.push({
-                    id: Date.now() + 200 + index,
-                    title: "Upcoming Event",
-                    content: `${title} on ${date}`,
-                    time: "Recently",
-                    read: false,
-                    type: "event"
-                });
-            });
-        }
-        
-        // Update UI
-        updateNotificationBadge();
-        renderNotifications();
-    }
-    
-    // Initialize with real notifications
-    generateRealNotifications();
-    
-    // Function to check for new data and create notifications
-    function checkForNewData() {
-        // Check for new sales
-        const salesRows = document.querySelectorAll('#salesTableBody tr');
-        if (salesRows.length > 0) {
-            salesRows.forEach((row, index) => {
-                // Check if this sale already has a notification
-                const items = row.querySelector('.item').textContent;
-                const customer = row.querySelector('.customer').textContent;
-                const amount = row.querySelector('.text-success').textContent;
-                
-                const saleExists = notifications.some(n => 
-                    n.type === 'order' && 
-                    n.content.includes(items) && 
-                    n.content.includes(customer)
-                );
-                
-                if (!saleExists && index < 3) {
-                    notifications.unshift({
-                        id: Date.now() + index,
-                        title: "New Sale Completed",
-                        content: `${customer} purchased ${items} for ${amount}`,
-                        time: "Just now",
-                        read: false,
-                        type: "order"
-                    });
-                    
-                    showToast(`New sale: ${customer} purchased ${items}`, 'success');
-                }
-            });
-        }
-        
-        // Check for new low stock items
-        const lowStockItems = document.querySelectorAll('.alert-item');
-        if (lowStockItems.length > 0) {
-            lowStockItems.forEach((item, index) => {
-                const title = item.querySelector('.alert-title').textContent;
-                const desc = item.querySelector('.alert-desc').textContent;
-                
-                const alertExists = notifications.some(n => 
-                    n.type === 'inventory' && 
-                    n.content.includes(title)
-                );
-                
-                if (!alertExists) {
-                    notifications.unshift({
-                        id: Date.now() + 100 + index,
-                        title: "Low Stock Alert",
-                        content: `${title} - ${desc}`,
-                        time: "Just now",
-                        read: false,
-                        type: "inventory"
-                    });
-                    
-                    showToast(`Low stock alert: ${title}`, 'warning');
-                }
-            });
-        }
-        
-        // Check for new upcoming events
-        const upcomingEvents = document.querySelectorAll('.event-item');
-        if (upcomingEvents.length > 0) {
-            upcomingEvents.forEach((event, index) => {
-                const date = event.querySelector('.event-date').textContent;
-                const title = event.querySelector('.event-title').textContent;
-                
-                const eventExists = notifications.some(n => 
-                    n.type === 'event' && 
-                    n.content.includes(title) && 
-                    n.content.includes(date)
-                );
-                
-                if (!eventExists) {
-                    notifications.unshift({
-                        id: Date.now() + 200 + index,
-                        title: "Upcoming Event",
-                        content: `${title} on ${date}`,
-                        time: "Just now",
-                        read: false,
-                        type: "event"
-                    });
-                    
-                    showToast(`New event: ${title}`, 'info');
-                }
-            });
-        }
-        
-        // Update UI
-        updateNotificationBadge();
-        renderNotifications();
-    }
-    
-    // Function to show toast notifications
-    function showToast(message, type) {
-        // Create toast container if it doesn't exist
-        let toastContainer = document.getElementById('toast-container');
-        if (!toastContainer) {
-            toastContainer = document.createElement('div');
-            toastContainer.id = 'toast-container';
-            toastContainer.style.position = 'fixed';
-            toastContainer.style.bottom = '20px';
-            toastContainer.style.right = '20px';
-            toastContainer.style.zIndex = '2000';
-            document.body.appendChild(toastContainer);
-        }
-        
-        const toast = document.createElement('div');
-        toast.className = `toast show align-items-center text-white bg-${type === 'success' ? 'success' : type === 'warning' ? 'warning' : type === 'error' ? 'danger' : 'info'} border-0`;
-        toast.style.marginBottom = '10px';
-        toast.setAttribute('role', 'alert');
-        toast.setAttribute('aria-live', 'assertive');
-        toast.setAttribute('aria-atomic', 'true');
-        
-        toast.innerHTML = `
-            <div class="d-flex">
-                <div class="toast-body">${message}</div>
-                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
-            </div>
-        `;
-        
-        toastContainer.appendChild(toast);
-        
-        // Auto remove after 5 seconds
-        setTimeout(() => {
-            toast.remove();
-        }, 5000);
-    }
-    
-    // Set up a MutationObserver to watch for changes in dashboard sections
-    function setupObservers() {
-        // Watch for changes in sales table
-        const salesTable = document.getElementById('salesTableBody');
-        if (salesTable) {
-            const salesObserver = new MutationObserver(checkForNewData);
-            salesObserver.observe(salesTable, { childList: true, subtree: true });
-        }
-        
-        // Watch for changes in low stock alerts
-        const alertsContainer = document.querySelector('.alerts-container');
-        if (alertsContainer) {
-            const alertsObserver = new MutationObserver(checkForNewData);
-            alertsObserver.observe(alertsContainer, { childList: true, subtree: true });
-        }
-        
-        // Watch for changes in upcoming events
-        const eventsContainer = document.querySelector('.events-container');
-        if (eventsContainer) {
-            const eventsObserver = new MutationObserver(checkForNewData);
-            eventsObserver.observe(eventsContainer, { childList: true, subtree: true });
-        }
-    }
-    
-    // Initialize observers
-    setTimeout(setupObservers, 1000);
-    
-    // Also check for new data periodically
-    setInterval(checkForNewData, 10000);
-});
+
 document.addEventListener('DOMContentLoaded', function() {
     const salesTableBody = document.getElementById('salesTableBody');
     const filterSalesBtn = document.getElementById('filterSalesBtn');
@@ -1505,6 +1191,62 @@ document.addEventListener('DOMContentLoaded', function() {
             return false;
         }
     });
+});
+
+document.addEventListener('DOMContentLoaded', function() {
+    const bell = document.getElementById('notificationDropdown');
+    const badge = document.getElementById('notificationBadge');
+    const list = document.getElementById('notificationList');
+    const markAll = document.getElementById('markAllRead');
+
+    function fetchNotifications() {
+        fetch("{{ route('admin.admin.notifications') }}")
+        .then(res => res.json())
+        .then(data => {
+            list.innerHTML = '';
+
+            if(data.notifications.length === 0){
+                list.innerHTML = '<div class="empty-notifications px-3 py-2">No notifications</div>';
+                badge.style.display = 'none';
+            } else {
+                let unreadCount = 0;
+
+                data.notifications.forEach(n => {
+                    const item = document.createElement('div');
+                    item.classList.add('dropdown-item', 'px-3', 'py-2');
+                    if(!n.is_read) {
+                        item.classList.add('fw-bold');
+                        unreadCount++;
+                    }
+                    item.textContent = n.message;
+                    list.appendChild(item);
+                });
+
+                // Update badge dynamically
+                if(unreadCount > 0){
+                    badge.textContent = unreadCount;
+                    badge.style.display = 'block';
+                } else {
+                    badge.style.display = 'none';
+                }
+            }
+        })
+        .catch(err => console.error('Fetch notifications error:', err));
+    }
+
+    fetchNotifications();
+
+    // Mark all as read
+    markAll.addEventListener('click', function() {
+        fetch("{{ route('admin.admin.notifications.markAllRead') }}", {
+            method: 'POST',
+            headers: {'X-CSRF-TOKEN':'{{ csrf_token() }}'}
+        })
+        .then(() => fetchNotifications());
+    });
+
+    // Refresh every 10s for near real-time updates
+    setInterval(fetchNotifications, 10000);
 });
 
 

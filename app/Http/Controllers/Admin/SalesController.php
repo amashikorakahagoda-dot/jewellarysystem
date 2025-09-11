@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Sale;
+use App\Models\Notification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Log;
@@ -11,6 +12,7 @@ use Illuminate\Support\Carbon;
 
 class SalesController extends Controller
 {
+    // Display sales list with filters
     public function index(Request $request)
     {
         try {
@@ -18,7 +20,7 @@ class SalesController extends Controller
             $search = $request->query('search');
             $dateFilter = $request->query('date_filter');
 
-            $query = Sale::query();
+            $query = Sale::query(); // Only sales
 
             if ($status && $status !== 'All Statuses') {
                 $query->where('status', $status);
@@ -42,7 +44,7 @@ class SalesController extends Controller
                 }
             }
 
-            $sales = $query->paginate(10);
+            $sales = $query->paginate(6);
 
             return view('sales.index', compact('sales'));
         } catch (\Exception $e) {
@@ -51,6 +53,7 @@ class SalesController extends Controller
         }
     }
 
+    // Create a new sale
     public function store(Request $request)
     {
         try {
@@ -79,11 +82,18 @@ class SalesController extends Controller
                 'order_id' => $orderId,
                 'customer' => $request->customer,
                 'date' => $request->date,
-                'amount' => $request->total, // Set amount to total (adjust if needed)
+                'amount' => $request->total,
                 'items' => $request->items,
                 'total' => $request->total,
                 'payment' => $request->payment,
                 'status' => $request->status,
+            ]);
+
+            // Add Sales notification
+            Notification::create([
+                'type' => 'Sale',
+                'message' => "New sale created: {$sale->order_id}",
+                'is_read' => false,
             ]);
 
             return response()->json([
@@ -111,6 +121,7 @@ class SalesController extends Controller
         }
     }
 
+    // Update a sale
     public function update(Request $request, Sale $sale)
     {
         try {
@@ -133,7 +144,7 @@ class SalesController extends Controller
             $sale->update([
                 'customer' => $request->customer,
                 'date' => $request->date,
-                'amount' => $request->total, // Set amount to total (adjust if needed)
+                'amount' => $request->total,
                 'items' => $request->items,
                 'total' => $request->total,
                 'payment' => $request->payment,
@@ -165,6 +176,7 @@ class SalesController extends Controller
         }
     }
 
+    // Delete a sale
     public function destroy(Sale $sale)
     {
         try {
@@ -184,6 +196,7 @@ class SalesController extends Controller
         }
     }
 
+    // Sales stats
     public function stats()
     {
         try {
@@ -206,6 +219,7 @@ class SalesController extends Controller
         }
     }
 
+    // Export sales to CSV
     public function export()
     {
         try {
@@ -216,24 +230,25 @@ class SalesController extends Controller
                 'Content-Disposition' => "attachment; filename=\"$csvFileName\"",
             ];
 
-            $handle = fopen('php://output', 'w');
-            fputcsv($handle, ['Order ID', 'Customer', 'Date', 'Amount', 'Items', 'Total', 'Payment', 'Status']);
+            return response()->streamDownload(function() use ($sales) {
+                $handle = fopen('php://output', 'w');
+                fputcsv($handle, ['Order ID', 'Customer', 'Date', 'Amount', 'Items', 'Total', 'Payment', 'Status']);
 
-            foreach ($sales as $sale) {
-                fputcsv($handle, [
-                    $sale->order_id,
-                    $sale->customer,
-                    $sale->date->format('Y-m-d'),
-                    number_format($sale->amount, 2),
-                    $sale->items,
-                    number_format($sale->total, 2),
-                    $sale->payment,
-                    $sale->status,
-                ]);
-            }
+                foreach ($sales as $sale) {
+                    fputcsv($handle, [
+                        $sale->order_id,
+                        $sale->customer,
+                        $sale->date->format('Y-m-d'),
+                        number_format($sale->amount, 2),
+                        $sale->items,
+                        number_format($sale->total, 2),
+                        $sale->payment,
+                        $sale->status,
+                    ]);
+                }
 
-            fclose($handle);
-            return response()->streamDownload(function() {}, $csvFileName, $headers);
+                fclose($handle);
+            }, $csvFileName, $headers);
         } catch (\Exception $e) {
             Log::error('Error exporting sales: ' . $e->getMessage());
             return response()->json([
@@ -244,20 +259,48 @@ class SalesController extends Controller
         }
     }
 
-  public function show($id)
-{
-    $sale = Sale::findOrFail($id);
+    // Show single sale
+    public function show($id)
+    {
+        $sale = Sale::findOrFail($id);
 
-    return response()->json([
-        'id' => $sale->id,
-        'order_id' => $sale->order_id,
-        'customer' => $sale->customer,
-        'date' => $sale->date ? $sale->date->format('Y-m-d') : null,
-        'items' => $sale->items,   // if it's a string column
-        'total' => $sale->total,
-        'payment' => $sale->payment,
-        'status' => $sale->status,
-    ]);
-}
+        return response()->json([
+            'id' => $sale->id,
+            'order_id' => $sale->order_id,
+            'customer' => $sale->customer,
+            'date' => $sale->date ? $sale->date->format('Y-m-d') : null,
+            'items' => $sale->items,
+            'total' => $sale->total,
+            'payment' => $sale->payment,
+            'status' => $sale->status,
+        ]);
+    }
 
+    // Get sales notifications only
+    public function getNotifications()
+    {
+        $notifications = Notification::where('is_read', false)
+                                     ->where('type', 'Sale') // Only Sales
+                                     ->orderBy('created_at', 'desc')
+                                     ->get();
+
+        return response()->json([
+            'success' => true,
+            'notifications' => $notifications
+        ]);
+    }
+
+    // Mark a sales notification as read
+    public function markAsRead($id)
+    {
+        $notification = Notification::where('id', $id)
+                                    ->where('type', 'Sale')
+                                    ->first();
+
+        if ($notification) {
+            $notification->update(['is_read' => true]);
+        }
+
+        return response()->json(['success' => true]);
+    }
 }
