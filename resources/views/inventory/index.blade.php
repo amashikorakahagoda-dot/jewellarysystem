@@ -348,23 +348,24 @@
             font-size: 0.9rem;
             margin-top: 15px;
         }
-        /* Mobile optimizations */
-        @media (max-width: 768px) {
-            /* Sidebar */
-.sidebar {
-    width: 0;
-    overflow: hidden;
-    transition: all 0.3s ease;
-    position: fixed;
-    top: 50px; 
-    left: 0;
-    height: calc(100% - 50px); 
-    z-index: 999;
-}
+  /* Mobile optimizations */
+@media (max-width: 768px) {
+    body {
+        overflow-x: hidden;
+    }
+
+    .sidebar {
+        width: 260px;
+        transform: translateX(-100%);
+        top: 0;
+        height: 100vh;
+        z-index: 1100;
+        transition: transform 0.3s ease;
+        overflow-y: auto;
+    }
 .sidebar.active {
-    width: var(--sidebar-width);
-    overflow: visible;
-}
+        transform: translateX(0);
+    }
 
 /* Topbar */
 .topbar {
@@ -381,92 +382,444 @@
 
 /* Mobile Topbar */
 .mobile-topbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+        display: flex;
+        height: 60px;
+        padding: 0 15px;
+        z-index: 1001;
+        align-items: center;
+        justify-content: space-between;
+        background-color: var(--sidebar-bg);
+        border-bottom: 1px solid #222;
+    }
+
+    .mobile-topbar h5 {
+        font-size: 1.1rem;
+        margin: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+           #mobileSidebarToggle {
+        font-size: 1.4rem;
+        padding: 10px;
+        background: none;
+        border: none;
+        color: #fff;
+    }
+
+    .topbar {
+        display: none;
+    }
+
+    .main-content {
+        margin-left: 0;
+        padding-top: 80px;
+        padding-left: 15px;
+        padding-right: 15px;
+        padding-bottom: 20px;
+    }
+           .inventory-header {
+        padding: 12px;
+    }
+
+    .inventory-title {
+        font-size: 1.2rem;
+    }
+
+    .inventory-subtitle {
+        font-size: 0.85rem;
+    }
+
+    .inventory-buttons {
+        flex-direction: column;
+        gap: 10px;
+        margin-top: 12px;
+    }
+           .inventory-buttons .btn {
+        width: 100%;
+        padding: 10px;
+        font-size: 0.9rem;
+        border-radius: 6px;
+    }
+
+    .search-categories-container {
+        flex-direction: column;
+        gap: 10px;
+        max-width: 100%;
+    }
+            .search-categories-container .search-container {
+        width: 100%;
+    }
+
+    .search-categories-container input {
+        width: 100%;
+        padding: 8px 8px 8px 35px;
+        font-size: 0.9rem;
+        border-radius: 6px;
+        background-color: #1a1a1a;
+        border: 1px solid #333;
+        color: #fff;
+    }
+
+    .search-categories-container .dropdown {
+        width: 100%;
+    }
+
+    .search-categories-container .btn {
+        width: 100%;
+        padding: 10px;
+        font-size: 0.9rem;
+        border-radius: 6px;
+    }
+
+    
+.items-count {
+        font-size: 0.85rem;
+        text-align: center;
+    }
+
+    .table-responsive {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .table>:not(caption)>*>* {
+        padding: 0.6rem 0.5rem;
+        font-size: 0.9rem;
+        white-space: nowrap;
+    }
+
+    .table th:nth-child(3), /* Category */
+    .table td:nth-child(3),
+    .table th:nth-child(6), /* Supplier */
+    .table td:nth-child(6) {
+        display: none;
+    }
+
+    .table th:nth-child(7), /* Actions */
+    .table td:nth-child(7) {
+        position: sticky;
+        right: 0;
+        background-color: var(--card-bg);
+        z-index: 1;
+        min-width: 80px;
+    }
+
+    .action-btn {
+        width: 36px;
+        height: 36px;
+        font-size: 1.1rem;
+        margin-right: 4px;
+    }
+
+    .item-icon-wrapper {
+        width: 26px;
+        height: 26px;
+        font-size: 0.9rem;
+    }
+
+    .pagination-container {
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+        margin: 1.5rem 0;
+    }
+
+    .pagination-container p {
+        order: 2;
+        font-size: 0.85rem;
+    }
+
+    .pagination {
+        order: 1;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 5px;
+    }
+
+    .pagination .page-link {
+        padding: 6px 12px;
+        font-size: 0.9rem;
+        border-radius: 6px;
+    }
+
+    .modal-dialog {
+        margin: 12px;
+        max-width: 95%;
+    }
+
+    .modal-content {
+        border-radius: 8px;
+    }
+
+    .modal-body {
+        padding: 1.2rem;
+    }
+
+    .modal-footer .btn {
+        padding: 8px 12px;
+        font-size: 0.9rem;
+    }
+
+    .form-control-sm, .form-select-sm {
+        padding: 8px 12px;
+        font-size: 0.9rem;
+        border-radius: 6px;
+    }
+
+    .notification-dropdown {
+        right: 0;
+        min-width: 280px;
+        max-height: 350px;
+        border-radius: 8px;
+    }
+
+    .notif-item {
+        padding: 8px 10px;
+        font-size: 0.85rem;
+    }
+
+    .notif-title {
+        font-size: 0.9rem;
+    }
+
+    .notif-time {
+        font-size: 0.75rem;
+    }
+
+    .notification-badge {
+        min-width: 18px;
+        height: 18px;
+        font-size: 0.75rem;
+        top: -4px;
+        right: -4px;
+    }
+
+    #notifHeader {
+        padding: 8px 10px;
+    }
+
+    #notifFooter {
+        padding: 8px 10px;
+        font-size: 0.8rem;
+    }
 }
 
-            .main-content {
-                margin-left: 0;
-                padding-top: 80px;
-            }
-            .inventory-header {
-                padding: 10px;
-            }
-            .inventory-title {
-                font-size: 1.3rem;
-            }
-            .d-mobile-none {
-                display: none !important;
-            }
-            .d-mobile-flex {
-                display: flex !important;
-            }
-            .table-responsive {
-                overflow-x: auto;
-            }
-            .table>:not(caption)>*>* {
-                padding: 0.4rem 0.4rem;
-                font-size: 0.85rem;
-            }
-            .inventory-buttons {
-                flex-direction: column;
-                gap: 8px;
-                margin-top: 10px;
-            }
-            .inventory-buttons .btn {
-                width: 100%;
-                justify-content: center;
-            }
-            .search-categories-container {
-                flex-direction: column;
-            }
-            .search-categories-container .btn {
-                width: 100%;
-                margin-top: 10px;
-            }
-            .pagination-container {
-                flex-direction: column;
-                align-items: center;
-                gap: 10px;
-            }
-            .pagination-container p {
-                order: 2;
-            }
-            .pagination {
-                order: 1;
-            }
-            .card {
-                margin-bottom: 15px;
-            }
-            .table th:nth-child(3),
-            .table td:nth-child(3),
-            .table th:nth-child(6),
-            .table td:nth-child(6) {
-                display: none;
-            }
-            .table th:nth-child(7),
-            .table td:nth-child(7) {
-                position: sticky;
-                right: 0;
-                background-color: #000;
-            }
-        }
-        @media (min-width: 769px) {
-            .d-mobile-none {
-                display: block !important;
-            }
-            .d-mobile-flex {
-                display: none !important;
-            }
-            .mobile-topbar {
-                display: none !important;
-            }
-        }
-        @media (max-width: 576px) {
-            .card-body { padding: 1rem; }
-            .page-title { font-size: 1.4rem; }
-        }
+@media (max-width: 576px) {
+    .mobile-topbar {
+        height: 56px;
+        padding: 0 12px;
+    }
+
+    .mobile-topbar h5 {
+        font-size: 1rem;
+    }
+
+    #mobileSidebarToggle {
+        font-size: 1.3rem;
+        padding: 8px;
+    }
+
+    .inventory-title {
+        font-size: 1.1rem;
+    }
+
+    .inventory-subtitle {
+        font-size: 0.8rem;
+    }
+
+    .inventory-buttons .btn {
+        padding: 8px;
+        font-size: 0.85rem;
+    }
+
+    .search-categories-container input {
+        padding: 7px 7px 7px 30px;
+        font-size: 0.85rem;
+    }
+
+    .search-categories-container .btn {
+        padding: 8px;
+        font-size: 0.85rem;
+    }
+
+    .items-count {
+        font-size: 0.8rem;
+    }
+
+    .table>:not(caption)>*>* {
+        padding: 0.5rem 0.4rem;
+        font-size: 0.85rem;
+    }
+
+    .table th:nth-child(2), /* Item */
+    .table td:nth-child(2) {
+        display: none;
+    }
+
+    .table th:nth-child(7), /* Actions */
+    .table td:nth-child(7) {
+        min-width: 70px;
+    }
+
+    .action-btn {
+        width: 32px;
+        height: 32px;
+        font-size: 1rem;
+    }
+
+    .item-icon-wrapper {
+        width: 24px;
+        height: 24px;
+        font-size: 0.85rem;
+    }
+
+    .pagination .page-link {
+        padding: 5px 10px;
+        font-size: 0.85rem;
+    }
+
+    .card-body {
+        padding: 1rem;
+    }
+
+    .page-title {
+        font-size: 1.4rem;
+    }
+
+    .modal-body {
+        padding: 1rem;
+    }
+
+    .modal-footer .btn {
+        padding: 7px 10px;
+        font-size: 0.85rem;
+    }
+
+    .form-control-sm, .form-select-sm {
+        padding: 7px 10px;
+        font-size: 0.85rem;
+    }
+
+    .notification-dropdown {
+        min-width: 260px;
+        max-height: 320px;
+    }
+
+    .notif-item {
+        padding: 7px 8px;
+        font-size: 0.8rem;
+    }
+
+    .notif-title {
+        font-size: 0.85rem;
+    }
+
+    .notif-time {
+        font-size: 0.7rem;
+    }
+
+    .notification-badge {
+        min-width: 16px;
+        height: 16px;
+        font-size: 0.7rem;
+    }
+}
+
+/* Ensure desktop styles don't interfere */
+@media (min-width: 769px) {
+    .sidebar {
+        transform: translateX(0);
+        width: var(--sidebar-width);
+        top: 0;
+        height: 100vh;
+    }
+
+    .mobile-topbar {
+        display: none !important;
+    }
+
+    .topbar {
+        display: flex;
+        left: var(--sidebar-width);
+        right: 0;
+        height: var(--topbar-height);
+    }
+
+    .main-content {
+        margin-left: var(--sidebar-width);
+        padding-top: calc(var(--topbar-height) + 20px);
+    }
+
+    #mobileSidebarToggle {
+        display: none !important;
+    }
+}
+
+.sidebar-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.6);
+    z-index: 1050;
+    transition: opacity 0.3s ease;
+    opacity: 0;
+}
+
+.sidebar-overlay.active {
+    display: block;
+    opacity: 1;
+}
+           
+        .notification-badge {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  background: linear-gradient(180deg,#ff6f00,#ff8f00); /* nicer orange */
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  border-radius: 999px;
+  box-shadow: 0 0 0 3px rgba(0,0,0,0.15);
+  transform-origin: center;
+  transition: transform .18s ease;
+}
+.notification-badge.pulse {
+  animation: pulse 1s infinite;
+}
+@keyframes pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.18); }
+  100% { transform: scale(1); }
+}
+
+/* notification item */
+.list-group .notif-item {
+  cursor: pointer;
+  border: none;
+  padding: .6rem .75rem;
+  display:flex;
+  gap:.6rem;
+  align-items:flex-start;
+}
+.notif-title { font-weight:600; font-size:0.95rem; }
+.notif-time { font-size:0.78rem; color: #6c757d; }
+.notif-unread { background: linear-gradient(90deg, rgba(255,245,224,0.8), rgba(255,255,255,0)); }
+.dropdown-menu { width: 360px; border-radius:8px; padding:0; overflow:hidden; }
+
+
+
     </style>
 </head>
 <body>
@@ -490,9 +843,6 @@
                 </div>
             </a>
             <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end" aria-labelledby="dropdownUserMobile">
-                <li><a class="dropdown-item" href="#"><i class="bi bi-person me-2"></i>Profile</a></li>
-                <li><a class="dropdown-item" href="#"><i class="bi bi-gear me-2"></i>Settings</a></li>
-                <li><hr class="dropdown-divider"></li>
                 <li><a class="dropdown-item" href="#" onclick="event.preventDefault(); document.getElementById('logout-form').submit();"><i class="bi bi-box-arrow-right me-2"></i>Sign out</a></li>
             </ul>
         </div>
@@ -501,6 +851,7 @@
 
 <!-- Sidebar -->
 <div class="sidebar">
+    <div class="sidebar-overlay"></div>
     <div>
         <div class="sidebar-header px-3 mb-3">
             <div class="d-flex align-items-center">
@@ -514,24 +865,29 @@
             </div>
         </div>
         <div class="sidebar-menu px-2">
-            <ul class="nav flex-column">
-                <li class="nav-item"><a class="nav-link" href="{{ route('admin.dashboard') }}"><i class="bi bi-house me-2"></i>Dashboard</a></li>
-                <li class="nav-item"><a class="nav-link" href="{{ route('admin.customers.index') }}"><i class="bi bi-person me-2"></i>Accounts</a></li>
-                <li class="nav-item"><a class="nav-link active" href="{{ route('admin.inventory.index') }}"><i class="bi bi-box me-2"></i>Inventory</a></li>
-                <li class="nav-item"><a class="nav-link" href="{{ route('admin.sales.index') }}"><i class="bi bi-cart me-2"></i>Sales</a></li>
+             <ul class="nav flex-column">
+                <li class="nav-item"><a class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}" href="{{ route('admin.dashboard') }}">
+                <i class="bi bi-house me-2"></i>Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link {{ request()->routeIs('admin.customers.*') ? 'active' : '' }}" href="{{ route('admin.customers.index') }}">
+                <i class="bi bi-person me-2"></i>Accounts</a></li>
+                <li class="nav-item"><a class="nav-link {{ request()->routeIs('admin.inventory.*') ? 'active' : '' }}" href="{{ route('admin.inventory.index') }}">
+                <i class="bi bi-box me-2"></i>Inventory</a></li>
+                <li class="nav-item"><a class="nav-link {{ request()->routeIs('admin.sales.*') ? 'active' : '' }}" href="{{ route('admin.sales.index') }}">
+                <i class="bi bi-cart me-2"></i>Sales</a></li>
             </ul>
         </div>
     </div>
     <div class="px-0 mb-0.5 mt-auto">
         <div class="sidebar-divider my-2"></div>
         <ul class="nav flex-column">
-            <li class="nav-item">
-                <a class="nav-link text-secondary fw-semibold" href="#" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
-                    <i class="bi bi-box-arrow-right me-3"></i>Logout
-                </a>
-                <form id="logout-form" action="#" method="POST" class="d-none">
-                    @csrf
-                </form>
+           <li class="nav-item">
+        <a class="nav-link text-secondary fw-semibold" href="{{ route('logout') }}" 
+           onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+            <i class="bi bi-box-arrow-right me-3"></i>Logout
+        </a>
+        <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
+            @csrf
+        </form>
             </li>
         </ul>
     </div>
@@ -552,11 +908,28 @@
            style="background-color: #070c17ff; color: #fff; border: 1px solid #333; padding: 5px 5px 5px 10px; border-radius: 5px; width: 200px;">
 </div>
         </form>
-        <div class="topbar-icon position-relative" style="background: none;">
-            <i class="bi bi-bell fs-5 text-white"></i>
-            <span class="notification-badge d-inline-block rounded-circle" 
-                  style="width: 10px; height: 10px; background-color: #ffc107; position: absolute; top: 0; right: 0;"></span>
-        </div>
+
+     <!-- HTML -->
+<div style="position: relative;">
+  <button id="notificationBell" class="topbar-icon position-relative" aria-haspopup="true" aria-expanded="false"
+          aria-controls="notificationDropdown" title="Notifications" style="background:none; border:none; cursor:pointer; z-index:1000;">
+    <i class="bi bi-bell fs-5 text-white" aria-hidden="true"></i>
+    <!-- badge shows count; hidden when 0 -->
+    <span id="notificationCount" class="notification-badge rounded-circle" aria-live="polite" aria-atomic="true" hidden>0</span>
+  </button>
+
+  <div id="notificationDropdown" class="dropdown-menu shadow-sm" role="region" aria-label="Notifications"
+       style="display:none; right:0; position:absolute; min-width:300px; max-height:380px; overflow-y:auto; z-index:1001;">
+    <div id="notifHeader" class="px-3 py-2 border-bottom d-flex justify-content-between align-items-center">
+      <strong>Notifications</strong>
+      <button id="markAllReadBtn" class="btn btn-sm btn-link">Mark all read</button>
+    </div>
+    <div id="notifList" class="list-group" style="max-height:300px; overflow:auto;"></div>
+    <div id="notifFooter" class="px-3 py-2 border-top text-center small text-muted">Last updated: <span id="notifUpdated">—</span></div>
+  </div>
+</div>
+
+
         <div class="dropdown">
             <a href="#" class="d-flex align-items-center text-white text-decoration-none dropdown-toggle" id="dropdownUser" data-bs-toggle="dropdown" aria-expanded="false">
                 <div class="d-flex justify-content-center align-items-center rounded-circle" 
@@ -569,9 +942,6 @@
                 </div>
             </a>
             <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end" aria-labelledby="dropdownUser">
-                <li><a class="dropdown-item" href="#"><i class="bi bi-person me-2"></i>Profile</a></li>
-                <li><a class="dropdown-item" href="#"><i class="bi bi-gear me-2"></i>Settings</a></li>
-                <li><hr class="dropdown-divider"></li>
                 <li><a class="dropdown-item" href="#" onclick="event.preventDefault(); document.getElementById('logout-form').submit();"><i class="bi bi-box-arrow-right me-2"></i>Sign out</a></li>
             </ul>
         </div>
@@ -629,19 +999,20 @@
            value="{{ request()->query('search') }}"
            style="background-color: #070c17ff; color: #505050ff; border: 1px solid #333; padding: 5px; border-radius: 5px; width: 200px;">
 </div>
+<div class="dropdown">
+    <button class="btn dropdown-toggle d-flex align-items-center" type="button" id="categoryDropdown" data-bs-toggle="dropdown" aria-expanded="false" style="background-color: #070c17ff; color: #fff; border: none; padding: 7px 12px; border-radius: 7px;">
+        <span id="categoryText">{{ request()->query('category', 'All Categories') }}</span>
+        <i class="bi bi-funnel ms-1"></i>
+    </button>
+    <ul class="dropdown-menu dropdown-menu-dark" aria-labelledby="categoryDropdown">
+        <li><a class="dropdown-item" href="#" data-category="">All Categories</a></li>
+        <li><a class="dropdown-item" href="#" data-category="Rings">Rings</a></li>
+        <li><a class="dropdown-item" href="#" data-category="Necklaces">Necklaces</a></li>
+        <li><a class="dropdown-item" href="#" data-category="Bracelets">Bracelets</a></li>
+        <li><a class="dropdown-item" href="#" data-category="Earrings">Earrings</a></li>
+    </ul>
+</div>
 
-                        <div class="dropdown">
-                            <button class="btn dropdown-toggle d-flex align-items-center" type="button" id="categoryDropdown" data-bs-toggle="dropdown" aria-expanded="false" style="background-color: #070c17ff; color: #fff; border: none; padding: 7px 12px; border-radius: 7px;">
-                                <span id="categoryText">{{ request()->query('category', 'All Categories') }}</span> <i class="bi bi-funnel ms-1"></i>
-                            </button>
-                            <ul class="dropdown-menu dropdown-menu-dark" aria-labelledby="categoryDropdown">
-                                <li><a class="dropdown-item" href="#" data-category="">All Categories</a></li>
-                                <li><a class="dropdown-item" href="#" data-category="Rings">Rings</a></li>
-                                <li><a class="dropdown-item" href="#" data-category="Necklaces">Necklaces</a></li>
-                                <li><a class="dropdown-item" href="#" data-category="Bracelets">Bracelets</a></li>
-                                <li><a class="dropdown-item" href="#" data-category="Earrings">Earrings</a></li>
-                            </ul>
-                        </div>
                     
                     </form>
                 </div>
@@ -709,11 +1080,57 @@
                         </tbody>
                     </table>
                 </div>
-                <div class="container my-3 pagination-container">
-                    <p id="paginationInfo">Showing {{ $items->count() }} of {{ $items->total() }} items</p>
-                    <div id="paginationLinks">{!! $items->appends(request()->query())->links('pagination::bootstrap-5') !!}</div>
-                </div>
-            </div>
+       <div class="container my-3 pagination-container">
+    <p id="paginationInfo">
+        Showing {{ $items->lastItem() }} of {{ $items->total() }} items
+    </p>
+    <div id="paginationLinks">
+        @if ($items->hasPages())
+            <nav>
+                <ul class="pagination justify-content-center">
+
+                    {{-- Previous Page Link --}}
+                    @if ($items->onFirstPage())
+                        <li class="page-item disabled">
+                            <span class="page-link">Previous</span>
+                        </li>
+                    @else
+                        <li class="page-item">
+                            <a class="page-link" href="{{ $items->previousPageUrl() }}" rel="prev">Previous</a>
+                        </li>
+                    @endif
+
+                    {{-- Current Page --}}
+                    <li class="page-item active">
+                        <span class="page-link">{{ $items->currentPage() }}</span>
+                    </li>
+
+                    {{-- Next Page Number --}}
+                    @if ($items->currentPage() < $items->lastPage())
+                        <li class="page-item">
+                            <a class="page-link" href="{{ $items->url($items->currentPage() + 1) }}">
+                                {{ $items->currentPage() + 1 }}
+                            </a>
+                        </li>
+                    @endif
+
+                    {{-- Next Page Link --}}
+                    @if ($items->hasMorePages())
+                        <li class="page-item">
+                            <a class="page-link" href="{{ $items->nextPageUrl() }}" rel="next">Next</a>
+                        </li>
+                    @else
+                        <li class="page-item disabled">
+                            <span class="page-link">Next</span>
+                        </li>
+                    @endif
+
+                </ul>
+            </nav>
+        @endif
+    </div>
+
+   </div>
         </div>
     </div>
 </main>
@@ -1164,6 +1581,212 @@ window.exportItems = function() {
         showErrorToast('Failed to export inventory: ' + error.message);
     });
 };
+
+document.querySelectorAll('.dropdown-item').forEach(item => {
+    item.addEventListener('click', function (e) {
+        e.preventDefault();
+
+        let category = this.getAttribute('data-category');
+        let url = new URL(window.location.href);
+
+        if (category) {
+            url.searchParams.set('category', category);
+        } else {
+            url.searchParams.delete('category');
+        }
+
+        // If you also want to reset page when filtering:
+        url.searchParams.delete('page');
+
+        // Redirect with new query string
+        window.location.href = url.toString();
+    });
+});
+
+
+
+document.addEventListener('DOMContentLoaded', function() {
+  const bell = document.getElementById('notificationBell');
+  const dropdown = document.getElementById('notificationDropdown');
+  const list = document.getElementById('notifList');
+  const countEl = document.getElementById('notificationCount');
+  const updatedEl = document.getElementById('notifUpdated');
+  const markAllBtn = document.getElementById('markAllReadBtn');
+
+  const endpoints = {
+    fetch: '{{ route("admin.admin.notifications") }}',
+    markRead: '{{ route("admin.admin.notifications.mark_read") }}'
+  };
+
+  let notifications = [];
+  let pollingInterval = 20000; // start with 20s
+  let pollTimer = null;
+  let lastFetched = null;
+  let isDropdownOpen = false;
+
+  // Utility: format relative time (simple)
+  function timeAgo(iso) {
+    try {
+      const diff = Math.floor((Date.now() - new Date(iso).getTime()) / 1000);
+      if (diff < 60) return `${diff}s`;
+      if (diff < 3600) return `${Math.floor(diff/60)}m`;
+      if (diff < 86400) return `${Math.floor(diff/3600)}h`;
+      return `${Math.floor(diff/86400)}d`;
+    } catch { return ''; }
+  }
+
+  // Render list & badge
+  function render() {
+    list.innerHTML = '';
+    if (!notifications.length) {
+      const empty = document.createElement('div');
+      empty.className = 'list-group-item text-center text-muted';
+      empty.textContent = 'No new notifications';
+      list.appendChild(empty);
+    } else {
+      notifications.forEach(n => {
+        const item = document.createElement('button');
+        item.className = 'list-group-item list-group-item-action notif-item ' + (n.read ? '' : 'notif-unread');
+        item.dataset.id = n.id;
+        item.innerHTML = `
+          <div style="flex:1">
+            <div class="notif-title">${escapeHtml(n.message)}</div>
+            <div class="notif-time">${timeAgo(n.created_at)} • ${new Date(n.created_at).toLocaleString()}</div>
+          </div>
+        `;
+        item.addEventListener('click', () => onClickNotification(n));
+        list.appendChild(item);
+      });
+    }
+
+    const unreadCount = notifications.filter(x => !x.read).length;
+    if (unreadCount > 0) {
+      countEl.hidden = false;
+      countEl.textContent = unreadCount > 99 ? '99+' : unreadCount;
+      countEl.classList.add('pulse');
+      // remove pulse after short time
+      setTimeout(()=> countEl.classList.remove('pulse'), 1600);
+    } else {
+      countEl.hidden = true;
+    }
+    updatedEl.textContent = lastFetched ? new Date(lastFetched).toLocaleTimeString() : '—';
+  }
+
+  // Basic escaping
+  function escapeHtml(str) {
+    return str?.replace?.(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') || '';
+  }
+
+  // Fetch notifications
+  async function loadNotifications() {
+    try {
+      const res = await fetch(endpoints.fetch, { headers: { 'Accept': 'application/json' } });
+      if (!res.ok) throw new Error('Network response was not ok');
+      const data = await res.json();
+      // Expecting `notifications` array and optional `unread_count`
+      notifications = (data.notifications || []).sort((a,b) => new Date(b.created_at) - new Date(a.created_at));
+      lastFetched = new Date().toISOString();
+      render();
+      // adaptive polling: if there are unread, poll faster; otherwise slower
+      adjustPolling(notifications.some(n => !n.read));
+    } catch (err) {
+      console.error('Failed to load notifications', err);
+      // backoff on failure
+      adjustPolling(false, true);
+    }
+  }
+
+  // Adjust polling interval: faster when there are unread
+  function adjustPolling(hasUnread, onError=false) {
+    clearInterval(pollTimer);
+    if (onError) {
+      pollingInterval = Math.min(120000, pollingInterval * 1.5); // backoff up to 2min
+    } else {
+      pollingInterval = hasUnread ? 10000 : 30000; // unread => 10s ; otherwise 30s
+    }
+    pollTimer = setInterval(loadNotifications, pollingInterval);
+  }
+
+  // When user opens dropdown -> mark visible/read optionally
+  bell.addEventListener('click', async () => {
+    isDropdownOpen = !isDropdownOpen;
+    dropdown.style.display = isDropdownOpen ? 'block' : 'none';
+    bell.setAttribute('aria-expanded', String(isDropdownOpen));
+    if (isDropdownOpen) {
+      // immediately fetch fresh then mark visible -> mark as read
+      await loadNotifications();
+      const unreadIds = notifications.filter(n=>!n.read).map(n=>n.id);
+      if (unreadIds.length) {
+        // optimistic UI update
+        notifications = notifications.map(n => ({...n, read: true}));
+        render();
+        // call mark read endpoint
+        try {
+          await fetch(endpoints.markRead, {
+            method: 'POST',
+            headers: {'Content-Type':'application/json','X-CSRF-TOKEN':'{{ csrf_token() }}'},
+            body: JSON.stringify({ ids: unreadIds })
+          });
+        } catch (err) {
+          console.warn('Failed to mark read', err);
+        }
+      }
+    }
+  });
+
+  // Click individual notification (you can navigate or open modal)
+  async function onClickNotification(n) {
+    // Example: go to related page
+    // window.location.href = n.url || '#';
+    // Mark single as read locally and server-side
+    if (!n.read) {
+      n.read = true;
+      render();
+      try {
+        await fetch(endpoints.markRead, {
+          method: 'POST',
+          headers: {'Content-Type':'application/json','X-CSRF-TOKEN':'{{ csrf_token() }}'},
+          body: JSON.stringify({ ids: [n.id] })
+        });
+      } catch (err) {
+        console.warn('Failed to mark single read', err);
+      }
+    }
+  }
+
+  // Mark all read button
+  markAllBtn.addEventListener('click', async (e) => {
+    e.stopPropagation();
+    const unreadIds = notifications.filter(n=>!n.read).map(n=>n.id);
+    if (!unreadIds.length) return;
+    notifications = notifications.map(n => ({...n, read:true}));
+    render();
+    try {
+      await fetch(endpoints.markRead, {
+        method: 'POST',
+        headers: {'Content-Type':'application/json','X-CSRF-TOKEN':'{{ csrf_token() }}'},
+        body: JSON.stringify({ ids: unreadIds })
+      });
+    } catch (err) {
+      console.warn('Mark all read failed', err);
+    }
+  });
+
+  // Pause polling when tab not visible
+  document.addEventListener('visibilitychange', function() {
+    if (document.hidden) {
+      clearInterval(pollTimer);
+    } else {
+      loadNotifications();
+      pollTimer = setInterval(loadNotifications, pollingInterval);
+    }
+  });
+
+  // initial load + start polling
+  loadNotifications();
+});
+
+
 </script>
 
 </body>

@@ -605,230 +605,418 @@
             margin: 0;
         }
 
+   
         /* Mobile optimizations */
-        @media (max-width: 768px) {
+@media (max-width: 768px) {
+    body {
+        overflow-x: hidden;
+    }
           .sidebar {
-    width: 0;                /* hidden by default */
-    overflow: hidden;
-    transition: width 0.3s ease; /* smooth slide */
-    z-index: 1002;
-}
+        width: 0;
+        overflow: hidden;
+        transition: width 0.3s ease, transform 0.3s ease;
+        transform: translateX(-100%);
+        z-index: 1002;
+    }
 
-.sidebar.active {
-    width: 250px;            /* smaller width instead of 100% */
-    overflow: visible;
-}
+    .sidebar.active {
+        width: 260px;
+        transform: translateX(0);
+        overflow: visible;
+    }
 
-            .topbar {
-    left: 0;
-    display: none; /* keep hidden on mobile if needed */
-    height: 60px; /* make sure height is defined */
-    background-color: #000000ff;
-    z-index: 1000; /* stay above content */
-}
+    .topbar {
+        display: none;
+    }
 
-.mobile-topbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    height: 60px;
-}
-
-.main-content {
-    margin-left: 0; /* adjust if sidebar is open */
-    padding-top: 70px; /* gap from topbar (topbar height + 10px spacing) */
-    padding-left: 10px;
-    padding-right: 10px;
-}
-
-            .inventory-header {
-                padding: 10px;
-            }
-            .inventory-title {
-                font-size: 1.3rem;
-            }
-            .d-mobile-none {
-                display: none !important;
-            }
-            .d-mobile-flex {
-                display: flex !important;
-            }
-            .table-responsive {
-                overflow-x: auto;
-                -webkit-overflow-scrolling: touch;
-            }
-            .table>:not(caption)>*>* {
-                padding: 0.5rem 0.4rem;
-                font-size: 0.85rem;
-                white-space: nowrap;
-            }
-            .inventory-buttons {
-                flex-direction: column;
-                gap: 8px;
-                margin-top: 10px;
-            }
-            .inventory-buttons .btn {
-                width: 100%;
-                justify-content: center;
-            }
-            .search-categories-container {
-                flex-direction: column;
-            }
-            .search-categories-container .btn {
-                width: 100%;
-                margin-top: 10px;
-            }
-            .pagination-container {
-                flex-direction: column;
-                align-items: center;
-                gap: 10px;
-            }
-            .pagination-container p {
-                order: 2;
-            }
-            .pagination {
-                order: 1;
-            }
-            .card {
-                margin-bottom: 15px;
-            }
-            .table th:nth-child(3),
-            .table td:nth-child(3),
-            .table th:nth-child(4),
-            .table td:nth-child(4),
-            .table th:nth-child(5),
-            .table td:nth-child(5) {
-                display: none;
-            }
-            .table th:nth-child(6),
-            .table td:nth-child(6) {
-                position: sticky;
-                right: 0;
-                background-color: #000;
-                z-index: 1;
-            }
-            .header-btn {
-                padding: 5px 8px;
-                font-size: 14px;
-            }
-            .vendor-accounts-section {
-                flex-direction: column;
-                gap: 10px;
-            }
-            .vendor-controls {
-                flex-direction: column;
-                gap: 10px;
-                width: 100%;
-            }
-            .vendor-controls .search-container {
-                width: 100%;
-            }
-            .vendor-controls .btn {
-                width: 100%;
-            }
-            .modal-dialog {
-                margin: 10px;
-            }
-            .footer-text {
-                font-size: 0.8rem;
-                text-align: center;
-                width: 100%;
-            }
-            .pagination {
-                flex-wrap: wrap;
-                justify-content: center;
-            }
-            .pagination .page-item {
-                margin: 2px;
-            }
-            
-            /* Mobile specific for new UI */
-            .customer-table-header {
-                flex-direction: column;
-                align-items: flex-start;
-                gap: 10px;
-            }
-            
-            .table-controls {
-                width: 100%;
-                justify-content: space-between;
-            }
-            
-            .search-input {
-                width: 65%;
-            }
-            
-            .customer-table th:nth-child(3),
-            .customer-table td:nth-child(3),
-            .customer-table th:nth-child(4),
-            .customer-table td:nth-child(4),
-            .customer-table th:nth-child(5),
-            .customer-table td:nth-child(5) {
-                display: none;
-            }
-        }
-
-        @media (min-width: 769px) {
-            .d-mobile-none {
-                display: block !important;
-            }
-            .d-mobile-flex {
-                display: none !important;
-            }
             .mobile-topbar {
-                display: none !important;
-            }
-        }
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 60px;
+        background-color: var(--sidebar-bg);
+        padding: 0 15px;
+        border-bottom: 1px solid #222;
+        z-index: 1001;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+    }
 
-        @media (max-width: 576px) {
-            .card-body { padding: 1rem; }
-            .page-title { font-size: 1.4rem; }
-            .table>:not(caption)>*>* {
-                padding: 0.4rem 0.3rem;
-            }
-            .table th:nth-child(2),
-            .table td:nth-child(2) {
-                display: none;
-            }
-            .customer-info {
-                flex-direction: column;
-                align-items: flex-start;
-                gap: 2px;
-            }
-            .customer-avatar {
-                width: 30px;
-                height: 30px;
-                font-size: 0.8rem;
-            }
-            .customer-name {
-                font-size: 0.9rem;
-            }
-            .customer-sub {
-                font-size: 0.7rem;
-            }
-            .action-btn i {
-                font-size: 1rem;
-            }
+          .mobile-topbar h5 {
+        font-size: 1rem;
+        flex: 1;
+        text-align: center;
+        margin: 0;
+    }
+
+    .mobile-topbar button {
+        padding: 8px;
+        font-size: 1.2rem;
+    }
+
+    .main-content {
+        margin-left: 0;
+        padding-top: 80px; /* Increased to account for mobile topbar */
+        padding-left: 12px;
+        padding-right: 12px;
+        padding-bottom: 20px;
+    }
+
+           .inventory-header {
+        padding: 12px;
+    }
+
+    .inventory-title {
+        font-size: 1.2rem;
+    }
+
+    .d-mobile-none {
+        display: none !important;
+    }
+
+    .d-mobile-flex {
+        display: flex !important;
+    }
+
+    .table-responsive {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
             
-            /* Mobile specific for new UI */
-            .customer-table th:nth-child(2),
-            .customer-table td:nth-child(2) {
-                display: none;
-            }
+            .table>:not(caption)>*>* {
+        padding: 0.6rem 0.5rem;
+        font-size: 0.9rem;
+        white-space: nowrap;
+    }
 
-            .search-input:focus {
-                outline: none;
-                border-color: #ffc107;
-                box-shadow: 0 0 5px rgba(255, 193, 7, 0.5);
-            }
-            .search-input::placeholder {
-                color: #888;
-            }
-        }
+    .inventory-buttons {
+        flex-direction: column;
+        gap: 10px;
+        margin-top: 12px;
+    }
+
+    .inventory-buttons .btn {
+        width: 100%;
+        justify-content: center;
+        padding: 10px;
+        font-size: 0.9rem;
+    }
+
+    .search-categories-container {
+        flex-direction: column;
+        gap: 10px;
+    }
+           .search-categories-container .btn {
+        width: 100%;
+        margin-top: 8px;
+        padding: 10px;
+    }
+
+    .pagination-container {
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+        margin: 1.5rem 0;
+    }
+
+    .pagination-container p {
+        order: 2;
+        font-size: 0.85rem;
+    }
+
+    .pagination {
+        order: 1;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 5px;
+    }
+
+    .card {
+        margin-bottom: 20px;
+        border-radius: 8px;
+    }
+
+    /* Hide columns on mobile */
+    .customer-table th:nth-child(3),
+    .customer-table td:nth-child(3),
+    .customer-table th:nth-child(4),
+    .customer-table td:nth-child(4),
+    .customer-table th:nth-child(5),
+    .customer-table td:nth-child(5) {
+        display: none;
+    }
+
+    .customer-table th:nth-child(6),
+    .customer-table td:nth-child(6) {
+        position: sticky;
+        right: 0;
+        background-color: var(--card-bg);
+        z-index: 1;
+        min-width: 80px;
+    }
+
+    .header-btn {
+        padding: 6px 12px;
+        font-size: 0.9rem;
+        border-radius: 6px;
+    }
+
+    .vendor-accounts-section {
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .vendor-controls {
+        flex-direction: column;
+        gap: 12px;
+        width: 100%;
+    }
+
+    .vendor-controls .search-container {
+        width: 100%;
+    }
+
+    .vendor-controls .btn {
+        width: 100%;
+        padding: 10px;
+    }
+
+    .modal-dialog {
+        margin: 12px;
+        max-width: 95%;
+    }
+
+    .footer-text {
+        font-size: 0.85rem;
+        text-align: center;
+        width: 100%;
+    }
+
+    .pagination .page-item {
+        margin: 3px;
+    }
+
+    .pagination .page-link {
+        padding: 6px 12px;
+        font-size: 0.9rem;
+        border-radius: 6px;
+    }
+
+    /* Customer Accounts Section */
+    .d-flex.justify-content-between.align-items-center.gap-3.mt-4 {
+        flex-direction: column;
+        align-items: stretch !important;
+        gap: 15px !important;
+    }
+
+    .d-flex.align-items-center {
+        width: 100%;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .search-input.form-control-sm {
+        width: 100% !important;
+        min-width: auto !important;
+        padding: 10px 12px;
+        font-size: 0.9rem;
+        border-radius: 6px;
+    }
+
+    .dropdown, .add-customer-btn {
+        width: 100%;
+        min-width: auto;
+        padding: 10px;
+        font-size: 0.9rem;
+        border-radius: 6px;
+    }
+
+    .customer-table-header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+        padding: 12px;
+    }
+
+    .table-controls {
+        width: 100%;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .customer-info {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+    }
+
+    .customer-avatar {
+        width: 36px;
+        height: 36px;
+        font-size: 0.9rem;
+    }
+
+    .customer-name {
+        font-size: 0.95rem;
+    }
+
+    .customer-sub {
+        font-size: 0.75rem;
+    }
+
+    .action-btn {
+        width: 36px;
+        height: 36px;
+        margin-right: 6px;
+        border-radius: 6px;
+    }
+
+    .action-btn i {
+        font-size: 1.1rem;
+    }
+
+    .mobile-search-container {
+        padding: 12px;
+    }
+
+    .mobile-search-container .input-group {
+        width: 100%;
+    }
+
+    .mobile-search-container input {
+        padding: 10px 12px 10px 40px;
+        font-size: 0.9rem;
+        border-radius: 6px;
+    }
+
+    .mobile-search-container i {
+        font-size: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        left: 12px;
+    }
+
+    .sidebar-overlay {
+        z-index: 1001;
+        transition: opacity 0.3s ease;
+        opacity: 0;
+    }
+
+    .sidebar-overlay.active {
+        opacity: 1;
+    }
+}
+
+@media (max-width: 576px) {
+    .card-body {
+        padding: 0.8rem;
+    }
+
+    .page-title {
+        font-size: 1.3rem;
+    }
+
+    .table>:not(caption)>*>* {
+        padding: 0.5rem 0.4rem;
+        font-size: 0.85rem;
+    }
+
+    .customer-table th:nth-child(2),
+    .customer-table td:nth-child(2) {
+        display: none;
+    }
+
+    .search-input:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 5px rgba(241, 196, 15, 0.3);
+    }
+
+    .search-input::placeholder {
+        color: #aaa;
+        font-size: 0.85rem;
+    }
+
+    .pagination .page-item .page-link {
+        padding: 0.4rem 0.8rem;
+        font-size: 0.85rem;
+        border-radius: 5px;
+    }
+
+    .modal-content {
+        margin: 8px;
+        border-radius: 8px;
+    }
+
+    .modal-body {
+        padding: 1rem;
+    }
+
+    .modal-footer {
+        padding: 0.8rem;
+    }
+
+    .modal-footer .btn {
+        padding: 8px 12px;
+        font-size: 0.85rem;
+    }
+
+    .action-btn {
+        width: 32px;
+        height: 32px;
+        margin-right: 4px;
+    }
+
+    .action-btn i {
+        font-size: 1rem;
+    }
+
+    .mobile-topbar h5 {
+        font-size: 0.9rem;
+    }
+
+    .mobile-topbar button {
+        padding: 6px;
+        font-size: 1.1rem;
+    }
+
+    .customer-table th:nth-child(6),
+    .customer-table td:nth-child(6) {
+        min-width: 70px;
+    }
+}
+
+/* Ensure desktop styles don't interfere */
+@media (min-width: 769px) {
+    .d-mobile-none {
+        display: block !important;
+    }
+
+    .d-mobile-flex {
+        display: none !important;
+    }
+
+    .mobile-topbar {
+        display: none !important;
+    }
+
+    .mobile-search-container {
+        display: none !important;
+    }
+
+    .sidebar-overlay {
+        display: none !important;
+    }
+}
     </style>
 </head>
 <body>
 
+<!-- Sidebar Overlay for Mobile -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
 
 <!-- Sidebar -->
 <div class="sidebar">
@@ -876,6 +1064,27 @@
     </div>
 </div>
 
+<!-- Mobile Topbar -->
+<div class="mobile-topbar">
+    <button class="btn text-white" id="mobileSidebarToggle">
+        <i class="bi bi-list"></i>
+    </button>
+    <h5 class="text-white mb-0">Accounts Management (Super Admin)</h5>
+    <button class="btn text-white" id="mobileSearchToggle">
+        <i class="bi bi-search"></i>
+    </button>
+</div>
+
+<!-- Mobile Search Container -->
+<div class="mobile-search-container" id="mobileSearchContainer">
+    <div class="input-group">
+        <input type="text" class="form-control search-input" placeholder="Search customers...">
+        <button class="btn btn-outline-secondary" type="button" id="closeMobileSearch">
+            <i class="bi bi-x"></i>
+        </button>
+    </div>
+</div>
+
 <!-- Topbar -->
 <div class="topbar d-flex align-items-center justify-content-between px-3 px-lg-4">
     <div class="d-flex align-items-center">
@@ -894,11 +1103,26 @@
     </div>
 </form>
 
-        <div class="topbar-icon position-relative" style="background: none;">
-            <i class="bi bi-bell fs-5 text-white"></i>
-            <span class="notification-badge d-inline-block rounded-circle" 
-                  style="width: 10px; height: 10px; background-color: #ffc107; position: absolute; top: 0; right: 0;"></span>
+     <div style="position: relative;">
+    <button id="customerNotificationBell" class="btn btn-link position-relative" 
+            style="background:none; border:none; cursor:pointer;">
+        <i class="bi bi-bell fs-4"></i>
+        <span id="customerNotificationCount" class="badge bg-danger rounded-circle position-absolute top-0 start-100 translate-middle" hidden>0</span>
+    </button>
+
+    <div id="customerNotificationDropdown" class="dropdown-menu shadow-sm" 
+         style="display:none; right:0; position:absolute; min-width:300px; max-height:380px; overflow-y:auto; z-index:1001;">
+        <div class="px-3 py-2 border-bottom d-flex justify-content-between align-items-center">
+            <strong>Customer Notifications</strong>
+            <button id="customerMarkAllRead" class="btn btn-sm btn-link">Mark all read</button>
         </div>
+        <div id="customerNotifList" class="list-group" style="max-height:300px; overflow:auto;"></div>
+        <div class="px-3 py-2 border-top text-center small text-muted">
+            Last updated: <span id="customerNotifUpdated">—</span>
+        </div>
+    </div>
+</div>
+
 
         <!--user dropdown-->
         <div class="dropdown">
@@ -1224,30 +1448,106 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
 <script>
-    // Mobile sidebar toggle
+    // Enhanced mobile sidebar toggle
     document.addEventListener('DOMContentLoaded', function() {
-    const sidebarToggle = document.getElementById('sidebarToggle');
-    const sidebar = document.querySelector('.sidebar');
-
-    sidebarToggle.addEventListener('click', function() {
-        sidebar.classList.toggle('collapsed'); // adds/removes 'collapsed' class
-    });
-});
-
-    // Desktop sidebar toggle
-    document.getElementById('sidebarToggle').addEventListener('click', function() {
-        document.querySelector('.sidebar').classList.toggle('active');
-    });
-
-    // Toggle active class on header buttons
-    const buttons = document.querySelectorAll('.header-btn');
-    buttons.forEach(btn => {
-        btn.addEventListener('click', () => {
-            buttons.forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
+        const sidebar = document.querySelector('.sidebar');
+        const sidebarToggle = document.getElementById('sidebarToggle');
+        const mobileSidebarToggle = document.getElementById('mobileSidebarToggle');
+        const sidebarOverlay = document.getElementById('sidebarOverlay');
+        const mobileSearchToggle = document.getElementById('mobileSearchToggle');
+        const mobileSearchContainer = document.getElementById('mobileSearchContainer');
+        const closeMobileSearch = document.getElementById('closeMobileSearch');
+        const searchInputs = document.querySelectorAll('.search-input');
+        
+        // Desktop sidebar toggle
+        if (sidebarToggle) {
+            sidebarToggle.addEventListener('click', function() {
+                sidebar.classList.toggle('active');
+                sidebarOverlay.classList.toggle('active');
+            });
+        }
+        
+        // Mobile sidebar toggle
+        if (mobileSidebarToggle) {
+            mobileSidebarToggle.addEventListener('click', function() {
+                sidebar.classList.toggle('active');
+                sidebarOverlay.classList.toggle('active');
+            });
+        }
+        
+        // Close sidebar when clicking overlay
+        if (sidebarOverlay) {
+            sidebarOverlay.addEventListener('click', function() {
+                sidebar.classList.remove('active');
+                sidebarOverlay.classList.remove('active');
+            });
+        }
+        
+        // Mobile search toggle
+        if (mobileSearchToggle) {
+            mobileSearchToggle.addEventListener('click', function() {
+                mobileSearchContainer.classList.toggle('active');
+                // Focus on search input when opened
+                if (mobileSearchContainer.classList.contains('active')) {
+                    const mobileSearchInput = mobileSearchContainer.querySelector('input');
+                    if (mobileSearchInput) {
+                        mobileSearchInput.focus();
+                    }
+                }
+            });
+        }
+        
+        // Close mobile search
+        if (closeMobileSearch) {
+            closeMobileSearch.addEventListener('click', function() {
+                mobileSearchContainer.classList.remove('active');
+            });
+        }
+        
+        // Sync mobile search with other search inputs
+        const mobileSearchInput = document.querySelector('.mobile-search-container input');
+        if (mobileSearchInput) {
+            mobileSearchInput.addEventListener('input', function() {
+                searchInputs.forEach(input => {
+                    if (input !== mobileSearchInput) {
+                        input.value = mobileSearchInput.value;
+                    }
+                });
+                // Trigger search
+                const event = new Event('keyup');
+                searchInputs[0].dispatchEvent(event);
+            });
+        }
+        
+        // Sync other search inputs with mobile search
+        searchInputs.forEach(input => {
+            if (input !== mobileSearchInput) {
+                input.addEventListener('input', function() {
+                    if (mobileSearchInput) {
+                        mobileSearchInput.value = this.value;
+                    }
+                });
+            }
+        });
+        
+        // Close mobile search when pressing escape
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && mobileSearchContainer.classList.contains('active')) {
+                mobileSearchContainer.classList.remove('active');
+            }
+        });
+        
+        // Toggle sidebar when menu item is clicked on mobile
+        const sidebarLinks = document.querySelectorAll('.sidebar-menu .nav-link');
+        sidebarLinks.forEach(link => {
+            link.addEventListener('click', function() {
+                if (window.innerWidth <= 768) {
+                    sidebar.classList.remove('active');
+                    sidebarOverlay.classList.remove('active');
+                }
+            });
         });
     });
-
     // AJAX form submission for adding customer
     document.querySelector('#addCustomerForm').addEventListener('submit', function(e) {
         e.preventDefault();
@@ -1553,11 +1853,17 @@
         // Mobile search toggle
         const mobileSearchToggle = document.getElementById("mobileSearchToggle");
         const mobileSearch = document.querySelector(".mobile-search");
-        if (mobileSearchToggle && mobileSearch) {
-            mobileSearchToggle.addEventListener("click", function() {
-                mobileSearch.classList.toggle("active");
-            });
+        if (mobileSearchToggle) {
+    mobileSearchToggle.addEventListener('click', function() {
+        mobileSearchContainer.classList.toggle('active');
+        if (mobileSearchContainer.classList.contains('active')) {
+            setTimeout(() => {
+                const mobileSearchInput = mobileSearchContainer.querySelector('input');
+                if (mobileSearchInput) mobileSearchInput.focus();
+            }, 100);
         }
+    });
+}
 
         function performSearch(page = 1) {
             const searchValue = searchInputs[0].value;
@@ -1746,6 +2052,117 @@
     });
 });
 
+document.addEventListener('DOMContentLoaded', function() {
+    const bell = document.getElementById('customerNotificationBell');
+    const dropdown = document.getElementById('customerNotificationDropdown');
+    const list = document.getElementById('customerNotifList');
+    const countEl = document.getElementById('customerNotificationCount');
+    const markAllBtn = document.getElementById('customerMarkAllRead');
+
+    const fetchUrl = '{{ route("admin.admin.notifications.customers") }}';
+    const markReadUrl = '{{ route("admin.admin.notifications.markAsRead", 0) }}'.replace('/0','');
+
+    let notifications = [];
+    let dropdownOpen = false;
+
+    function timeAgo(iso) {
+        const diff = Math.floor((Date.now() - new Date(iso).getTime()) / 1000);
+        if(diff < 60) return `${diff}s`;
+        if(diff < 3600) return `${Math.floor(diff/60)}m`;
+        if(diff < 86400) return `${Math.floor(diff/3600)}h`;
+        return `${Math.floor(diff/86400)}d`;
+    }
+
+    function render() {
+        list.innerHTML = '';
+        if (!notifications.length) {
+            list.innerHTML = '<div class="list-group-item text-center text-muted">No new notifications</div>';
+        } else {
+            notifications.forEach(n => {
+                const item = document.createElement('button');
+                item.className = 'list-group-item list-group-item-action ' + (n.is_read ? '' : 'notif-unread');
+                item.innerHTML = `
+                    <div>${n.message}</div>
+                    <div class="text-muted small">${timeAgo(n.created_at)} • ${new Date(n.created_at).toLocaleString()}</div>
+                `;
+                item.addEventListener('click', () => markSingleRead(n));
+                list.appendChild(item);
+            });
+        }
+
+        const unread = notifications.filter(n => !n.is_read).length;
+        countEl.hidden = unread === 0;
+        countEl.textContent = unread > 99 ? '99+' : unread;
+        document.getElementById('customerNotifUpdated').textContent = new Date().toLocaleTimeString();
+    }
+
+    async function loadNotifications() {
+        try {
+            const res = await fetch(fetchUrl, { headers: { 'Accept':'application/json' } });
+            const data = await res.json();
+            notifications = data.notifications.sort((a,b) => new Date(b.created_at) - new Date(a.created_at));
+            render();
+        } catch(err) { console.error('Failed to load notifications', err); }
+    }
+
+    async function markSingleRead(noti) {
+        if(noti.is_read) return;
+        noti.is_read = true;
+        render();
+        try {
+            await fetch(`${markReadUrl}/${noti.id}`, {
+                method: 'POST',
+                headers: { 'Content-Type':'application/json', 'X-CSRF-TOKEN':'{{ csrf_token() }}' }
+            });
+        } catch(err) { console.warn('Mark single read failed', err); }
+    }
+
+    async function markAllRead() {
+        const unreadIds = notifications.filter(n => !n.is_read).map(n => n.id);
+        if(!unreadIds.length) return;
+        notifications = notifications.map(n => ({...n, is_read:true}));
+        render();
+        try {
+            await Promise.all(unreadIds.map(id =>
+                fetch(`${markReadUrl}/${id}`, {
+                    method:'POST',
+                    headers:{'Content-Type':'application/json','X-CSRF-TOKEN':'{{ csrf_token() }}'}
+                })
+            ));
+        } catch(err){ console.warn('Mark all failed', err); }
+    }
+
+    bell.addEventListener('click', async () => {
+        dropdownOpen = !dropdownOpen;
+        dropdown.style.display = dropdownOpen ? 'block' : 'none';
+        if(dropdownOpen) await loadNotifications();
+    });
+
+    markAllBtn.addEventListener('click', markAllRead);
+
+    setInterval(loadNotifications, 20000); // Poll every 20s
+    loadNotifications();
+});
+
+document.addEventListener('DOMContentLoaded', function() {
+    const sidebar = document.querySelector('.sidebar');
+    const sidebarOverlay = document.getElementById('sidebarOverlay');
+
+    function toggleBodyScroll() {
+        if (sidebar.classList.contains('active')) {
+            document.body.style.overflow = 'hidden';
+        } else {
+            document.body.style.overflow = '';
+        }
+    }
+
+    if (mobileSidebarToggle) {
+        mobileSidebarToggle.addEventListener('click', toggleBodyScroll);
+    }
+    if (sidebarOverlay) {
+        sidebarOverlay.addEventListener('click', toggleBodyScroll);
+    }
+});
 </script>
 </body>
 </html>

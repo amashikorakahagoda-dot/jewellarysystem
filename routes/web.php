@@ -58,6 +58,10 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/dashboard/events/create', [DashboardController::class, 'createEvent'])->name('dashboard.events.create');
     Route::post('/dashboard/events/store', [DashboardController::class, 'storeEvent'])->name('dashboard.events.store');
     Route::get('/admin/dashboard/events', [DashboardController::class, 'events'])->name('admin.dashboard.events');
+    Route::get('/admin/event-notifications', [DashboardController::class, 'getEventNotifications'])
+     ->name('admin.event.notifications');
+    Route::get('admin/notifications', [DashboardController::class, 'getNotifications'])->name('admin.notifications');
+    Route::post('admin/notifications/mark-all-read', [DashboardController::class, 'markAllRead'])->name('admin.notifications.markAllRead');
 
     // Inventory Routes
     Route::get('/inventory', [InventoryController::class, 'index'])->name('inventory.index');
@@ -67,6 +71,8 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::delete('/inventory/{inventory}', [InventoryController::class, 'destroy'])->name('inventory.destroy');
     Route::get('/inventory/export', [InventoryController::class, 'export'])->name('inventory.export');
     Route::post('/inventory/import', [InventoryController::class, 'import'])->name('inventory.import');
+    Route::get('/admin/notifications', [InventoryController::class, 'getNotifications'])->name('admin.notifications');
+    Route::post('/admin/notifications/mark-read', [InventoryController::class, 'markNotificationsRead'])->name('admin.notifications.mark_read');
 
     // Sales Routes
     Route::get('/sales', [SalesController::class, 'index'])->name('sales.index');
@@ -75,6 +81,8 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/sales/stats', [SalesController::class, 'stats'])->name('sales.stats');
     Route::get('/sales/export', [SalesController::class, 'export'])->name('sales.export');
     Route::get('/sales/{id}', [SalesController::class, 'show'])->name('sales.show');
+    Route::get('/notifications', [SalesController::class, 'getNotifications'])->name('notifications.get');
+    Route::post('/notifications/read/{id}', [SalesController::class, 'markAsRead'])->name('notifications.read');
 
     // Customer Routes
     Route::get('/customers', [CustomerController::class, 'index'])->name('customers.index');
@@ -83,6 +91,10 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::delete('/customers/{id}', [CustomerController::class, 'destroy'])->name('customers.destroy');
     Route::get('/customers/search', [CustomerController::class, 'search'])->name('customers.search');
     Route::get('/admin/customers/filter', [CustomerController::class, 'filter'])->name('admin.customers.filter');
+    Route::get('/notifications/customers', [CustomerController::class, 'getCustomerNotifications'])
+     ->name('admin.notifications.customers');
+    Route::post('/notifications/{id}/read', [CustomerController::class, 'markAsRead'])
+     ->name('admin.notifications.markAsRead');
 
     // Vendor Routes
     Route::get('/vendors', [VendorController::class, 'index'])->name('vendors.index');
@@ -90,6 +102,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/vendors/{id}/edit', [VendorController::class, 'edit'])->name('vendors.edit');
     Route::put('/vendors/{id}', [VendorController::class, 'update'])->name('vendors.update');
     Route::delete('/vendors/{id}', [VendorController::class, 'destroy'])->name('vendors.destroy');
+    Route::post('/notifications/mark-read', [VendorController::class, 'markNotificationsRead'])->name('notifications.markRead');
 });
 
 // Superadmin routes (protected by auth and role:super_admin middleware)
@@ -165,9 +178,7 @@ Route::delete('/accounts/delete/{id}', [CustomerController::class, 'destroy'])->
     
 
 
-
-
-    // Users Management Routes
+// Users Management Routes
     Route::get('/users', [UsersController::class, 'index'])->name('users.index');
     Route::get('/users/create', [UsersController::class, 'create'])->name('users.create');
     Route::post('/users/store', [UsersController::class, 'store'])->name('users.store');

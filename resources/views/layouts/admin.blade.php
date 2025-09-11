@@ -447,6 +447,24 @@
             .card-body { padding: 1rem; }
             .page-title { font-size: 1.4rem; }
         }
+   .notification-panel a.dropdown-item {
+    background-color: #fff; /* White background */
+    color: #000;            /* Black text */
+    font-weight: bold;      /* Bold text */
+    padding: 10px;          /* Optional padding for spacing */
+    display: block;         /* Ensure full width clickable */
+    text-decoration: none;  /* Remove underline */
+}
+.notification-panel h6.mb-0 {
+    color: #edc309ff;       /* Black text */
+    font-weight: bold;  /* Bold font */
+    margin: 0;          /* Ensure no extra margin if needed */
+}
+
+.notification-panel a.dropdown-item:hover {
+    background-color: #f1f1f1; /* Hover effect */
+}
+
     </style>
 </head>
 <body>
@@ -534,11 +552,40 @@
                style="background-color: #070c17ff; color: #fff; border: 1px solid #333; padding: 5px 5px 5px 28px; border-radius: 5px; width: 200px;">
     </div>
 </form>
+<!-- Notification Bell -->
+<div class="topbar-icon position-relative me-3" style="cursor:pointer;" id="notificationBell">
+    <i class="bi bi-bell fs-4 text-white"></i>
+    @if($unreadCount > 0)
+        <span class="position-absolute top-0 start-100 translate-middle d-flex justify-content-center align-items-center rounded-circle notification-badge" 
+              style="background:#FFD700; color:#000; width:14px; height:14px; font-size:10px; border:none; padding:0;">
+            {{ $unreadCount }}
+        </span>
+    @endif
+</div>
 
-        <div class="topbar-icon position-relative" style="background: none;">
-            <i class="bi bi-bell fs-5 text-white"></i>
-            <span class="notification-badge d-inline-block rounded-circle" style="width: 10px; height: 10px; background-color: #ffc107; position: absolute; top: 0; right: 0;"></span>
-        </div>
+
+<!-- Notification Dropdown (Floating White Panel) -->
+<div class="notification-panel shadow rounded" id="notificationDropdown" style="display:none; position:absolute; right:20px; top:60px; width:350px; max-height:400px; overflow-y:auto; background:#fff; z-index:1000;">
+    <div class="d-flex justify-content-between align-items-center p-2 border-bottom">
+        <h6 class="mb-0">Vendor Notifications</h6>
+        @if($unreadCount > 0)
+            <button class="btn btn-sm btn-outline-primary" id="markAllRead">Mark all read</button>
+        @endif
+    </div>
+    <div id="notificationItems">
+        @forelse($vendorNotifications as $notification)
+            <a href="#" class="dropdown-item {{ $notification->is_read ? '' : 'fw-bold' }}">
+                {{ $notification->message }}
+                <small class="text-muted d-block">{{ $notification->created_at->diffForHumans() }}</small>
+            </a>
+        @empty
+            <span class="dropdown-item text-muted">No notifications</span>
+        @endforelse
+    </div>
+</div>
+
+
+
                <!--user dropdown-->
         <div class="dropdown">
             <a href="#" class="d-flex align-items-center text-white text-decoration-none dropdown-toggle" id="dropdownUser" data-bs-toggle="dropdown" aria-expanded="false">
@@ -590,5 +637,49 @@
 <!-- Bootstrap 5 JS Bundle with Popper -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 @yield('scripts')
+<script>
+const bell = document.getElementById('notificationBell');
+const dropdown = document.getElementById('notificationDropdown');
+const markAllReadBtn = document.getElementById('markAllRead');
+
+// Toggle the floating panel
+bell.addEventListener('click', function(e) {
+    e.stopPropagation();
+    dropdown.style.display = dropdown.style.display === 'block' ? 'none' : 'block';
+});
+
+// Mark all notifications as read
+if (markAllReadBtn) {
+    markAllReadBtn.addEventListener('click', function(e) {
+        e.preventDefault();
+        fetch("{{ route('admin.notifications.markRead') }}", {
+            method: 'POST',
+            headers: {
+                'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                'Accept': 'application/json',
+            }
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                const badge = bell.querySelector('.notification-badge');
+                if (badge) badge.remove();
+
+                document.querySelectorAll('#notificationItems .fw-bold').forEach(el => el.classList.remove('fw-bold'));
+                markAllReadBtn.remove();
+            }
+        });
+    });
+}
+
+// Close panel when clicking outside
+document.addEventListener('click', function(e) {
+    if (!bell.contains(e.target) && !dropdown.contains(e.target)) {
+        dropdown.style.display = 'none';
+    }
+});
+
+
+</script>
 </body>
 </html>

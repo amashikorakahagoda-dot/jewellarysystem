@@ -3,17 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Models\Customer;
+use App\Models\Notification;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
 class CustomerController extends Controller
 {
-    /**
-     * Display a listing of customers
-     */
     public function index(Request $request)
     {
-        
         $search = $request->query('search');
         $filter = $request->query('filter');
         $query = Customer::query();
@@ -36,8 +33,7 @@ class CustomerController extends Controller
         $customers = $query->paginate(5);
         $totalCustomers = Customer::count();
         $showingCount = $customers->count();
-         
-        
+
         if ($request->expectsJson()) {
             return response()->json([
                 'success' => true,
@@ -56,18 +52,12 @@ class CustomerController extends Controller
         return view('accounts.index', compact('customers', 'totalCustomers', 'showingCount'));
     }
 
-    /**
-     * Show the form for editing the specified customer
-     */
     public function edit($id)
     {
         $customer = Customer::findOrFail($id);
         return view('accounts.edit', compact('customer'));
     }
 
-    /**
-     * Store a newly created customer
-     */
     public function store(Request $request)
     {
         $request->validate([
@@ -87,6 +77,12 @@ class CustomerController extends Controller
                 'last_purchase' => null,
             ]);
 
+            Notification::create([
+                'type' => 'customer',
+                'message' => "New customer '{$customer->name}' has been added.",
+                'is_read' => false,
+            ]);
+
             if ($request->expectsJson()) {
                 return response()->json([
                     'success' => true,
@@ -94,8 +90,7 @@ class CustomerController extends Controller
                     'customer' => $customer
                 ]);
             }
-            
-            
+
             return redirect()->route('admin.customers.index')->with('success', 'Customer added successfully!');
         } catch (\Exception $e) {
             if ($request->expectsJson()) {
@@ -109,16 +104,13 @@ class CustomerController extends Controller
         }
     }
 
-    /**
-     * Update the specified customer
-     */
     public function update(Request $request, $id)
     {
         $customer = Customer::findOrFail($id);
 
         $request->validate([
             'name' => 'required|string|max:255',
-            'email' => ['required', 'email', Rule::unique('customers')->ignore($customer->id)],
+            'email' => ['required','email', Rule::unique('customers')->ignore($customer->id)],
             'phone' => 'nullable|string|max:20',
         ]);
 
@@ -127,6 +119,13 @@ class CustomerController extends Controller
                 'name' => $request->name,
                 'email' => $request->email,
                 'phone' => $request->phone,
+            ]);
+
+            // Add notification for update
+            Notification::create([
+                'type' => 'customer',
+                'message' => "Customer '{$customer->name}' has been updated.",
+                'is_read' => false,
             ]);
 
             if ($request->expectsJson()) {
@@ -150,16 +149,19 @@ class CustomerController extends Controller
         }
     }
 
-    /**
-     * Remove the specified customer
-     */
     public function destroy(Request $request, $id)
     {
         try {
             $customer = Customer::findOrFail($id);
             $customerName = $customer->name;
-            
             $customer->delete();
+
+            // Add notification for deletion
+            Notification::create([
+                'type' => 'customer',
+                'message' => "Customer '{$customerName}' has been deleted.",
+                'is_read' => false,
+            ]);
 
             if ($request->expectsJson()) {
                 return response()->json([
@@ -181,9 +183,6 @@ class CustomerController extends Controller
         }
     }
 
-    /**
-     * Generate a unique customer number
-     */
     private function generateCustomerNumber()
     {
         do {
@@ -193,24 +192,37 @@ class CustomerController extends Controller
         return $customerNumber;
     }
 
-  
-public function filter(Request $request)
-{
-    $filter = $request->query('filter');
+    public function filter(Request $request)
+    {
+        $filter = $request->query('filter');
+        $query = Customer::query();
 
-    $query = Customer::query();
+        if ($filter === 'recent_orders') {
+            $query->orderBy('last_purchase', 'desc');
+        } elseif ($filter === 'items_supplied') {
+            $query->orderBy('purchases', 'desc');
+        }
 
-    if ($filter === 'recent_orders') {
-        $query->orderBy('last_purchase', 'desc');
-    } elseif ($filter === 'items_supplied') {
-        $query->orderBy('purchases', 'desc');
+        return response()->json($query->get());
     }
 
-    $customers = $query->get();
+    public function getCustomerNotifications()
+    {
+        $notifications = Notification::where('type','customer')
+                                     ->orderBy('created_at','desc')
+                                     ->get();
 
-    // Return JSON for JS to update table
-    return response()->json($customers);
-}
+        return response()->json([
+            'success' => true,
+            'notifications' => $notifications,
+        ]);
+    }
 
+    public function markAsRead($id)
+    {
+        $notification = Notification::findOrFail($id);
+        $notification->update(['is_read' => true]);
 
+        return response()->json(['success' => true]);
+    }
 }

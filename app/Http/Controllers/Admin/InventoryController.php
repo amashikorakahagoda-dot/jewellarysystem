@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\InventoryItem;
+use App\Models\Notification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
@@ -27,7 +28,7 @@ class InventoryController extends Controller
             $query->where('category', $category);
         }
 
-        $items = $query->paginate(10);
+        $items = $query->paginate(7);
 
         if ($request->expectsJson()) {
             return response()->json([
@@ -75,6 +76,13 @@ class InventoryController extends Controller
             'supplier' => $request->supplier ?? null,
         ]);
 
+        // Notification save
+        Notification::create([
+            'type' => 'inventory',
+            'message' => "New item added: {$item->item_name} ({$item->sku})",
+            'is_read' => false,
+        ]);
+
         if ($request->expectsJson()) {
             return response()->json([
                 'success' => true,
@@ -119,6 +127,13 @@ class InventoryController extends Controller
             'supplier' => $request->supplier ?? null,
         ]);
 
+        // Optional: Notification for update
+        Notification::create([
+            'type' => 'inventory',
+            'message' => "Item updated: {$inventory->item_name} ({$inventory->sku})",
+            'is_read' => false,
+        ]);
+
         if ($request->expectsJson()) {
             return response()->json([
                 'success' => true,
@@ -134,6 +149,14 @@ class InventoryController extends Controller
     {
         try {
             $inventory->delete();
+
+            // Optional: Notification for delete
+            Notification::create([
+                'type' => 'inventory',
+                'message' => "Item deleted: {$inventory->item_name} ({$inventory->sku})",
+                'is_read' => false,
+            ]);
+
             return response()->json([
                 'success' => true,
                 'message' => 'Item deleted successfully!',
@@ -212,13 +235,20 @@ class InventoryController extends Controller
                 if (InventoryItem::where('sku', $sku)->exists()) {
                     $sku = 'JWL-' . Str::upper(Str::random(6));
                 }
-                InventoryItem::create([
+                $item = InventoryItem::create([
                     'sku' => $sku,
                     'item_name' => $row[1],
                     'category' => in_array($row[2], ['Rings', 'Necklaces', 'Bracelets', 'Earrings']) ? $row[2] : null,
                     'stock' => (int)$row[3],
                     'price' => (float)$row[4],
                     'supplier' => $row[5] ?? null,
+                ]);
+
+                // Notification for imported items
+                Notification::create([
+                    'type' => 'inventory',
+                    'message' => "Item imported: {$item->item_name} ({$item->sku})",
+                    'is_read' => false,
                 ]);
             }
 
@@ -239,4 +269,29 @@ class InventoryController extends Controller
             return redirect()->back()->with('error', 'Failed to import inventory: ' . $e->getMessage());
         }
     }
+ public function getNotifications()
+{
+    // Only fetch unread inventory notifications
+    $notifications = Notification::where('is_read', false)
+                                 ->where('type', 'inventory')
+                                 ->orderBy('created_at', 'desc')
+                                 ->get();
+
+    return response()->json([
+        'success' => true,
+        'notifications' => $notifications
+    ]);
+}
+
+public function markNotificationsRead(Request $request)
+{
+    $ids = $request->input('ids', []);
+
+    if (!empty($ids)) {
+        \App\Models\Notification::whereIn('id', $ids)->update(['read' => 1]);
+    }
+
+    return response()->json(['success' => true]);
+}
+
 }

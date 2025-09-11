@@ -499,10 +499,15 @@
             <!-- Dashboard Controls -->
             <div class="d-flex flex-wrap align-items-center justify-content-between mb-4">
                 <div class="d-flex align-items-center gap-3">
-                    <button type="button" class="btn d-flex align-items-center"
-                            style="background-color: #070c17ff; color: #fff; border: 1px solid #ccc;">
-                        Monthly <i class="bi bi-calendar-month me-1" style="color: #ccc;"></i>
-                    </button>
+                   <form action="{{ url('superadmin/analytics') }}" method="GET">
+
+    <input type="hidden" name="filter" value="monthly">
+    <button type="submit" class="btn d-flex align-items-center 
+        {{ $filter === 'monthly' ? 'active' : '' }}"
+        style="background-color: #070c17ff; color: #fff; border: 1px solid #ccc;">
+        Monthly <i class="bi bi-calendar-month me-1" style="color: #ccc;"></i>
+    </button>
+</form>
                     <button type="button" class="btn d-flex align-items-center"
                             style="background-color: #070c17ff; color: #fff; border: 1px solid #ccc;">
                         All Stores <i class="bi bi-funnel me-1" style="color: #ccc;"></i>
