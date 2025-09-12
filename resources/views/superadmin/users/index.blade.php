@@ -581,6 +581,103 @@
     color: #ffffff;
     opacity: 1; /* Ensures full opacity in all browsers */
 }
+/* Mobile adjustments */
+@media (max-width: 992px) {
+    /* Sidebar hidden by default */
+    .sidebar {
+        transform: translateX(-100%);
+        position: fixed;
+        z-index: 1001;
+    }
+
+    .sidebar.mobile-open {
+        transform: translateX(0);
+        transition: transform 0.3s ease;
+    }
+
+    .sidebar-toggle {
+        display: block;
+        cursor: pointer;
+    }
+
+    .topbar {
+        left: 0 !important;
+        width: 100%;
+        padding: 0 15px;
+    }
+
+    .main-content {
+        margin-left: 0 !important;
+        transition: margin-left 0.3s ease;
+    }
+
+    .sidebar-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: rgba(0,0,0,0.6);
+        z-index: 1000;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    .sidebar-overlay.active {
+        display: block;
+        opacity: 1;
+    }
+}
+
+@media (max-width: 768px) {
+    .stat-card .card-body {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .stat-icon {
+        margin-bottom: 5px;
+    }
+
+    .admin-info {
+        flex-direction: column;
+        text-align: center;
+        align-items: flex-start !important;
+    }
+
+    .pagination-container {
+        flex-direction: column;
+        gap: 10px;
+        align-items: center;
+    }
+
+    .table-responsive {
+        overflow-x: auto;
+        width: 100%;
+    }
+
+    .topbar h4 {
+        font-size: 1.1rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .main-content {
+        padding: 90px 10px 10px;
+    }
+
+    .topbar {
+        height: 60px;
+    }
+
+    .topbar-icon {
+        width: 35px;
+        height: 35px;
+        margin-left: 10px;
+    }
+}
+
 </style>
 
 </head>
@@ -604,50 +701,24 @@
         </div>
 
 <div class="sidebar-menu px-2">
-    <ul class="nav flex-column">
-        <li class="nav-item">
-            <a class="nav-link" href="{{ route('superadmin.dashboard') }}">
-                <i class="bi bi-house"></i><span>Dashboard</span>
-            </a>
-        </li>
-        <li class="nav-item">
-            <a class="nav-link" href="{{ route('superadmin.accounts') }}">
-                <i class="bi bi-person"></i><span>Accounts</span>
-            </a>
-        </li>
-        <li class="nav-item">
-            <a class="nav-link" href="{{ route('superadmin.inventory.index') }}">
-                <i class="bi bi-box"></i><span>Inventory</span>
-            </a>
-        </li>
-        <li class="nav-item">
-            <a class="nav-link" href="{{ route('superadmin.sales') }}">
-                <i class="bi bi-cart"></i><span>Sales</span>
-            </a>
-        </li>
-        <li class="nav-item">
-            <a class="nav-link" href="{{ route('superadmin.products.index') }}">
-                <i class="bi bi-bag-plus me-2"></i><span>Products</span>
-            </a>
-        </li>
-        <li class="nav-item">
-           <a class="nav-link {{ request()->routeIs('superadmin.users.index') ? 'active' : '' }}" 
-   href="{{ route('superadmin.users.index') }}">
-    <i class="bi bi-people me-2"></i><span>User Management</span>
-</a>
-
-        </li>
-        <li class="nav-item">
-            <a class="nav-link" href="{{ route('superadmin.analytics') }}">
-                <i class="bi bi-bar-chart-line me-2"></i><span>Analytics</span>
-            </a>
-        </li>
-        <li class="nav-item">
-            <a class="nav-link" href="{{ route('superadmin.settings.index') }}">
-                <i class="bi bi-gear me-2"></i><span>Settings</span>
-            </a>
-        </li>
-    </ul>
+           <ul class="nav flex-column">
+    <li class="nav-item"><a class="nav-link {{ request()->routeIs('superadmin.dashboard') ? 'active' : '' }}" href="{{ route('superadmin.dashboard') }}">
+    <i class="bi bi-house"></i><span>Dashboard</span></a></li>
+    <li class="nav-item"><a class="nav-link {{ request()->routeIs('superadmin.accounts*') ? 'active' : '' }}"    href="{{ route('superadmin.accounts') }}">
+    <i class="bi bi-person"></i><span>Accounts</span></a></li>
+    <li class="nav-item"> <a class="nav-link {{ request()->routeIs('superadmin.inventory*') ? 'active' : '' }}"    href="{{ route('superadmin.inventory.index') }}">
+    <i class="bi bi-box"></i><span>Inventory</span></a></li>
+    <li class="nav-item"> <a class="nav-link {{ request()->routeIs('superadmin.sales*') ? 'active' : '' }}"     href="{{ route('superadmin.sales') }}">
+    <i class="bi bi-cart"></i><span>Sales</span></a></li>
+    <li class="nav-item"><a class="nav-link {{ request()->routeIs('superadmin.products*') ? 'active' : '' }}" href="{{ route('superadmin.products.index') }}">
+    <i class="bi bi-bag-plus me-2"></i><span>Products</span></a></li>
+    <li class="nav-item"><a class="nav-link {{ request()->routeIs('superadmin.users*') ? 'active' : '' }}"  href="{{ route('superadmin.users.index') }}">
+    <i class="bi bi-people me-2"></i><span>User Management</span> </a></li>
+    <li class="nav-item"><a class="nav-link {{ request()->routeIs('superadmin.analytics*') ? 'active' : '' }}" href="{{ route('superadmin.analytics') }}">
+    <i class="bi bi-bar-chart-line me-2"></i><span>Analytics</span></a></li>
+    <li class="nav-item"><a class="nav-link {{ request()->routeIs('superadmin.settings*') ? 'active' : '' }}" href="{{ route('superadmin.settings.index') }}">
+    <i class="bi bi-gear me-2"></i><span>Settings</span></a></li>
+</ul>
 </div>
 
     </div>
@@ -686,33 +757,52 @@
            aria-label="Search users"
            style="background-color: #070c17ff; color: #fff; border: 1px solid #333; padding: 5px; border-radius: 5px; width: 200px;">
 </form>
+<!-- Notification Icon -->
+<div class="topbar-icon position-relative" id="notificationBell" style="cursor: pointer;">
+    <i class="bi bi-bell fs-5 text-white"></i>
+    <span class="notification-badge d-inline-block rounded-circle text-white bg-warning"
+          style="min-width: 18px; height: 18px; font-size: 12px; line-height: 18px; text-align: center; position: absolute; top: -5px; right: -5px; display: none;">
+        0
+    </span>
+</div>
 
-        <!-- Notification Icon -->
-        <div class="topbar-icon position-relative" style="background: none;">
-            <i class="bi bi-bell fs-5 text-white"></i>
-            <span class="notification-badge d-inline-block rounded-circle" 
-                  style="width: 10px; height: 10px; background-color: #ffc107; position: absolute; top: 0; right: 0;"></span>
+<!-- Notification Dropdown -->
+<div class="notification-dropdown position-absolute bg-white rounded shadow" 
+     id="notificationDropdown" 
+     style="right: 0; top: 30px; width: 300px; display: none; max-height: 400px; overflow-y: auto; z-index: 999;">
+    <ul class="list-group list-group-flush" id="notificationList">
+        <!-- Notifications will be injected here -->
+    </ul>
+</div>
+
+
+         <!-- User Dropdown -->
+<div class="dropdown d-mobile-none">
+    <a href="#" class="d-flex align-items-center text-white text-decoration-none dropdown-toggle" id="dropdownUser" data-bs-toggle="dropdown" aria-expanded="false">
+        <div class="d-flex justify-content-center align-items-center rounded-circle" 
+             style="width:35px; height:35px; background-color:#070c17ff; color: #ffc107; margin-right:8px;">
+            <i class="bi bi-person-fill" style="font-size:20px;"></i>
         </div>
-
-        <!-- User Dropdown -->
-        <div class="dropdown">
-            <a href="#" class="d-flex align-items-center text-white text-decoration-none dropdown-toggle" id="dropdownUser" data-bs-toggle="dropdown" aria-expanded="false">
-                <div class="d-flex justify-content-center align-items-center rounded-circle" 
-                     style="width:35px; height:35px; background-color:#070c17ff; color: #ffc107; margin-right:8px;">
-                    <i class="bi bi-person-fill" style="font-size:20px;"></i>
-                </div>
-                <div class="d-flex flex-column">
-                    <span class="d-none d-md-inline">Yashy Silva</span>
-                    <small class="text-warning" style="font-size:0.75rem;">superadmin</small>
-                </div>
-            </a>
-            <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end" aria-labelledby="dropdownUser">
-            
-                <li><a class="dropdown-item" href="#"><i class="bi bi-gear me-2"></i>Settings</a></li>
+        <div class="d-flex flex-column">
+            <span class="d-none d-md-inline">{{ Auth::user()->name ?? 'User' }}</span>
+            <small class="text-warning" style="font-size:0.75rem;">{{ Auth::user()->role ?? 'role' }}</small>
+        </div>
+    </a>
+    <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end" aria-labelledby="dropdownUser">
+         <li><a class="dropdown-item" href="{{ route('superadmin.settings.index') }}"><i class="bi bi-gear me-2"></i>Settings</a></li>
                 <li><hr class="dropdown-divider"></li>
-                <li><a class="dropdown-item" href="#"><i class="bi bi-box-arrow-right me-2"></i>Sign out</a></li>
-            </ul>
-        </div>
+        <li>
+            <a class="dropdown-item" href="{{ route('logout') }}"
+               onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+                <i class="bi bi-box-arrow-right me-2"></i>Sign out
+            </a>
+        </li>
+    </ul>
+    
+    <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
+        @csrf
+    </form>
+</div>
     </div>
 </div>
 
@@ -848,7 +938,7 @@
                placeholder="Search users..." 
                aria-label="Search users"
                style="background-color: #070c17ff; color: #fff; border: 1px solid #333; padding: 5px; border-radius: 5px; width: 200px;">
-        <button class="btn btn-sm btn-secondary" onclick="clearSearch()">Clear</button>
+        
         <div class="dropdown d-inline-block ms-2">
             <button class="btn d-flex align-items-center dropdown-toggle" 
                     id="roleFilterBtn"
@@ -900,20 +990,23 @@
         <div class="customer-info">
             <div class="customer-avatar">
                 @php
-                    $nameParts = explode(' ', $user->name);
-                    $initials = count($nameParts) >= 2 
-                        ? strtoupper($nameParts[0][0] . $nameParts[count($nameParts)-1][0])
-                        : strtoupper(substr($user->name, 0, 2));
+                    $initials = '';
+                    if(!empty($user->name)) {
+                        $nameParts = explode(' ', $user->name);
+                        $initials = count($nameParts) >= 2 
+                            ? strtoupper(($nameParts[0][0] ?? '') . ($nameParts[count($nameParts)-1][0] ?? ''))
+                            : strtoupper(substr($user->name, 0, 2));
+                    }
                 @endphp
                 {{ $initials }}
             </div>
             <div>
-                <div class="customer-name">{{ $user->name }}</div>
+                <div class="customer-name">{{ $user->name ?? '' }}</div>
                 <div class="customer-sub">
                     <i class="bi bi-envelope-fill me-1" style="color:#fff;"></i>
-                    {{ $user->email }}
+                    {{ $user->email ?? '' }}
                 </div>
-            </div>
+                </div>
         </div>
     </td>
     
@@ -970,7 +1063,7 @@
 
       <div class="container my-3 pagination-container">
     <p>
-        Showing {{ $users->firstItem() }} to {{ $users->lastItem() }} of {{ $users->total() }} users
+        Showing {{ $users->lastItem() }} of {{ $users->total() }} users
     </p>
 
     <nav aria-label="Page navigation">
@@ -1121,6 +1214,33 @@
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script>
+
+    document.addEventListener('DOMContentLoaded', function() {
+    const sidebar = document.querySelector('.sidebar');
+    const overlay = document.getElementById('sidebarOverlay');
+    const toggleBtn = document.querySelector('.sidebar-toggle');
+
+    // Open sidebar
+    toggleBtn.addEventListener('click', () => {
+        sidebar.classList.add('mobile-open');
+        overlay.classList.add('active');
+    });
+
+    // Close sidebar when clicking overlay
+    overlay.addEventListener('click', () => {
+        sidebar.classList.remove('mobile-open');
+        overlay.classList.remove('active');
+    });
+
+    // Optional: Close sidebar on window resize above breakpoint
+    window.addEventListener('resize', () => {
+        if (window.innerWidth > 992) {
+            sidebar.classList.remove('mobile-open');
+            overlay.classList.remove('active');
+        }
+    });
+});
+
 document.addEventListener('DOMContentLoaded', function() {
     const addUserForm = document.getElementById('addUserForm');
     const addItemModal = document.getElementById('addItemModal');
@@ -1517,6 +1637,93 @@ function fetchRecentActivities() {
             });
         });
 }
+
+document.addEventListener("DOMContentLoaded", function() {
+
+    const bell = document.getElementById('notificationBell');
+    const dropdown = document.getElementById('notificationDropdown');
+    const list = document.getElementById('notificationList');
+    const badge = bell.querySelector('.notification-badge');
+
+    // Toggle dropdown visibility
+    bell.addEventListener('click', () => {
+        dropdown.style.display = dropdown.style.display === 'none' ? 'block' : 'none';
+    });
+
+    // Fetch notifications from server
+    async function loadNotifications() {
+        try {
+            const res = await fetch("{{ route('superadmin.notifications.recent') }}");
+            const notifications = await res.json();
+
+            list.innerHTML = '';
+            let unreadCount = 0;
+
+            notifications.forEach(n => {
+                const li = document.createElement('li');
+                li.className = 'list-group-item d-flex justify-content-between align-items-start';
+                li.dataset.id = n.id;
+
+                li.innerHTML = `
+                    <div>
+                        <div>${n.message}</div>
+                        <small class="text-muted">${new Date(n.created_at).toLocaleString()}</small>
+                    </div>
+                    ${!n.is_read ? `<button class="btn btn-sm btn-primary mark-read-btn">Read</button>` : ''}
+                `;
+
+                list.appendChild(li);
+
+                if (!n.is_read) unreadCount++;
+            });
+
+            updateBadge(unreadCount);
+
+        } catch (error) {
+            console.error("Failed to load notifications:", error);
+        }
+    }
+
+    function updateBadge(count) {
+        if (count > 0) {
+            badge.style.display = 'inline-block';
+            badge.textContent = count;
+        } else {
+            badge.style.display = 'none';
+        }
+    }
+
+    // Delegate "Read" button clicks
+    list.addEventListener('click', async function(e) {
+        if (!e.target.classList.contains('mark-read-btn')) return;
+
+        const li = e.target.closest('li');
+        const id = li.dataset.id;
+
+        try {
+            await fetch("{{ route('superadmin.notifications.markRead') }}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                },
+                body: JSON.stringify({ ids: [id] })
+            });
+
+            e.target.remove(); // Remove button
+            const currentCount = parseInt(badge.textContent) || 0;
+            updateBadge(currentCount - 1);
+
+        } catch (error) {
+            console.error("Failed to mark notification as read:", error);
+        }
+    });
+
+    // Initial load + auto-refresh every 30 seconds
+    loadNotifications();
+    setInterval(loadNotifications, 30000);
+
+});
 
 </script>
 

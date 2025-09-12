@@ -99,10 +99,11 @@
             right: 0;
             bottom: 0;
             background-color: rgba(0, 0, 0, 0.5);
-            z-index: 999;
+            z-index: 1049;
             opacity: 0;
             transition: opacity 0.3s ease;
         }
+
         .sidebar-overlay.active {
             display: block;
             opacity: 1;
@@ -144,7 +145,7 @@
             left: 0;
             right: 0;
             background-color: #000;
-            z-index: 1100;
+            z-index: 1048;
             display: none;
             align-items: center;
             justify-content: space-between;
@@ -160,7 +161,7 @@
             right: 0;
             background-color: #000;
             padding: 10px 15px;
-            z-index: 1099;
+            z-index: 1047;
             display: none;
             border-bottom: 1px solid #222;
         }
@@ -274,7 +275,8 @@
             .mobile-search { display: block !important; }
             .sidebar {
                 left: -240px;
-                z-index: 1050;
+                z-index: 1050; /* Higher than mobile topbar */
+                height: 100vh; /* Full height to cover everything */
             }
             .sidebar.mobile-active {
                 left: 0;
@@ -362,16 +364,24 @@
                 </div>
             </div>
             <div class="sidebar-menu px-2">
-                <ul class="nav flex-column">
-                    <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-house"></i><span>Dashboard</span></a></li>
-                    <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-person"></i><span>Accounts</span></a></li>
-                    <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-box"></i><span>Inventory</span></a></li>
-                    <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-cart"></i><span>Sales</span></a></li>
-                    <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-bag-plus me-2"></i><span>Products</span></a></li>
-                    <li class="nav-item"><a class="nav-link active" href="{{ route('superadmin.users.index') }}"><i class="bi bi-people me-2"></i><span>User Management</span></a></li>
-                    <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-bar-chart-line me-2"></i><span>Analytics</span></a></li>
-                    <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-gear me-2"></i><span>Settings</span></a></li>
-                </ul>
+                      <ul class="nav flex-column">
+    <li class="nav-item"><a class="nav-link {{ request()->routeIs('superadmin.dashboard') ? 'active' : '' }}" href="{{ route('superadmin.dashboard') }}">
+    <i class="bi bi-house"></i><span>Dashboard</span></a></li>
+    <li class="nav-item"><a class="nav-link {{ request()->routeIs('superadmin.accounts*') ? 'active' : '' }}"    href="{{ route('superadmin.accounts') }}">
+    <i class="bi bi-person"></i><span>Accounts</span></a></li>
+    <li class="nav-item"> <a class="nav-link {{ request()->routeIs('superadmin.inventory*') ? 'active' : '' }}"    href="{{ route('superadmin.inventory.index') }}">
+    <i class="bi bi-box"></i><span>Inventory</span></a></li>
+    <li class="nav-item"> <a class="nav-link {{ request()->routeIs('superadmin.sales*') ? 'active' : '' }}"     href="{{ route('superadmin.sales') }}">
+    <i class="bi bi-cart"></i><span>Sales</span></a></li>
+    <li class="nav-item"><a class="nav-link {{ request()->routeIs('superadmin.products*') ? 'active' : '' }}" href="{{ route('superadmin.products.index') }}">
+    <i class="bi bi-bag-plus me-2"></i><span>Products</span></a></li>
+    <li class="nav-item"><a class="nav-link {{ request()->routeIs('superadmin.users*') ? 'active' : '' }}"  href="{{ route('superadmin.users.index') }}">
+    <i class="bi bi-people me-2"></i><span>User Management</span> </a></li>
+    <li class="nav-item"><a class="nav-link {{ request()->routeIs('superadmin.analytics*') ? 'active' : '' }}" href="{{ route('superadmin.analytics') }}">
+    <i class="bi bi-bar-chart-line me-2"></i><span>Analytics</span></a></li>
+    <li class="nav-item"><a class="nav-link {{ request()->routeIs('superadmin.settings*') ? 'active' : '' }}" href="{{ route('superadmin.settings.index') }}">
+    <i class="bi bi-gear me-2"></i><span>Settings</span></a></li>
+</ul>
             </div>
         </div>
         <div class="px-0 mb-0.5 mt-auto">
@@ -392,33 +402,59 @@
             <h4 class="mb-0 text-white">Edit User</h4>
         </div>
         <div class="d-flex align-items-center ms-auto gap-2 gap-lg-3">
-            <form class="d-flex w-100 w-md-auto d-mobile-none">
-                <input type="text" class="form-control form-control-sm text-white border-0" 
-                       placeholder="Search users..." 
-                       style="min-width: 150px; background-color: #070c17ff;">
-            </form>
-            <div class="topbar-icon position-relative" style="background: none;">
-                <i class="bi bi-bell fs-5 text-white"></i>
-                <span class="notification-badge d-inline-block rounded-circle" 
-                      style="width: 10px; height: 10px; background-color: #ffc107; position: absolute; top: 0; right: 0;"></span>
-            </div>
-            <div class="dropdown">
-                <a href="#" class="d-flex align-items-center text-white text-decoration-none dropdown-toggle" id="dropdownUser" data-bs-toggle="dropdown" aria-expanded="false">
-                    <div class="d-flex justify-content-center align-items-center rounded-circle" 
-                         style="width:35px; height:35px; background-color:#070c17ff; color: #ffc107; margin-right:8px;">
-                        <i class="bi bi-person-fill" style="font-size:20px;"></i>
-                    </div>
-                    <div class="d-flex flex-column">
-                        <span class="d-none d-md-inline">Yashy Silva</span>
-                        <small class="text-warning" style="font-size:0.75rem;">superadmin</small>
-                    </div>
-                </a>
-                <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end" aria-labelledby="dropdownUser">
-                    <li><a class="dropdown-item" href="#"><i class="bi bi-gear me-2"></i>Settings</a></li>
-                    <li><hr class="dropdown-divider"></li>
-                    <li><a class="dropdown-item" href="#"><i class="bi bi-box-arrow-right me-2"></i>Sign out</a></li>
-                </ul>
-            </div>
+   <!-- Search Box -->
+<form class="d-flex w-100 w-md-auto d-mobile-none">
+    <input type="text" class="search-input form-control form-control-sm ms-4" 
+           placeholder="Search users..." 
+           aria-label="Search users"
+           style="background-color: #070c17ff; color: #fff; border: 1px solid #333; padding: 5px; border-radius: 5px; width: 200px;">
+</form>
+<!-- Notification Icon -->
+<div class="topbar-icon position-relative" id="notificationBell" style="cursor: pointer;">
+    <i class="bi bi-bell fs-5 text-white"></i>
+    <span class="notification-badge d-inline-block rounded-circle text-white bg-warning"
+          style="min-width: 18px; height: 18px; font-size: 12px; line-height: 18px; text-align: center; position: absolute; top: -5px; right: -5px; display: none;">
+        0
+    </span>
+</div>
+
+<!-- Notification Dropdown -->
+<div class="notification-dropdown position-absolute bg-white rounded shadow" 
+     id="notificationDropdown" 
+     style="right: 0; top: 30px; width: 300px; display: none; max-height: 400px; overflow-y: auto; z-index: 999;">
+    <ul class="list-group list-group-flush" id="notificationList">
+        <!-- Notifications will be injected here -->
+    </ul>
+</div>
+
+
+         <!-- User Dropdown -->
+<div class="dropdown d-mobile-none">
+    <a href="#" class="d-flex align-items-center text-white text-decoration-none dropdown-toggle" id="dropdownUser" data-bs-toggle="dropdown" aria-expanded="false">
+        <div class="d-flex justify-content-center align-items-center rounded-circle" 
+             style="width:35px; height:35px; background-color:#070c17ff; color: #ffc107; margin-right:8px;">
+            <i class="bi bi-person-fill" style="font-size:20px;"></i>
+        </div>
+        <div class="d-flex flex-column">
+            <span class="d-none d-md-inline">{{ Auth::user()->name ?? 'User' }}</span>
+            <small class="text-warning" style="font-size:0.75rem;">{{ Auth::user()->role ?? 'role' }}</small>
+        </div>
+    </a>
+    <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end" aria-labelledby="dropdownUser">
+         <li><a class="dropdown-item" href="{{ route('superadmin.settings.index') }}"><i class="bi bi-gear me-2"></i>Settings</a></li>
+                <li><hr class="dropdown-divider"></li>
+        <li>
+            <a class="dropdown-item" href="{{ route('logout') }}"
+               onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+                <i class="bi bi-box-arrow-right me-2"></i>Sign out
+            </a>
+        </li>
+    </ul>
+    
+    <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
+        @csrf
+    </form>
+</div>
         </div>
     </div>
 
@@ -581,6 +617,139 @@
             setInterval(updateDateTime, 1000);
             updateDateTime();
         });
+
+ document.addEventListener("DOMContentLoaded", function() {
+
+    const bell = document.getElementById('notificationBell');
+    const dropdown = document.getElementById('notificationDropdown');
+    const list = document.getElementById('notificationList');
+    const badge = bell?.querySelector('.notification-badge');
+
+    // Mobile elements
+    const mobileBell = document.getElementById('mobileNotificationBell');
+    const mobileDropdown = document.getElementById('mobileNotificationDropdown');
+    const mobileList = document.getElementById('mobileNotificationList');
+    const mobileBadge = mobileBell?.querySelector('.notification-badge');
+
+    // Toggle dropdown visibility for desktop
+    if (bell) {
+        bell.addEventListener('click', () => {
+            dropdown.style.display = dropdown.style.display === 'none' ? 'block' : 'none';
+        });
+    }
+
+    // Load mobile notifications
+    function loadMobileNotifications() {
+        loadNotifications(mobileList, mobileBadge);
+    }
+
+    // Fetch notifications from server
+    async function loadNotifications(targetList = list, targetBadge = badge) {
+        try {
+            const res = await fetch("{{ route('superadmin.notifications.recent') }}");
+            const notifications = await res.json();
+
+            if (targetList) {
+                targetList.innerHTML = '';
+                let unreadCount = 0;
+
+                if (notifications.length === 0) {
+                    const li = document.createElement('li');
+                    li.className = 'list-group-item text-center text-muted';
+                    li.innerHTML = '<small>No notifications</small>';
+                    targetList.appendChild(li);
+                } else {
+                    notifications.forEach(n => {
+                        const li = document.createElement('li');
+                        li.className = 'list-group-item d-flex justify-content-between align-items-start';
+                        li.dataset.id = n.id;
+
+                        li.innerHTML = `
+                            <div>
+                                <div>${n.message}</div>
+                                <small class="text-muted">${new Date(n.created_at).toLocaleString()}</small>
+                            </div>
+                            ${!n.is_read ? `<button class="btn btn-sm btn-primary mark-read-btn">Read</button>` : ''}
+                        `;
+
+                        targetList.appendChild(li);
+
+                        if (!n.is_read) unreadCount++;
+                    });
+                }
+
+                updateBadge(unreadCount, targetBadge);
+            }
+
+        } catch (error) {
+            console.error("Failed to load notifications:", error);
+        }
+    }
+
+    function updateBadge(count, targetBadge = badge) {
+        if (targetBadge) {
+            if (count > 0) {
+                targetBadge.style.display = 'inline-block';
+                targetBadge.textContent = count;
+            } else {
+                targetBadge.style.display = 'none';
+            }
+        }
+    }
+
+    // Delegate "Read" button clicks for both desktop and mobile
+    function setupReadButtons(targetList) {
+        if (targetList) {
+            targetList.addEventListener('click', async function(e) {
+                if (!e.target.classList.contains('mark-read-btn')) return;
+
+                const li = e.target.closest('li');
+                const id = li.dataset.id;
+
+                try {
+                    await fetch("{{ route('superadmin.notifications.markRead') }}", {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                        },
+                        body: JSON.stringify({ ids: [id] })
+                    });
+
+                    e.target.remove(); // Remove button
+                    
+                    // Update both badges
+                    const currentDesktopCount = parseInt(badge?.textContent) || 0;
+                    const currentMobileCount = parseInt(mobileBadge?.textContent) || 0;
+                    
+                    updateBadge(Math.max(0, currentDesktopCount - 1), badge);
+                    updateBadge(Math.max(0, currentMobileCount - 1), mobileBadge);
+
+                } catch (error) {
+                    console.error("Failed to mark notification as read:", error);
+                }
+            });
+        }
+    }
+
+    // Setup read buttons for both lists
+    setupReadButtons(list);
+    setupReadButtons(mobileList);
+
+    // Initial load + auto-refresh every 30 seconds
+    loadNotifications();
+    setInterval(() => {
+        loadNotifications(); // Desktop
+        if (mobileDropdown.style.display === 'block') {
+            loadMobileNotifications(); // Mobile if open
+        }
+    }, 30000);
+
+    // Make loadMobileNotifications available globally
+    window.loadMobileNotifications = loadMobileNotifications;
+
+});
+
     </script>
 </body>
 </html>
