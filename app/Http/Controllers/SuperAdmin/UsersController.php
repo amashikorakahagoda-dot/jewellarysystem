@@ -1,9 +1,11 @@
 <?php
+
 namespace App\Http\Controllers\SuperAdmin;
 
 use App\Http\Controllers\Controller;
 use App\Models\UsersManagement;
 use App\Models\ActivityLog;
+use App\Models\Notification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
@@ -14,15 +16,14 @@ class UsersController extends Controller
     public function index()
     {
         $users = UsersManagement::paginate(6);
+
         // Get the latest 5 activities
-    $recentActivities = ActivityLog::with('user')
-        ->latest()
-        ->take(5)
-        ->get();
+        $recentActivities = ActivityLog::with('user')
+            ->latest()
+            ->take(5)
+            ->get();
 
-    return view('superadmin.users.index', compact('users', 'recentActivities'));
-
-        
+        return view('superadmin.users.index', compact('users', 'recentActivities'));
     }
 
     // Show create form
@@ -61,6 +62,14 @@ class UsersController extends Controller
                 'target' => $user->name,
                 'icon' => 'bi-person-plus-fill',
                 'color' => '#22c55e',
+            ]);
+
+            // Notification with user_id
+            Notification::create([
+                'user_id' => auth()->id(), // <-- important
+                'type' => 'user_management',
+                'message' => "User '{$user->name}' has been added by " . auth()->user()->name,
+                'is_read' => false,
             ]);
 
             if ($request->ajax()) {
@@ -117,8 +126,10 @@ class UsersController extends Controller
             $user->email = $request->email;
             $user->role = $request->role;
             $user->store = $request->store;
+
             if ($request->filled('temp_password')) {
                 $user->password = bcrypt($request->temp_password);
+
                 // Log password reset
                 ActivityLog::create([
                     'user_id' => auth()->id(),
@@ -127,7 +138,15 @@ class UsersController extends Controller
                     'icon' => 'bi-key-fill',
                     'color' => '#f59e0b',
                 ]);
+
+                Notification::create([
+                    'user_id' => auth()->id(),
+                    'type' => 'user_management',
+                    'message' => "Password for user '{$user->name}' has been reset by " . auth()->user()->name,
+                    'is_read' => false,
+                ]);
             }
+
             $user->permissions = json_encode($request->permissions ?? []);
             $user->save();
 
@@ -140,6 +159,13 @@ class UsersController extends Controller
                 'color' => '#3b82f6',
             ]);
 
+            Notification::create([
+                'user_id' => auth()->id(),
+                'type' => 'user_management',
+                'message' => "User '{$user->name}' has been updated by " . auth()->user()->name,
+                'is_read' => false,
+            ]);
+
             if ($request->ajax()) {
                 return response()->json([
                     'success' => true,
@@ -147,8 +173,8 @@ class UsersController extends Controller
                 ]);
             }
 
-                return redirect()->route('superadmin.users.index')
-                     ->with('success', 'User updated successfully!');
+            return redirect()->route('users.index')
+                ->with('success', 'User updated successfully!');
         } catch (\Illuminate\Validation\ValidationException $e) {
             if ($request->ajax()) {
                 return response()->json([
@@ -183,6 +209,13 @@ class UsersController extends Controller
                 'target' => $name,
                 'icon' => 'bi-trash-fill',
                 'color' => '#ef4444',
+            ]);
+
+            Notification::create([
+                'user_id' => auth()->id(),
+                'type' => 'user_management',
+                'message' => "User '{$name}' has been deleted by " . auth()->user()->name,
+                'is_read' => false,
             ]);
 
             if (request()->ajax()) {
@@ -226,6 +259,13 @@ class UsersController extends Controller
                 'color' => '#f59e0b',
             ]);
 
+            Notification::create([
+                'user_id' => auth()->id(),
+                'type' => 'user_management',
+                'message' => "Password for user '{$user->name}' has been reset by " . auth()->user()->name,
+                'is_read' => false,
+            ]);
+
             return response()->json([
                 'success' => true,
                 'message' => 'Password reset successfully!'
@@ -261,22 +301,44 @@ class UsersController extends Controller
     }
 
     public function allActivities()
-{
-    $activities = ActivityLog::with('user')
-        ->latest()
-        ->paginate(10); // show 10 per page
+    {
+        $activities = ActivityLog::with('user')
+            ->latest()
+            ->paginate(10);
 
-    return view('superadmin.activities', compact('activities'));
-}
+        return view('superadmin.activities', compact('activities'));
+    }
 
-public function fetchRecentActivities()
-{
-    $recentActivities = ActivityLog::with('user')
-        ->latest()
-        ->take(5)
-        ->get();
+    public function fetchRecentActivities()
+    {
+        $recentActivities = ActivityLog::with('user')
+            ->latest()
+            ->take(5)
+            ->get();
 
-    return response()->json($recentActivities);
-}
+        return response()->json($recentActivities);
+    }
 
+    // -----------------------------
+    // Notification methods
+    // -----------------------------
+
+    // Get recent notifications
+    public function getRecent()
+    {
+        $notifications = Notification::where('type', 'user_management')
+            ->latest()
+            ->take(5)
+            ->get();
+
+        return response()->json($notifications);
+    }
+
+    // Mark notifications as read
+    public function markAsRead(Request $request)
+    {
+        Notification::whereIn('id', $request->ids)->update(['is_read' => true]);
+
+        return response()->json(['success' => true]);
+    }
 }

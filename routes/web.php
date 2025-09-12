@@ -136,6 +136,11 @@ Route::delete('/accounts/delete/{id}', [CustomerController::class, 'destroy'])->
     Route::get('/products/edit/{id}', [ProductsController::class, 'edit'])->name('products.edit');
     Route::put('/products/update/{id}', [ProductsController::class, 'update'])->name('products.update');
     Route::delete('/products/{product}', [ProductsController::class, 'destroy'])->name('products.destroy');
+    Route::get('/notifications/products', [ProductsController::class, 'productNotifications'])
+    ->name('superadmin.notifications.products');
+    Route::post('/notifications/products/mark-read', [ProductsController::class, 'markProductRead'])
+    ->name('superadmin.notifications.products.markRead');
+    Route::get('/products/search', [ProductsController::class, 'search'])->name('products.search');
 
     Route::get('/inventory', [superInventoryItemController::class, 'index'])->name('inventory');
     Route::post('/inventory/store', [superInventoryItemController::class, 'store'])->name('inventory.store');
@@ -190,9 +195,20 @@ Route::delete('/accounts/delete/{id}', [CustomerController::class, 'destroy'])->
     Route::get('/activities', [UsersController::class, 'allActivities'])->name('activities.all');
     Route::get('/recent-activities/fetch', [UsersController::class, 'fetchRecentActivities'])
      ->name('recent.activities.fetch');
+     Route::get('/notifications', [UsersController::class, 'getRecent'])->name('notifications.recent');
+Route::post('/notifications/mark-read', [UsersController::class, 'markAsRead'])->name('notifications.markRead');
 
 
     Route::get('/analytics', [AnalyticsController::class, 'index'])->name('analytics');
+    // Fetch recent notifications (AJAX)
+Route::get('notifications', [AnalyticsController::class, 'getNotifications'])
+    ->name('notifications');
+
+// Mark notifications as read (AJAX)
+Route::post('/notifications/mark-read', [AnalyticsController::class, 'markNotificationAsRead'])
+    ->name('notifications.markRead');
+
+    
 
     Route::get('/settings', [SettingController::class, 'index'])->name('settings.index');
     Route::post('/settings/general', [SettingController::class, 'storeGeneral'])->name('settings.general.store'); 
@@ -201,5 +217,9 @@ Route::delete('/accounts/delete/{id}', [CustomerController::class, 'destroy'])->
     Route::get('/settings/show', [SettingController::class, 'show'])->name('settings.show');
     Route::get('/settings/apparence', [SettingController::class, 'apparence'])->name('settings.apparence');
      Route::get('/settings/goldrates', [SettingController::class, 'goldrates'])->name('settings.goldrates');
+     Route::get('/notifications/unread', [SettingController::class, 'unread'])
+             ->name('notifications.unread');
+    Route::post('/notifications/mark-all-read', [NotificationController::class, 'markAllRead'])
+    ->name('superadmin.notifications.markAllRead');
     
 });

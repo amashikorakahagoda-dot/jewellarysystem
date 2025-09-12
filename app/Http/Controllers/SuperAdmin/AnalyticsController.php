@@ -4,44 +4,118 @@ namespace App\Http\Controllers\SuperAdmin;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use App\Models\Sale; // Make sure you have a Sale model
+use App\Models\Sale;
 use App\Models\InventoryItem;
 use App\Models\StockMovement;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
+use App\Models\Notification;
 
 class AnalyticsController extends Controller
 {
-   
-   public function index(Request $request)
-    { 
-
-         $filter = $request->get('filter', 'monthly'); // default to monthly
-        // Calculate total sales
-
+    /**
+     * Category mapping function to convert plural to singular forms
+     */
+    private function getCategoryDisplayName($category)
+    {
+        $categoryMap = [
+            'Rings' => 'Ring',
+            'Earrings' => 'Earring', 
+            'Necklaces' => 'Necklace',
+            'Bracelets' => 'Bracelet',
+            'Watches' => 'Watch',
+            'Pendants' => 'Pendant',
+            'Brooches' => 'Brooch',
+            'Gemstones' => 'Gemstone'
+        ];
         
-    // Total sales calculation
-    $query = Sale::query();
+        return $categoryMap[$category] ?? Str::singular($category ?? 'Uncategorized');
+    }
 
-    if ($filter === 'monthly') {
-        $query->whereMonth('date', Carbon::now()->month)
-              ->whereYear('date', Carbon::now()->year);
-    } elseif ($filter === 'yearly') {
-        $query->whereYear('date', Carbon::now()->year);
-    } 
-    // you can add more filters if needed
+    /**
+     * Get category by item name - checking different possible column names
+     */
+    private function getCategoryByItemName($itemName)
+    {
+        // Try different possible column names that might exist in your inventory_items table
+        $possibleColumns = ['item_name', 'product_name', 'title', 'description', 'items'];
+        
+        $inventoryItem = null;
+        
+        foreach ($possibleColumns as $column) {
+            try {
+                $inventoryItem = InventoryItem::where($column, $itemName)
+                    ->orWhere($column, 'like', '%' . $itemName . '%')
+                    ->first();
+                
+                if ($inventoryItem) {
+                    break;
+                }
+            } catch (\Exception $e) {
+                // Column doesn't exist, try next one
+                continue;
+            }
+        }
+        
+        if ($inventoryItem && $inventoryItem->category) {
+            return $this->getCategoryDisplayName($inventoryItem->category);
+        }
+
+        // Fallback: determine category from item name patterns
+        return $this->getCategoryFromItemNamePattern($itemName);
+    }
+
+    /**
+     * Determine category from item name patterns
+     */
+    private function getCategoryFromItemNamePattern($itemName)
+    {
+        $itemName = strtolower($itemName);
+        
+        // Check for earrings first (before rings) to avoid conflicts
+        if (strpos($itemName, 'earring') !== false || strpos($itemName, 'earing') !== false) return 'Earring';
+        if (strpos($itemName, 'stud') !== false) return 'Earring';
+        
+        // Check for necklaces (including common misspellings)
+        if (strpos($itemName, 'necklace') !== false || strpos($itemName, 'necklece') !== false) return 'Necklace';
+        if (strpos($itemName, 'chain') !== false) return 'Necklace';
+        
+        // Check for rings
+        if (strpos($itemName, 'ring') !== false) return 'Ring';
+        
+        // Check for other categories
+        if (strpos($itemName, 'bracelet') !== false) return 'Bracelet';
+        if (strpos($itemName, 'watch') !== false) return 'Watch';
+        if (strpos($itemName, 'pendant') !== false) return 'Pendant';
+        
+        return 'Uncategorized';
+    }
+   
+    public function index(Request $request)
+    { 
+        $filter = $request->get('filter', 'monthly');
+        
+        // Total sales calculation
+        $query = Sale::query();
+
+        if ($filter === 'monthly') {
+            $query->whereMonth('date', Carbon::now()->month)
+                  ->whereYear('date', Carbon::now()->year);
+        } elseif ($filter === 'yearly') {
+            $query->whereYear('date', Carbon::now()->year);
+        } 
 
         $totalSales = Sale::sum('total');
 
-       // Sales by category - FIXED JOIN
+        // Sales by category
         $salesByCategory = Sale::select(
             'inventory_items.category',
             DB::raw('SUM(sales.total) as amount'),
             DB::raw('ROUND((SUM(sales.total) / ' . ($totalSales ?: 1) . ') * 100, 1) as percentage')
         )
             ->join('inventory_items', function($join) {
-                // Assuming sales table has an item_id column that references inventory_items
                 $join->on('sales.id', '=', 'inventory_items.id')
                      ->orWhere('sales.items', 'like', DB::raw("CONCAT('%', inventory_items.id, '%')"));
             })
@@ -55,7 +129,6 @@ class AnalyticsController extends Controller
                 ];
             });
 
-                // If no category data found, use default categories
         if ($salesByCategory->isEmpty()) {
             $salesByCategory = collect([
                 ['category' => 'Rings', 'percentage' => 42, 'amount' => $totalSales * 0.42],
@@ -64,28 +137,23 @@ class AnalyticsController extends Controller
                 ['category' => 'Bracelets', 'percentage' => 15, 'amount' => $totalSales * 0.15],
             ]);
         }
-            // Sales by store (assuming sales table has a store_id column)
-  $salesByStore = Sale::with('store')
-    ->select('store_id', DB::raw('SUM(total) as amount'))
-    ->groupBy('store_id')
-    ->get()
-    ->map(function ($sale) use ($totalSales) {
-        return [
-            'store' => $sale->store->name ?? 'Unknown Store',
-            'amount' => $sale->amount,
-            'percentage' => $totalSales ? round(($sale->amount / $totalSales) * 100, 1) : 0,
-        ];
-    });
+            
+        // Sales by store
+        $salesByStore = Sale::with('store')
+            ->select('store_id', DB::raw('SUM(total) as amount'))
+            ->groupBy('store_id')
+            ->get()
+            ->map(function ($sale) use ($totalSales) {
+                return [
+                    'store' => $sale->store->name ?? 'Unknown Store',
+                    'amount' => $sale->amount,
+                    'percentage' => $totalSales ? round(($sale->amount / $totalSales) * 100, 1) : 0,
+                ];
+            });
         
-        // Calculate total customers (assuming you have a customer field or count unique customers)
         $totalCustomers = Sale::distinct('customer')->count('customer');
-      
-
+        $netProfit = Sale::where('status', 'Completed')->sum('total') * 0.35;
         
-        // Calculate net profit (assuming you have a profit calculation)
-        $netProfit = Sale::where('status', 'Completed')->sum('total') * 0.35; // Assuming 35% profit margin
-        
-        // Calculate growth percentage (comparing this month to last month)
         $currentMonth = Sale::whereMonth('date', Carbon::now()->month)
                            ->whereYear('date', Carbon::now()->year)
                            ->sum('total');
@@ -96,14 +164,22 @@ class AnalyticsController extends Controller
         
         $growthPercentage = $lastMonth > 0 ? (($currentMonth - $lastMonth) / $lastMonth) * 100 : 0;
         
-        // Top selling products
-        $topSellingProducts = Sale::select('items', DB::raw('SUM(amount) as total_sold'), DB::raw('SUM(total) as revenue'))
-                                 ->groupBy('items')
-                                 ->orderByDesc('total_sold')
-                                 ->take(5)
-                                 ->get();
+        // Top selling products - simplified approach
+        $topSellingProducts = Sale::select(
+            'items',
+            DB::raw('SUM(amount) as total_sold'),
+            DB::raw('SUM(total) as revenue')
+        )
+            ->groupBy('items')
+            ->orderByDesc('total_sold')
+            ->take(5)
+            ->get()
+            ->map(function($product) {
+                $product->category = $this->getCategoryByItemName($product->items);
+                return $product;
+            });
         
-        // Monthly revenue data for chart
+        // Monthly revenue data
         $monthlyRevenue = [];
         for ($i = 11; $i >= 0; $i--) {
             $date = Carbon::now()->subMonths($i);
@@ -116,58 +192,31 @@ class AnalyticsController extends Controller
             ];
         }
 
+        $totalInventoryItems = InventoryItem::count();
 
-     // Total inventory items
-    $totalInventoryItems = InventoryItem::count();
+        $stockSummary = [
+            'stock_in' => StockMovement::where('type', 'in')
+                ->where('created_at', '>=', now()->subMonth())
+                ->sum('quantity'),
+            'stock_out' => StockMovement::where('type', 'out')
+                ->where('created_at', '>=', now()->subMonth())
+                ->sum('quantity'),
+        ];
+        $stockSummary['net_change'] = $stockSummary['stock_in'] - $stockSummary['stock_out'];
 
-    // Fetch stock summary from stock_movements table
-    $stockSummary = [
-        'stock_in' => StockMovement::where('type', 'in')
-            ->where('created_at', '>=', now()->subMonth())
-            ->sum('quantity'), // Adjust 'type' and 'quantity' to match your column names
-        'stock_out' => StockMovement::where('type', 'out')
-            ->where('created_at', '>=', now()->subMonth())
-            ->sum('quantity'),
-    ];
-    $stockSummary['net_change'] = $stockSummary['stock_in'] - $stockSummary['stock_out'];
-
-     // Inventory growth percentage
         $previousStock = InventoryItem::where('created_at', '<', now()->subMonth())->sum('stock');
         $currentStock = InventoryItem::sum('stock');
-        $growthPercentage = $previousStock > 0
+        $inventoryGrowthPercentage = $previousStock > 0
             ? (($currentStock - $previousStock) / $previousStock) * 100
             : 0;
 
-        // Top selling products
-        $topSellingProducts = Sale::select(
-            'items',
-            DB::raw('SUM(amount) as total_sold'),
-            DB::raw('SUM(total) as revenue')
-        )
-            ->groupBy('items')
-            ->orderByDesc('total_sold')
-            ->take(5)
-            ->get();
-
-            
-
-        // Monthly revenue data
-        $monthlyRevenue = [];
-        for ($i = 11; $i >= 0; $i--) {
-            $date = Carbon::now()->subMonths($i);
-            $revenue = Sale::whereMonth('date', $date->month)
-                ->whereYear('date', $date->year)
-                ->sum('total');
-            $monthlyRevenue[] = [
-                'month' => $date->format('M'),
-                'revenue' => $revenue
-            ];
-        }
+  $notifications = Notification::orderBy('is_read')
+        ->orderBy('created_at', 'desc')
+        ->take(10) // Get last 10 notifications
+        ->get();
 
 
-       
-
-
+    
         
         return view('superadmin.analytics.index', compact(
             'totalSales',
@@ -179,16 +228,12 @@ class AnalyticsController extends Controller
             'monthlyRevenue',
             'salesByCategory',
             'salesByStore',
-            'totalInventoryItems' ,
-             'growthPercentage' ,
-             'stockSummary',
-             'filter'
+            'stockSummary',
+            'filter',
+            'notifications' 
         ));
- 
-    
-
-        
     }
+
     public function stockSummary()
     {
         $totalItems = InventoryItem::count();
@@ -205,9 +250,27 @@ class AnalyticsController extends Controller
             'percentage_change' => round($percentageChange, 1),
         ]);
     }
+// Fetch recent notifications (AJAX)
+public function getNotifications()
+{
+    $notifications = \App\Models\Notification::orderBy('created_at', 'desc')
+        ->take(10)
+        ->get();
+
+    return response()->json($notifications);
+}
+
+
+// Mark notification as read
+public function markNotificationAsRead(Request $request)
+{
+    Notification::whereIn('id', $request->ids)->update(['is_read' => true]);
+    return response()->json(['status' => 'success']);
+}
+
+
+
 
 
     
 }
-
-

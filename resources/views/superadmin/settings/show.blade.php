@@ -224,16 +224,7 @@
                         </div>
                     </div>
                     
-                    <div class="setting-item">
-                        <div class="setting-label">Logo</div>
-                        <div class="setting-value">
-                            @if(!empty($setting->logo))
-    <img src="{{ asset('storage/'.$setting->logo) }}" alt="Store Logo" class="logo-preview">
-@else
-    No logo uploaded
-@endif
-
-                        </div>
+    
                     </div>
                 </div>
             </div>

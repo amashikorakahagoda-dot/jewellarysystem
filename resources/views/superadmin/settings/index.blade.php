@@ -91,7 +91,8 @@
         .sidebar-divider { border-top: 2px solid #333; margin: 15px 0; padding:0px; }
         .sidebar-logout .nav-link { color: #070c17ff; transition: all 0.3s; }
         .sidebar-logout .nav-link:hover { color: #adb5bd; background-color: rgba(255, 255, 255, 0.05); }
-
+         
+        
         /* Topbar */
         .topbar {
             height: var(--topbar-height);
@@ -153,6 +154,16 @@
             z-index: 999;
         }
         
+        .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 260px; /* adjust your sidebar width */
+    height: 100%;
+    background: var(--sidebar-bg);
+    z-index: 1002; /* higher than topbar */
+}
+
         .mobile-search {
             display: none;
             padding: 10px 15px;
@@ -296,6 +307,25 @@
             padding: 3px;
             background-color: #fff;
         }
+        #notificationList li {
+    list-style: none;
+    padding: 10px 15px;
+    border-bottom: 1px solid #f1f1f1;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+#notificationList li:hover {
+    background-color: #f8f9fa;
+}
+
+#notificationList li .timestamp {
+    display: block;
+    font-size: 0.75rem;
+    color: #888;
+    margin-top: 2px;
+}
+
     </style>
 </head>
 <body>
@@ -339,16 +369,25 @@
             </div>
 
             <div class="sidebar-menu px-2">
-                <ul class="nav flex-column">
-                <li class="nav-item"><a class="nav-link" href="{{ url('/superadmin/dashboard') }}"><i class="bi bi-house"></i><span>Dashboard</span></a></li>
-                <li class="nav-item"><a class="nav-link" href="{{ url('/superadmin/accounts') }}"><i class="bi bi-person"></i><span>Accounts</span></a></li>
-                <li class="nav-item"><a class="nav-link" href="{{ url('/superadmin/inventory') }}"><i class="bi bi-box"></i><span>Inventory</span></a></li>
-                <li class="nav-item"><a class="nav-link" href="{{ url('/superadmin/sales') }}"><i class="bi bi-cart"></i><span>Sales</span></a></li>
-                <li class="nav-item"><a class="nav-link" href="{{ url('/superadmin/products') }}"><i class="bi bi-bag-plus me-2"></i><span>Products</span></a></li>
-                <li class="nav-item"><a class="nav-link" href="{{ url('/superadmin/users') }}"><i class="bi bi-people me-2"></i><span>User Management</span></a></li>
-                <li class="nav-item"><a class="nav-link" href="{{ url('/superadmin/analytics') }}"><i class="bi bi-bar-chart-line me-2"></i><span>Analytics</span></a></li>
-                <li class="nav-item"><a class="nav-link active" href="{{ url('/superadmin/settings') }}"><i class="bi bi-gear me-2"></i><span>Settings</span></a></li>
-            </ul>
+            <ul class="nav flex-column">
+    <li class="nav-item"><a class="nav-link {{ request()->routeIs('superadmin.dashboard') ? 'active' : '' }}" href="{{ route('superadmin.dashboard') }}">
+    <i class="bi bi-house"></i><span>Dashboard</span></a></li>
+    <li class="nav-item"><a class="nav-link {{ request()->routeIs('superadmin.accounts*') ? 'active' : '' }}"    href="{{ route('superadmin.accounts') }}">
+    <i class="bi bi-person"></i><span>Accounts</span></a></li>
+    <li class="nav-item"> <a class="nav-link {{ request()->routeIs('superadmin.inventory*') ? 'active' : '' }}"    href="{{ route('superadmin.inventory.index') }}">
+    <i class="bi bi-box"></i><span>Inventory</span></a></li>
+    <li class="nav-item"> <a class="nav-link {{ request()->routeIs('superadmin.sales*') ? 'active' : '' }}"     href="{{ route('superadmin.sales') }}">
+    <i class="bi bi-cart"></i><span>Sales</span></a></li>
+    <li class="nav-item"><a class="nav-link {{ request()->routeIs('superadmin.products*') ? 'active' : '' }}" href="{{ route('superadmin.products.index') }}">
+    <i class="bi bi-bag-plus me-2"></i><span>Products</span></a></li>
+    <li class="nav-item"><a class="nav-link {{ request()->routeIs('superadmin.users*') ? 'active' : '' }}"  href="{{ route('superadmin.users.index') }}">
+    <i class="bi bi-people me-2"></i><span>User Management</span> </a></li>
+    <li class="nav-item"><a class="nav-link {{ request()->routeIs('superadmin.analytics*') ? 'active' : '' }}" href="{{ route('superadmin.analytics') }}">
+    <i class="bi bi-bar-chart-line me-2"></i><span>Analytics</span></a></li>
+    <li class="nav-item"><a class="nav-link {{ request()->routeIs('superadmin.settings*') ? 'active' : '' }}" href="{{ route('superadmin.settings.index') }}">
+    <i class="bi bi-gear me-2"></i><span>Settings</span></a></li>
+</ul>
+
             </div>
         </div>
         <div class="px-0 mb-0.5 mt-auto">
@@ -372,36 +411,56 @@
         <div class="d-flex align-items-center ms-auto gap-2 gap-lg-3">
             <!-- Search Box -->
             <form class="d-flex w-100 w-md-auto d-mobile-none">
-                <input type="text" class="form-control form-control-sm text-white border-0" 
-                       value="Search" 
-                       style="min-width: 150px; background-color: #070c17ff;">
-            </form>
-            <!-- Notification Icon -->
-            <div class="topbar-icon position-relative d-mobile-none" style="background: none;">
-                <i class="bi bi-bell fs-5 text-white"></i>
-                <span class="notification-badge d-inline-block rounded-circle" 
-                      style="width: 10px; height: 10px; background-color: #ffc107; position: absolute; top: 0; right: 0;"></span>
-            </div>
+    <input type="text" id="searchInput" class="form-control form-control-sm text-white border-0" 
+           placeholder="Search..." 
+           style="min-width: 150px; background-color: #070c17ff;">
+</form>
 
+<div class="dropdown">
+    <button class="btn btn-link position-relative" type="button" id="notificationDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+        <i class="bi bi-bell fs-5 text-dark"></i>
+        <span id="notificationBadge" 
+              class="position-absolute top-0 start-100 translate-middle p-1 bg-warning border border-light rounded-circle" 
+              style="display:none;"></span>
+    </button>
+
+    <ul class="dropdown-menu dropdown-menu-end shadow-lg p-0" aria-labelledby="notificationDropdown" id="notificationList" style="width: 300px; max-height: 400px; overflow-y: auto;">
+        <!-- Notifications populate here dynamically -->
+        <li class="dropdown-item text-center">
+            <button id="markAllReadBtn" class="btn btn-sm btn-primary w-100">Mark all as read</button>
+        </li>
+    </ul>
+</div>
+
+
+
+
+            
             <!-- User Dropdown -->
-            <div class="dropdown d-mobile-none">
-                <a href="#" class="d-flex align-items-center text-white text-decoration-none dropdown-toggle" id="dropdownUser" data-bs-toggle="dropdown" aria-expanded="false">
-                    <div class="d-flex justify-content-center align-items-center rounded-circle" 
-                         style="width:35px; height:35px; background-color:#070c17ff; color: #ffc107; margin-right:8px;">
-                        <i class="bi bi-person-fill" style="font-size:20px;"></i>
-                    </div>
-                    <div class="d-flex flex-column">
-                        <span class="d-none d-md-inline">Yashy Silva</span>
-                        <small class="text-warning" style="font-size:0.75rem;">superadmin</small>
-                    </div>
-                </a>
-                <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end" aria-labelledby="dropdownUser">
-             
-                    <li><a class="dropdown-item" href="#"><i class="bi bi-gear me-2"></i>Settings</a></li>
-                    <li><hr class="dropdown-divider"></li>
-                    <li><a class="dropdown-item" href="#"><i class="bi bi-box-arrow-right me-2"></i>Sign out</a></li>
-                </ul>
-            </div>
+<div class="dropdown d-mobile-none">
+    <a href="#" class="d-flex align-items-center text-white text-decoration-none dropdown-toggle" id="dropdownUser" data-bs-toggle="dropdown" aria-expanded="false">
+        <div class="d-flex justify-content-center align-items-center rounded-circle" 
+             style="width:35px; height:35px; background-color:#070c17ff; color: #ffc107; margin-right:8px;">
+            <i class="bi bi-person-fill" style="font-size:20px;"></i>
+        </div>
+        <div class="d-flex flex-column">
+            <span class="d-none d-md-inline">{{ Auth::user()->name ?? 'User' }}</span>
+            <small class="text-warning" style="font-size:0.75rem;">{{ Auth::user()->role ?? 'role' }}</small>
+        </div>
+    </a>
+    <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end" aria-labelledby="dropdownUser">
+        <li>
+            <a class="dropdown-item" href="{{ route('logout') }}"
+               onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+                <i class="bi bi-box-arrow-right me-2"></i>Sign out
+            </a>
+        </li>
+    </ul>
+    <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
+        @csrf
+    </form>
+</div>
+
         </div>
     </div>
 
@@ -449,15 +508,7 @@
                     <label class="form-label">Phone</label>
                     <input type="text" name="phone" class="form-control" value="{{ $setting->phone ?? '' }}">
                 </div>
-                <div class="col-md-6">
-                    <label class="form-label">Logo</label>
-                    <input type="file" name="logo" class="form-control" id="logoInput">
-                    @if(!empty($setting->logo))
-                        <img src="{{ asset('storage/'.$setting->logo) }}" alt="Logo" class="logo-preview" id="logoPreview">
-                    @else
-                        <p class="text-muted mt-2" id="noLogoText">No logo uploaded</p>
-                    @endif
-                </div>
+               
          <div class="col-12 d-flex justify-content-end align-items-center gap-2">
     <button class="btn btn-yellow">Save General</button>
     <a href="{{ route('superadmin.settings.show') }}" class="btn btn-outline-warning">
@@ -536,6 +587,7 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script>
 
@@ -600,6 +652,86 @@
                 });
             }
         });
+
+        // Live search functionality
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('searchInput');
+    const settingsContainer = document.querySelector('.settings-container');
+
+    if (searchInput && settingsContainer) {
+        searchInput.addEventListener('keyup', function() {
+            const query = searchInput.value.toLowerCase();
+
+            // Search through all form inputs and labels inside settings-container
+            const rows = settingsContainer.querySelectorAll('.row, .col-md-6, .col-md-3, .col-md-4');
+
+            rows.forEach(row => {
+                let text = row.innerText.toLowerCase();
+                if (text.includes(query)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        });
+    }
+});
+
+document.addEventListener('DOMContentLoaded', function () {
+    const badge = document.getElementById('notificationBadge');
+    const listContainer = document.getElementById('notificationList');
+    const markAllBtn = document.getElementById('markAllReadBtn');
+
+    async function fetchNotifications() {
+        const res = await fetch('{{ route("superadmin.notifications.unread") }}');
+        const data = await res.json();
+
+        if (data.length > 0) {
+            badge.style.display = 'inline-block';
+            badge.textContent = data.length;
+        } else {
+            badge.style.display = 'none';
+        }
+
+        listContainer.innerHTML = `
+            ${data.map(n => `
+                <li class="dropdown-item d-flex justify-content-between">
+                    <span>${n.message}</span>
+                    <span class="timestamp text-muted">${new Date(n.created_at).toLocaleString()}</span>
+                </li>
+            `).join('')}
+            <li class="dropdown-item text-center">
+                <button id="markAllReadBtn" class="btn btn-sm btn-primary w-100">Mark all as read</button>
+            </li>
+        `;
+
+        // Re-bind button event after refresh
+        document.getElementById('markAllReadBtn').addEventListener('click', markAllRead);
+    }
+
+    async function markAllRead() {
+        await fetch('{{ route("superadmin.superadmin.notifications.markAllRead") }}', {
+            method: 'POST',
+            headers: {
+                'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                'Content-Type': 'application/json'
+            }
+        });
+
+        badge.style.display = 'none'; // hide badge
+        listContainer.innerHTML = `
+            <li class="dropdown-item text-center text-muted">No new notifications</li>
+        `;
+    }
+
+  // Initial fetch
+fetchNotifications();
+
+
+
+});
+
+
     </script>
 </body>
 </html>
