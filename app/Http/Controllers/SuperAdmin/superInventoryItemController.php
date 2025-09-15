@@ -6,9 +6,29 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\InventoryItem;
 use App\Models\StockMovement;
+use App\Models\Notification; // ✅ Import Notification model
 
 class SuperInventoryItemController extends Controller
 {
+    public function __construct()
+    {
+        // ✅ Share notification variables with all views in this controller
+        $this->middleware(function ($request, $next) {
+            $inventoryNotifications = Notification::where('type', 'inventory')
+                                                  ->orderBy('created_at', 'desc')
+                                                  ->take(5)
+                                                  ->get();
+
+            $inventoryUnreadCount = Notification::where('type', 'inventory')
+                                                ->where('is_read', false)
+                                                ->count();
+
+            view()->share(compact('inventoryNotifications', 'inventoryUnreadCount'));
+
+            return $next($request);
+        });
+    }
+
     public function index()
     {
         $items = InventoryItem::paginate(7);
@@ -42,7 +62,6 @@ class SuperInventoryItemController extends Controller
                 'supplier' => $request->supplier,
             ]);
 
-            // Record stock movement for new item
             if ($request->stock > 0) {
                 StockMovement::recordMovement(
                     $item->id,
@@ -55,6 +74,13 @@ class SuperInventoryItemController extends Controller
                 );
             }
 
+            // ✅ Notification
+            Notification::create([
+                'type' => 'inventory',
+                'message' => "New item '{$item->item_name}' added with {$item->stock} units.",
+                'is_read' => false,
+            ]);
+
             return redirect()->route('superadmin.inventory.index')->with('success', 'Item added successfully!');
 
         } catch (\Exception $e) {
@@ -64,12 +90,12 @@ class SuperInventoryItemController extends Controller
         }
     }
 
-    public function edit($id) {
+    public function edit($id)
+    {
         $item = InventoryItem::findOrFail($id);
         return view('superadmin.inventory.edit', compact('item'));
     }
 
-    // Update item
     public function update(Request $request, $id)
     {
         $item = InventoryItem::findOrFail($id);
@@ -81,7 +107,6 @@ class SuperInventoryItemController extends Controller
             'category' => 'required|string|max:100',
             'stock' => 'required|integer|min:0',
             'price' => 'required|numeric|min:0',
-           // 'cost' => 'nullable|numeric|min:0',
             'supplier' => 'nullable|string|max:255',
         ]);
 
@@ -89,7 +114,6 @@ class SuperInventoryItemController extends Controller
         
         $item->update($request->only(['sku', 'item_name', 'category', 'stock', 'price', 'supplier']));
 
-        // Record stock movement if stock changed
         if ($previousStock != $newStock) {
             $stockDifference = $newStock - $previousStock;
             $movementType = $stockDifference > 0 ? 'in' : 'out';
@@ -105,16 +129,23 @@ class SuperInventoryItemController extends Controller
             );
         }
 
+        // ✅ Notification
+        Notification::create([
+            'type' => 'inventory',
+            'message' => "Item '{$item->item_name}' updated. Stock: {$previousStock} → {$newStock}",
+            'is_read' => false,
+        ]);
+
         return redirect()->route('superadmin.inventory.index')
                          ->with('success', 'Item updated successfully!');
     }
 
-    public function destroy($id) {
+    public function destroy($id)
+    {
         $item = InventoryItem::findOrFail($id);
         $itemName = $item->item_name;
         $currentStock = $item->stock;
 
-        // Record stock movement for deleted item (if it had stock)
         if ($currentStock > 0) {
             StockMovement::recordMovement(
                 $item->id,
@@ -129,10 +160,16 @@ class SuperInventoryItemController extends Controller
 
         $item->delete();
 
+        // ✅ Notification
+        Notification::create([
+            'type' => 'inventory',
+            'message' => "Item '{$itemName}' was deleted.",
+            'is_read' => false,
+        ]);
+
         return redirect()->back()->with('success', 'Item deleted successfully!');
     }
 
-    // NEW: Manual stock out (for sales, damage, theft, etc.)
     public function recordStockOut(Request $request, $id)
     {
         $request->validate([
@@ -145,17 +182,13 @@ class SuperInventoryItemController extends Controller
         $previousStock = $item->stock;
         $outQuantity = $request->quantity;
 
-        // Check if enough stock available
         if ($previousStock < $outQuantity) {
             return redirect()->back()->with('error', 'Insufficient stock. Available: ' . $previousStock);
         }
 
         $newStock = $previousStock - $outQuantity;
-        
-        // Update item stock
         $item->update(['stock' => $newStock]);
 
-        // Record movement
         StockMovement::recordMovement(
             $item->id,
             'out',
@@ -166,10 +199,16 @@ class SuperInventoryItemController extends Controller
             $request->notes
         );
 
+        // ✅ Notification
+        Notification::create([
+            'type' => 'inventory',
+            'message' => "Stock out: {$outQuantity} units of '{$item->item_name}' ({$request->reason}).",
+            'is_read' => false,
+        ]);
+
         return redirect()->back()->with('success', "Stock out recorded: {$outQuantity} units of {$item->item_name}");
     }
 
-    // NEW: Bulk stock out (for multiple items)
     public function bulkStockOut(Request $request)
     {
         $request->validate([
@@ -206,6 +245,13 @@ class SuperInventoryItemController extends Controller
                 $request->notes
             );
 
+            // ✅ Notification
+            Notification::create([
+                'type' => 'inventory',
+                'message' => "Bulk stock out: {$outQuantity} units of '{$item->item_name}' ({$request->reason}).",
+                'is_read' => false,
+            ]);
+
             $success[] = "{$item->item_name}: {$outQuantity} units";
         }
 
@@ -220,14 +266,12 @@ class SuperInventoryItemController extends Controller
         return redirect()->back()->with(!empty($errors) ? 'warning' : 'success', $message);
     }
 
-    // API endpoint to get current stock summary
     public function getStockSummary()
     {
         $summary = StockMovement::getMonthlySummary();
         return response()->json($summary);
     }
 
-    // NEW: Get stock movement history for an item
     public function getMovementHistory($id)
     {
         $item = InventoryItem::findOrFail($id);
@@ -240,5 +284,12 @@ class SuperInventoryItemController extends Controller
             'item' => $item,
             'movements' => $movements
         ]);
+    }
+
+    // ✅ Mark all inventory notifications as read
+    public function markInventoryNotificationsRead()
+    {
+        Notification::where('type', 'inventory')->update(['is_read' => true]);
+        return response()->json(['success' => true]);
     }
 }

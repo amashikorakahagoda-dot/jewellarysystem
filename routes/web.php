@@ -19,7 +19,6 @@ use App\Http\Controllers\SuperAdmin\UsersController;
 use App\Http\Controllers\SuperAdmin\AnalyticsController;
 use App\Http\Controllers\SuperAdmin\SettingController;
 use App\Http\Controllers\StoreController;
-use App\Http\Controllers\Auth\PasswordResetController;
 use Illuminate\Support\Facades\Route;
 
 
@@ -40,15 +39,15 @@ Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 Route::get('/register', [RegisteredUserController::class, 'create'])->name('register');
 Route::post('/register', [RegisteredUserController::class, 'store'])->name('register.store');
 
+
 // Password reset routes
-  Route::get('/password/reset', [PasswordResetController::class, 'showForgotForm'])->name('password.request');
-Route::post('/password/email', [PasswordResetController::class, 'sendResetCode'])->name('password.email');
-Route::post('/password/verify', [PasswordResetController::class, 'verifyCode'])->name('password.verify');
-Route::post('/password/update', [PasswordResetController::class, 'resetPassword'])->name('password.update');
-Route::get('/login', [PasswordResetController::class, 'showLoginForm'])->name('login');
-Route::post('/password/email', [PasswordResetController::class, 'sendResetCode'])
-    ->name('password.email')
-    ->middleware('throttle:5,60'); // 5 attempts per hour
+Route::prefix('password')->name('password.')->group(function () {
+    Route::get('/reset', [ForgotPasswordController::class, 'showForgotForm'])->name('request');
+    Route::post('/email', [ForgotPasswordController::class, 'sendResetLinkEmail'])->name('email');
+    Route::post('/verify', [ForgotPasswordController::class, 'verifyCode'])->name('verify');
+    Route::post('/reset', [ForgotPasswordController::class, 'resetPassword'])->name('update');
+    Route::post('/resend', [ForgotPasswordController::class, 'resendCode'])->name('resend');
+});
 
 // Admin routes (protected by auth and role:admin middleware)
     Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
@@ -175,6 +174,8 @@ Route::middleware(['auth', 'role:super_admin'])->prefix('superadmin')->name('sup
     Route::get('/inventory/{id}/edit', [superInventoryItemController::class, 'edit'])->name('inventory.edit');
     Route::put('/inventory/{id}', [superInventoryItemController::class, 'update'])->name('inventory.update');
     Route::delete('/inventory/{id}', [superInventoryItemController::class, 'destroy'])->name('inventory.destroy');
+    Route::post('/inventory/notifications/mark-read', [SuperInventoryItemController::class, 'markInventoryNotificationsRead'])
+     ->name('inventory.notifications.markRead');
 
 
         // ADD THESE NEW ROUTES:
