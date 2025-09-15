@@ -646,7 +646,7 @@
     // Fetch notifications from server
     async function loadNotifications(targetList = list, targetBadge = badge) {
         try {
-            const res = await fetch("{{ route('superadmin.notifications') }}");
+            const res = await fetch("{{ route('superadmin.notifications.recent') }}");
             const notifications = await res.json();
 
             if (targetList) {

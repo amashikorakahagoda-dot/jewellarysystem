@@ -489,16 +489,25 @@
         </div>
 
         <div class="sidebar-menu px-2">
-           <ul class="nav flex-column">
-                <li class="nav-item"><a class="nav-link" href="{{ url('/superadmin/dashboard') }}"><i class="bi bi-house"></i><span>Dashboard</span></a></li>
-                <li class="nav-item"><a class="nav-link" href="{{ url('/superadmin/accounts') }}"><i class="bi bi-person"></i><span>Accounts</span></a></li>
-                <li class="nav-item"><a class="nav-link active" href="{{ url('/superadmin/inventory') }}"><i class="bi bi-box"></i><span>Inventory</span></a></li>
-                <li class="nav-item"><a class="nav-link" href="{{ url('/superadmin/sales') }}"><i class="bi bi-cart"></i><span>Sales</span></a></li>
-                <li class="nav-item"><a class="nav-link" href="{{ url('/superadmin/products') }}"><i class="bi bi-bag-plus me-2"></i><span>Products</span></a></li>
-                <li class="nav-item"><a class="nav-link" href="{{ url('/superadmin/users') }}"><i class="bi bi-people me-2"></i><span>User Management</span></a></li>
-                <li class="nav-item"><a class="nav-link" href="{{ url('/superadmin/analytics') }}"><i class="bi bi-bar-chart-line me-2"></i><span>Analytics</span></a></li>
-                <li class="nav-item"><a class="nav-link" href="{{ url('/superadmin/settings') }}"><i class="bi bi-gear me-2"></i><span>Settings</span></a></li>
-            </ul>
+                    <ul class="nav flex-column">
+    <li class="nav-item"><a class="nav-link {{ request()->routeIs('superadmin.dashboard') ? 'active' : '' }}" href="{{ route('superadmin.dashboard') }}">
+    <i class="bi bi-house"></i><span>Dashboard</span></a></li>
+    <li class="nav-item"><a class="nav-link {{ request()->routeIs('superadmin.accounts*') ? 'active' : '' }}"    href="{{ route('superadmin.accounts') }}">
+    <i class="bi bi-person"></i><span>Accounts</span></a></li>
+    <li class="nav-item"> <a class="nav-link {{ request()->routeIs('superadmin.inventory*') ? 'active' : '' }}"    href="{{ route('superadmin.inventory.index') }}">
+    <i class="bi bi-box"></i><span>Inventory</span></a></li>
+    <li class="nav-item"> <a class="nav-link {{ request()->routeIs('superadmin.sales*') ? 'active' : '' }}"     href="{{ route('superadmin.sales') }}">
+    <i class="bi bi-cart"></i><span>Sales</span></a></li>
+    <li class="nav-item"><a class="nav-link {{ request()->routeIs('superadmin.products*') ? 'active' : '' }}" href="{{ route('superadmin.products.index') }}">
+    <i class="bi bi-bag-plus me-2"></i><span>Products</span></a></li>
+    <li class="nav-item"><a class="nav-link {{ request()->routeIs('superadmin.users*') ? 'active' : '' }}"  href="{{ route('superadmin.users.index') }}">
+    <i class="bi bi-people me-2"></i><span>User Management</span> </a></li>
+    <li class="nav-item"><a class="nav-link {{ request()->routeIs('superadmin.analytics*') ? 'active' : '' }}" href="{{ route('superadmin.analytics') }}">
+    <i class="bi bi-bar-chart-line me-2"></i><span>Analytics</span></a></li>
+    <li class="nav-item"><a class="nav-link {{ request()->routeIs('superadmin.settings*') ? 'active' : '' }}" href="{{ route('superadmin.settings.index') }}">
+    <i class="bi bi-gear me-2"></i><span>Settings</span></a></li>
+</ul>
+       
         </div>
     </div>
     <div class="px-0 mb-0.5 mt-auto">
@@ -529,36 +538,68 @@
 
     <div class="d-flex align-items-center ms-auto gap-2 gap-lg-3">
         <!-- Search Box -->
-        <form class="d-flex w-100 w-md-auto d-mobile-none">
-            <input type="text" class="form-control form-control-sm text-white border-0" 
-                   value="Search" 
-                   style="min-width: 150px; background-color: #070c17ff;">
-        </form>
+       <form class="d-flex w-100 w-md-auto d-mobile-none mb-3" onsubmit="return false;">
+   <input type="text" id="inventorySearch" placeholder="Search items..." class="form-control form-control-sm text-white border-0" style="min-width: 200px; background-color: #070c17ff;">
 
-        <!-- Notification Icon -->
-        <div class="topbar-icon position-relative" style="background: none;">
-            <i class="bi bi-bell fs-5 text-white"></i>
-            <span class="notification-badge d-inline-block rounded-circle" 
-                  style="width: 10px; height: 10px; background-color: #ffc107; position: absolute; top: 0; right: 0;"></span>
-        </div>
+</form>
 
-        <!-- User Dropdown -->
-        <div class="dropdown">
-            <a href="#" class="d-flex align-items-center text-white text-decoration-none dropdown-toggle" id="dropdownUser" data-bs-toggle="dropdown" aria-expanded="false">
-                <div class="d-flex justify-content-center align-items-center rounded-circle" 
-                     style="width:35px; height:35px; background-color:#070c17ff; color: #ffc107; margin-right:8px;">
-                    <i class="bi bi-person-fill" style="font-size:20px;"></i>
-                </div>
-                <div class="d-flex flex-column">
-                    <span class="d-none d-md-inline">Yashy Silva</span>
-                    <small class="text-warning" style="font-size:0.75rem;">superadmin</small>
-                </div>
+       <!-- Inventory Notifications -->
+<div class="topbar-icon position-relative me-3" style="cursor:pointer;" id="inventoryBell">
+    <i class="bi bi-bell fs-4 text-white"></i>
+    @if($inventoryUnreadCount > 0)
+        <span class="notification-badge position-absolute top-0 start-100 translate-middle rounded-circle"
+              style="background:#FFD700; color:#000; width:14px; height:14px; font-size:10px;">
+            {{ $inventoryUnreadCount }}
+        </span>
+    @endif
+</div>
+
+<div class="notification-panel shadow rounded" id="inventoryDropdown" style="display:none; position:absolute; right:20px; top:60px; width:350px; max-height:400px; overflow-y:auto; background:#fff; z-index:1000;">
+    <div class="d-flex justify-content-between align-items-center p-2 border-bottom">
+        <h6 class="mb-0 fw-bold" style="color:#FFD700;">Inventory Notifications</h6>
+        @if($inventoryUnreadCount > 0)
+            <button class="btn btn-sm btn-outline-primary" id="markAllInventoryRead">Mark all read</button>
+        @endif
+    </div>
+    <div id="inventoryNotificationItems">
+        @forelse($inventoryNotifications as $notification)
+            <a href="#" class="dropdown-item {{ $notification->is_read ? '' : 'fw-bold' }}">
+                {{ $notification->message }}
+                <small class="text-muted d-block">{{ $notification->created_at->diffForHumans() }}</small>
             </a>
-            <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end" aria-labelledby="dropdownUser">
-                <li><a class="dropdown-item" href="#"><i class="bi bi-gear me-2"></i>Settings</a></li>
+        @empty
+            <span class="dropdown-item text-muted">No notifications</span>
+        @endforelse
+    </div>
+</div>
+
+
+       <!-- User Dropdown -->
+<div class="dropdown d-mobile-none">
+    <a href="#" class="d-flex align-items-center text-white text-decoration-none dropdown-toggle" id="dropdownUser" data-bs-toggle="dropdown" aria-expanded="false">
+        <div class="d-flex justify-content-center align-items-center rounded-circle" 
+             style="width:35px; height:35px; background-color:#070c17ff; color: #ffc107; margin-right:8px;">
+            <i class="bi bi-person-fill" style="font-size:20px;"></i>
+        </div>
+        <div class="d-flex flex-column">
+            <span class="d-none d-md-inline">{{ Auth::user()->name ?? 'User' }}</span>
+            <small class="text-warning" style="font-size:0.75rem;">{{ Auth::user()->role ?? 'role' }}</small>
+        </div>
+    </a>
+    <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end" aria-labelledby="dropdownUser">
+         <li><a class="dropdown-item" href="{{ route('superadmin.settings.index') }}"><i class="bi bi-gear me-2"></i>Settings</a></li>
                 <li><hr class="dropdown-divider"></li>
-                <li><a class="dropdown-item" href="#"><i class="bi bi-box-arrow-right me-2"></i>Sign out</a></li>
-            </ul>
+        <li>
+            <a class="dropdown-item" href="{{ route('logout') }}"
+               onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+                <i class="bi bi-box-arrow-right me-2"></i>Sign out
+            </a>
+        </li>
+    </ul>
+    
+    <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
+        @csrf
+    </form>
         </div>
     </div>
 </div>
@@ -574,13 +615,6 @@
                     <p class="inventory-subtitle mb-0">Manage your jewelry stock</p>
                 </div>
 
-                <!-- Buttons -->
-                 <!-- Add Bulk Stock Out button to your inventory header -->
-<button class="btn d-flex align-items-center me-2" data-bs-toggle="modal" data-bs-target="#bulkStockOutModal"
-        style="background-color: #dc3545; color: #fff; border: none;">
-    <i class="bi bi-box-arrow-down me-1"></i> Bulk Stock Out
-</button>
-
                 <div class="d-flex flex-wrap gap-2">
                     <button class="btn btn-warning d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#addItemModal">
                         <i class="bi bi-plus-lg me-1"></i> Add Item
@@ -593,6 +627,10 @@
                             style="background-color: #070c17ff; color: #fff; border: none;">
                         <i class="bi bi-download me-1"></i> Export
                     </button>
+                    <button class="btn d-flex align-items-center me-2" data-bs-toggle="modal" data-bs-target="#bulkStockOutModal"
+        style="background-color: #dc3545; color: #fff; border: none;">
+    <i class="bi bi-box-arrow-down me-1"></i> Bulk Stock Out
+</button>
                 </div>
             </div>
             @if($errors->any())
@@ -816,7 +854,8 @@
         <div class="card">
             <div class="card-body p-3">
                 <div class="table-responsive">
-                    <table class="table table-hover mb-0">
+                   <table class="table table-hover mb-0" id="inventoryTable">
+
                         <thead>
                             <tr>
                                 <th>SKU</th>
@@ -878,26 +917,29 @@
                         </tbody>
                     </table>
                 </div>
-                <div class="container my-3 pagination-container">
-                    <p>
-                        Showing {{ $items->firstItem() }} to {{ $items->lastItem() }} of {{ $items->total() }} items
-                    </p>
-                    <nav aria-label="Page navigation">
-                        <ul class="pagination mb-0">
-                            <li class="page-item {{ $items->onFirstPage() ? 'disabled' : '' }}">
-                                <a class="page-link" href="{{ $items->previousPageUrl() }}">Previous</a>
-                            </li>
-                            @foreach ($items->getUrlRange(1, $items->lastPage()) as $page => $url)
-                                <li class="page-item {{ $page == $items->currentPage() ? 'active' : '' }}">
-                                    <a class="page-link" href="{{ $url }}">{{ $page }}</a>
-                                </li>
-                            @endforeach
-                            <li class="page-item {{ $items->hasMorePages() ? '' : 'disabled' }}>
-                                <a class="page-link" href="{{ $items->nextPageUrl() }}">Next</a>
-                            </li>
-                        </ul>
-                    </nav>
-                </div>
+               <div class="container my-3 pagination-container">
+    <p>
+        Showing{{ $items->lastItem() }} of {{ $items->total() }} items
+    </p>
+    <nav aria-label="Page navigation">
+        <ul class="pagination mb-0">
+            <li class="page-item {{ $items->onFirstPage() ? 'disabled' : '' }}">
+                <a class="page-link" href="{{ $items->previousPageUrl() }}">Previous</a>
+            </li>
+
+            @foreach ($items->getUrlRange(1, $items->lastPage()) as $page => $url)
+                <li class="page-item {{ $page == $items->currentPage() ? 'active' : '' }}">
+                    <a class="page-link" href="{{ $url }}">{{ $page }}</a>
+                </li>
+            @endforeach
+
+            <li class="page-item {{ $items->hasMorePages() ? '' : 'disabled' }}">
+                <a class="page-link" href="{{ $items->nextPageUrl() }}">Next</a>
+            </li>
+        </ul>
+    </nav>
+</div>
+
             </div>
         </div>
 
@@ -1269,6 +1311,78 @@ function updateStockSummary() {
 // Update summary after stock out operations
 document.getElementById('stockOutForm').addEventListener('submit', function() {
     setTimeout(updateStockSummary, 1000);
+});
+
+const inventoryBell = document.getElementById('inventoryBell');
+const inventoryDropdown = document.getElementById('inventoryDropdown');
+const markAllInventoryReadBtn = document.getElementById('markAllInventoryRead');
+
+// Toggle dropdown
+inventoryBell.addEventListener('click', e => {
+    e.stopPropagation();
+    inventoryDropdown.style.display = inventoryDropdown.style.display === 'block' ? 'none' : 'block';
+});
+
+// Mark all as read
+if (markAllInventoryReadBtn) {
+    markAllInventoryReadBtn.addEventListener('click', e => {
+        e.preventDefault();
+        fetch("{{ route('superadmin.inventory.notifications.markRead') }}", {
+            method: 'POST',
+            headers: {
+                'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                'Accept': 'application/json',
+            }
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                const badge = inventoryBell.querySelector('.notification-badge');
+                if (badge) badge.remove();
+
+                document.querySelectorAll('#inventoryNotificationItems .fw-bold')
+                        .forEach(el => el.classList.remove('fw-bold'));
+                markAllInventoryReadBtn.remove();
+            }
+        });
+    });
+}
+
+// Close when clicking outside
+document.addEventListener('click', e => {
+    if (!inventoryBell.contains(e.target) && !inventoryDropdown.contains(e.target)) {
+        inventoryDropdown.style.display = 'none';
+    }
+});
+
+document.getElementById("inventorySearch").addEventListener("input", function () {
+    let searchTerm = this.value.toLowerCase();
+    let rows = document.querySelectorAll("#inventoryTable tbody tr");
+
+    rows.forEach(row => {
+        // Get the text content of relevant columns
+        let sku = row.querySelector("td:nth-child(1)").innerText.toLowerCase();
+        let itemName = row.querySelector("td:nth-child(2)").innerText.toLowerCase();
+        let category = row.querySelector("td:nth-child(3)").innerText.toLowerCase();
+        let stock = row.querySelector("td:nth-child(4)").innerText.toLowerCase();
+        let price = row.querySelector("td:nth-child(5)").innerText.toLowerCase();
+        let cost = row.querySelector("td:nth-child(6)").innerText.toLowerCase();
+        let supplier = row.querySelector("td:nth-child(7)").innerText.toLowerCase();
+
+        if (
+            sku.includes(searchTerm) ||
+            itemName.includes(searchTerm) ||
+            category.includes(searchTerm) ||
+            stock.includes(searchTerm) ||
+            price.includes(searchTerm) ||
+            cost.includes(searchTerm) ||
+            supplier.includes(searchTerm)
+        ) {
+            row.style.display = "";
+        } else {
+            row.style.display = "none";
+        }
+    });
 });
 </script>
 </body>

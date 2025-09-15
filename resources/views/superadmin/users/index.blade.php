@@ -1653,7 +1653,7 @@ document.addEventListener("DOMContentLoaded", function() {
     // Fetch notifications from server
     async function loadNotifications() {
         try {
-            const res = await fetch("{{ route('superadmin.notifications') }}");
+            const res = await fetch("{{ route('superadmin.notifications.recent') }}");
             const notifications = await res.json();
 
             list.innerHTML = '';
