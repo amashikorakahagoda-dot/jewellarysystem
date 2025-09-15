@@ -1,6 +1,5 @@
 <?php
 
-// app/Models/Store.php
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -10,7 +9,13 @@ class Store extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['name'];
+    // Fields you want to allow mass assignment
+    protected $fillable = [
+        'name',
+        'monthly_revenue',
+        'growth',
+        'status'
+    ];
 
     // One store has many sales
     public function sales()
@@ -18,4 +23,3 @@ class Store extends Model
         return $this->hasMany(Sale::class);
     }
 }
-

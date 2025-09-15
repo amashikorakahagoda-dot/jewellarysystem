@@ -851,7 +851,10 @@
             .search-input::placeholder {
                 color: #888;
             }
+            
         }
+
+        
     </style>
 </head>
 <body>
@@ -914,16 +917,24 @@
         </div>
 
         <div class="sidebar-menu px-2">
-            <ul class="nav flex-column">
-                <li class="nav-item"><a class="nav-link" href="{{ url('/superadmin/dashboard') }}"><i class="bi bi-house"></i><span>Dashboard</span></a></li>
-                <li class="nav-item"><a class="nav-link active" href="{{ url('/superadmin/accounts') }}"><i class="bi bi-person"></i><span>Accounts</span></a></li>
-                <li class="nav-item"><a class="nav-link" href="{{ url('/superadmin/inventory') }}"><i class="bi bi-box"></i><span>Inventory</span></a></li>
-                <li class="nav-item"><a class="nav-link" href="{{ url('/superadmin/sales') }}"><i class="bi bi-cart"></i><span>Sales</span></a></li>
-                <li class="nav-item"><a class="nav-link" href="{{ url('/superadmin/products') }}"><i class="bi bi-bag-plus me-2"></i><span>Products</span></a></li>
-                <li class="nav-item"><a class="nav-link" href="{{ url('/superadmin/users') }}"><i class="bi bi-people me-2"></i><span>User Management</span></a></li>
-                <li class="nav-item"><a class="nav-link" href="{{ url('/superadmin/analytics') }}"><i class="bi bi-bar-chart-line me-2"></i><span>Analytics</span></a></li>
-                <li class="nav-item"><a class="nav-link" href="{{ url('/superadmin/settings') }}"><i class="bi bi-gear me-2"></i><span>Settings</span></a></li>
-            </ul>
+                     <ul class="nav flex-column">
+    <li class="nav-item"><a class="nav-link {{ request()->routeIs('superadmin.dashboard') ? 'active' : '' }}" href="{{ route('superadmin.dashboard') }}">
+    <i class="bi bi-house"></i><span>Dashboard</span></a></li>
+    <li class="nav-item"><a class="nav-link {{ request()->routeIs('superadmin.accounts*') ? 'active' : '' }}"    href="{{ route('superadmin.accounts') }}">
+    <i class="bi bi-person"></i><span>Accounts</span></a></li>
+    <li class="nav-item"> <a class="nav-link {{ request()->routeIs('superadmin.inventory*') ? 'active' : '' }}"    href="{{ route('superadmin.inventory.index') }}">
+    <i class="bi bi-box"></i><span>Inventory</span></a></li>
+    <li class="nav-item"> <a class="nav-link {{ request()->routeIs('superadmin.sales*') ? 'active' : '' }}"     href="{{ route('superadmin.sales') }}">
+    <i class="bi bi-cart"></i><span>Sales</span></a></li>
+    <li class="nav-item"><a class="nav-link {{ request()->routeIs('superadmin.products*') ? 'active' : '' }}" href="{{ route('superadmin.products.index') }}">
+    <i class="bi bi-bag-plus me-2"></i><span>Products</span></a></li>
+    <li class="nav-item"><a class="nav-link {{ request()->routeIs('superadmin.users*') ? 'active' : '' }}"  href="{{ route('superadmin.users.index') }}">
+    <i class="bi bi-people me-2"></i><span>User Management</span> </a></li>
+    <li class="nav-item"><a class="nav-link {{ request()->routeIs('superadmin.analytics*') ? 'active' : '' }}" href="{{ route('superadmin.analytics') }}">
+    <i class="bi bi-bar-chart-line me-2"></i><span>Analytics</span></a></li>
+    <li class="nav-item"><a class="nav-link {{ request()->routeIs('superadmin.settings*') ? 'active' : '' }}" href="{{ route('superadmin.settings.index') }}">
+    <i class="bi bi-gear me-2"></i><span>Settings</span></a></li>
+</ul>
         </div>
     </div>
     <div class="px-0 mb-0.5 mt-auto">
@@ -954,31 +965,68 @@
                        value="{{ request()->query('search') }}"
                        style="background-color: #070c17ff; color: #fff; border: 1px solid #333; padding: 5px 5px 5px 28px; border-radius: 5px; width: 200px;">
             </div>
-            <button type="button" class="btn btn-sm btn-secondary" onclick="clearSearch()">Clear</button>
+            
         </form>
 
-        <div class="topbar-icon position-relative" style="background: none;">
-            <i class="bi bi-bell fs-5 text-white"></i>
-            <span class="notification-badge d-inline-block rounded-circle" 
-                  style="width: 10px; height: 10px; background-color: #ffc107; position: absolute; top: 0; right: 0;"></span>
+      <!-- Notification Bell -->
+<div class="position-relative me-3" style="cursor:pointer;" id="notificationBell">
+    <i class="bi bi-bell fs-4 text-dark"></i>
+    @if($unreadCount > 0)
+        <span class="position-absolute top-0 start-100 translate-middle d-flex justify-content-center align-items-center rounded-circle notification-badge" 
+              style="background:#FFD700; color:#000; width:16px; height:16px; font-size:11px;">
+            {{ $unreadCount }}
+        </span>
+    @endif
+</div>
+
+<!-- Notification Dropdown -->
+<div class="notification-panel shadow rounded" id="notificationDropdown" 
+     style="display:none; position:absolute; right:20px; top:50px; width:350px; max-height:400px; overflow-y:auto; background:#fff; z-index:1000;">
+    <div class="d-flex justify-content-between align-items-center p-2 border-bottom">
+        <h6 class="mb-0 text-warning fw-bold">Customer Notifications</h6>
+        @if($unreadCount > 0)
+            <button class="btn btn-sm btn-outline-primary" id="markAllRead">Mark all read</button>
+        @endif
+    </div>
+   <div id="notificationItems" style="color: #000;">
+    @forelse($customerNotifications as $notification)
+        <a href="#" class="dropdown-item {{ $notification->is_read ? '' : 'fw-bold' }}" style="color: #000;">
+            {{ $notification->message }}
+            <small class="text-muted d-block">{{ $notification->created_at->diffForHumans() }}</small>
+        </a>
+    @empty
+        <span class="dropdown-item text-muted" style="color: #000;">No notifications</span>
+    @endforelse
+</div>
+
+</div>
+                <!-- User Dropdown -->
+<div class="dropdown d-mobile-none">
+    <a href="#" class="d-flex align-items-center text-white text-decoration-none dropdown-toggle" id="dropdownUser" data-bs-toggle="dropdown" aria-expanded="false">
+        <div class="d-flex justify-content-center align-items-center rounded-circle" 
+             style="width:35px; height:35px; background-color:#070c17ff; color: #ffc107; margin-right:8px;">
+            <i class="bi bi-person-fill" style="font-size:20px;"></i>
         </div>
-        <div class="dropdown">
-            <a href="#" class="d-flex align-items-center text-white text-decoration-none dropdown-toggle" id="dropdownUser" data-bs-toggle="dropdown" aria-expanded="false">
-                <div class="d-flex justify-content-center align-items-center rounded-circle" 
-                     style="width:35px; height:35px; background-color:#070c17ff; color: #ffc107; margin-right:8px;">
-                    <i class="bi bi-person-fill" style="font-size:20px;"></i>
-                </div>
-                <div class="d-flex flex-column">
-                    <span class="d-none d-md-inline">Yashy Silva</span>
-                    <small class="text-warning" style="font-size:0.75rem;">superadmin</small>
-                </div>
-            </a>
-            <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end" aria-labelledby="dropdownUser">
-                <li><a class="dropdown-item" href="#"><i class="bi bi-person me-2"></i>Profile</a></li>
-                <li><a class="dropdown-item" href="#"><i class="bi bi-gear me-2"></i>Settings</a></li>
+        <div class="d-flex flex-column">
+            <span class="d-none d-md-inline">{{ Auth::user()->name ?? 'User' }}</span>
+            <small class="text-warning" style="font-size:0.75rem;">{{ Auth::user()->role ?? 'role' }}</small>
+        </div>
+    </a>
+    <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end" aria-labelledby="dropdownUser">
+         <li><a class="dropdown-item" href="{{ route('superadmin.settings.index') }}"><i class="bi bi-gear me-2"></i>Settings</a></li>
                 <li><hr class="dropdown-divider"></li>
-                <li><a class="dropdown-item" href="{{ url('/login') }}"><i class="bi bi-box-arrow-right me-2"></i>Sign out</a></li>
-            </ul>
+        <li>
+            <a class="dropdown-item" href="{{ route('logout') }}"
+               onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+                <i class="bi bi-box-arrow-right me-2"></i>Sign out
+            </a>
+        </li>
+    </ul>
+    
+    <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
+        @csrf
+    </form>
+    </div>
         </div>
     </div>
 </div>
@@ -1144,10 +1192,21 @@
                                aria-label="Search customers"
                                style="min-width: 150px; background-color:#000; border: 1px solid #444; color: #fff;">
                     </div>
-                    <button class="btn d-flex align-items-center justify-content-center filter-btn" 
-                            style="background-color: #000; color: #fff; border: 1px solid #444; padding: 7px; border-radius: 7px;"> 
-                        <i class="bi bi-funnel"></i>
-                    </button>
+              <!-- Filter Button -->
+<div class="dropdown mb-3">
+    <button class="btn d-flex align-items-center justify-content-center dropdown-toggle" 
+            type="button" 
+            data-bs-toggle="dropdown" 
+            style="background-color: #000; color: #fff; border: 1px solid #444; padding: 7px; border-radius: 7px;">
+        <i class="bi bi-funnel"></i>
+    </button>
+    <ul class="dropdown-menu dropdown-menu-dark" id="filterMenu">
+        <li><a class="dropdown-item" href="#" data-filter="recent_orders">Recent Orders</a></li>
+        <li><a class="dropdown-item" href="#" data-filter="items_supplied">Items Supplied</a></li>
+        <li><a class="dropdown-item" href="#" data-filter="clear">Clear Filter</a></li>
+    </ul>
+</div>
+
                     <button class="btn d-flex align-items-center add-customer-btn" data-bs-toggle="modal" data-bs-target="#addCustomerModal"
                             style="background-color: #ffc107; color: #000; border: none; padding: 7px 12px; border-radius: 7px; white-space: nowrap;">
                         <i class="bi bi-plus ms-1"></i> Add Customer
@@ -1213,12 +1272,44 @@
             </div>
 
             <!-- Table Footer -->
-            <div class="d-flex justify-content-between align-items-center flex-wrap mt-3 table-footer pagination-container">
-                <p class="footer-text">Showing {{ $showingCount ?? $customers->count() }} of {{ $totalCustomers ?? $customers->total() }} customers</p>
-                <nav>
-                    {{ $customers->links('pagination::bootstrap-5') }}
-                </nav>
-            </div>
+      <div class="d-flex justify-content-between align-items-center flex-wrap mt-3">
+    <p class="footer-text">
+        Showing {{ $customers->firstItem() }} to {{ $customers->lastItem() }} of {{ $customers->total() }} customers
+    </p>
+
+    <nav>
+        <ul class="pagination mb-0">
+
+            {{-- Previous Button --}}
+            @if ($customers->onFirstPage())
+                <li class="page-item disabled"><span class="page-link">Previous</span></li>
+            @else
+                <li class="page-item">
+                    <a class="page-link" href="{{ $customers->previousPageUrl() }}">Previous</a>
+                </li>
+            @endif
+
+            {{-- Page Numbers --}}
+            @foreach ($customers->getUrlRange(1, $customers->lastPage()) as $page => $url)
+                @if ($page == $customers->currentPage())
+                    <li class="page-item active"><span class="page-link">{{ $page }}</span></li>
+                @else
+                    <li class="page-item"><a class="page-link" href="{{ $url }}">{{ $page }}</a></li>
+                @endif
+            @endforeach
+
+            {{-- Next Button --}}
+            @if ($customers->hasMorePages())
+                <li class="page-item">
+                    <a class="page-link" href="{{ $customers->nextPageUrl() }}">Next</a>
+                </li>
+            @else
+                <li class="page-item disabled"><span class="page-link">Next</span></li>
+            @endif
+
+        </ul>
+    </nav>
+</div>
         </div>
     </div>
 </main>
@@ -1820,6 +1911,96 @@ document.addEventListener("DOMContentLoaded", function() {
         if (mobileSearch) mobileSearch.style.display = "none";
         performSearch();
     };
+});
+
+document.addEventListener("DOMContentLoaded", function () {
+    const filterMenu = document.getElementById("filterMenu");
+    const tableBody = document.querySelector(".customer-table tbody");
+
+    filterMenu.addEventListener("click", function (e) {
+        if (e.target && e.target.dataset.filter !== undefined) {
+            e.preventDefault();
+            const filterType = e.target.dataset.filter;
+            applyFilter(filterType);
+        }
+    });
+
+    function applyFilter(type) {
+        const rows = tableBody.querySelectorAll("tr");
+        const today = new Date();
+
+        rows.forEach(row => {
+            const purchases = parseInt(row.querySelector(".customer-purchases")?.textContent.trim()) || 0;
+            const dateStr = row.querySelector(".customer-last-purchase")?.textContent.trim();
+            const lastPurchase = dateStr && dateStr !== "N/A" ? new Date(dateStr) : null;
+
+            let show = true;
+
+            if (type === "recent_orders" && lastPurchase) {
+                // last 30 days
+                const diffDays = Math.floor((today - lastPurchase) / (1000 * 60 * 60 * 24));
+                show = diffDays <= 30;
+            }
+
+            if (type === "items_supplied") {
+                // purchases >= 5
+                show = purchases >= 5;
+            }
+
+            if (type === "clear") {
+                show = true;
+            }
+
+            row.style.display = show ? "" : "none";
+        });
+    }
+});
+document.addEventListener("DOMContentLoaded", function () {
+    const bell = document.getElementById("notificationBell");
+    const dropdown = document.getElementById("notificationDropdown");
+    const markAllReadBtn = document.getElementById("markAllRead");
+
+    // Toggle dropdown
+    bell.addEventListener("click", function (e) {
+        e.stopPropagation();
+        dropdown.style.display = dropdown.style.display === "block" ? "none" : "block";
+    });
+
+    // Mark all notifications as read
+    if (markAllReadBtn) {
+        markAllReadBtn.addEventListener("click", function(e) {
+            e.preventDefault();
+            fetch("{{ route('superadmin.accounts.notifications.markRead') }}", {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    'Accept': 'application/json',
+                }
+            })
+            .then(res => res.json())
+            .then(data => {
+                if(data.success) {
+                    // Remove badge
+                    const badge = bell.querySelector(".notification-badge");
+                    if(badge) badge.remove();
+
+                    // Remove bold from unread notifications
+                    document.querySelectorAll('#notificationItems .fw-bold')
+                            .forEach(el => el.classList.remove('fw-bold'));
+
+                    // Remove mark all button
+                    markAllReadBtn.remove();
+                }
+            });
+        });
+    }
+
+    // Close dropdown if clicked outside
+    document.addEventListener("click", function(e) {
+        if (!bell.contains(e.target) && !dropdown.contains(e.target)) {
+            dropdown.style.display = "none";
+        }
+    });
 });
 </script>
 </body>

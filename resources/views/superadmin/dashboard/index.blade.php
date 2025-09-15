@@ -6,6 +6,10 @@
     <title>Luxury Gems - Super Admin Dashboard</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+
    <style>
     :root {
         --sidebar-width: 240px;
@@ -415,6 +419,22 @@
             height: 35px;
             margin-left: 10px;
         }
+         /* Hover effect for each notification item */
+    .notification-item:hover {
+        background: #3b3b3b;
+    }
+
+    /* Scrollbar styling */
+    #notificationDropdown::-webkit-scrollbar {
+        width: 6px;
+    }
+    #notificationDropdown::-webkit-scrollbar-thumb {
+        background-color: #ffc107;
+        border-radius: 3px;
+    }
+    #notificationDropdown::-webkit-scrollbar-track {
+        background: #1c1c1c;
+    }
     }
 </style>
 
@@ -439,16 +459,25 @@
         </div>
 
         <div class="sidebar-menu px-2">
-            <ul class="nav flex-column">
-                <li class="nav-item"><a class="nav-link active" href="#"><i class="bi bi-house"></i><span>Dashboard</span></a></li>
-                <li class="nav-item"><a class="nav-link" href="http://127.0.0.1:8000/superadmin/accounts"><i class="bi bi-person"></i><span>Accounts</span></a></li>
-                <li class="nav-item"><a class="nav-link" href="http://127.0.0.1:8000/superadmin/inventory"><i class="bi bi-box"></i><span>Inventory</span></a></li>
-                <li class="nav-item"><a class="nav-link" href="http://127.0.0.1:8000/superadmin/sales"><i class="bi bi-cart"></i><span>Sales</span></a></li>
-                <li class="nav-item"><a class="nav-link" href="http://127.0.0.1:8000/superadmin/products"><i class="bi bi-bag-plus me-2"></i><span>Products</span></a></li>
-                <li class="nav-item"><a class="nav-link" href="http://127.0.0.1:8000/superadmin/users"><i class="bi bi-people me-2"></i><span>User Management</span></a></li>
-                <li class="nav-item"><a class="nav-link" href="http://127.0.0.1:8000/superadmin/analytics"><i class="bi bi-bar-chart-line me-2"></i><span>Analytics</span></a></li>
-                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-gear me-2"></i><span>Settings</span></a></li>
-            </ul>
+             <ul class="nav flex-column">
+    <li class="nav-item"><a class="nav-link {{ request()->routeIs('superadmin.dashboard') ? 'active' : '' }}" href="{{ route('superadmin.dashboard') }}">
+    <i class="bi bi-house"></i><span>Dashboard</span></a></li>
+    <li class="nav-item"><a class="nav-link {{ request()->routeIs('superadmin.accounts*') ? 'active' : '' }}"    href="{{ route('superadmin.accounts') }}">
+    <i class="bi bi-person"></i><span>Accounts</span></a></li>
+    <li class="nav-item"> <a class="nav-link {{ request()->routeIs('superadmin.inventory*') ? 'active' : '' }}"    href="{{ route('superadmin.inventory.index') }}">
+    <i class="bi bi-box"></i><span>Inventory</span></a></li>
+    <li class="nav-item"> <a class="nav-link {{ request()->routeIs('superadmin.sales*') ? 'active' : '' }}"     href="{{ route('superadmin.sales') }}">
+    <i class="bi bi-cart"></i><span>Sales</span></a></li>
+    <li class="nav-item"><a class="nav-link {{ request()->routeIs('superadmin.products*') ? 'active' : '' }}" href="{{ route('superadmin.products.index') }}">
+    <i class="bi bi-bag-plus me-2"></i><span>Products</span></a></li>
+    <li class="nav-item"><a class="nav-link {{ request()->routeIs('superadmin.users*') ? 'active' : '' }}"  href="{{ route('superadmin.users.index') }}">
+    <i class="bi bi-people me-2"></i><span>User Management</span> </a></li>
+    <li class="nav-item"><a class="nav-link {{ request()->routeIs('superadmin.analytics*') ? 'active' : '' }}" href="{{ route('superadmin.analytics') }}">
+    <i class="bi bi-bar-chart-line me-2"></i><span>Analytics</span></a></li>
+    <li class="nav-item"><a class="nav-link {{ request()->routeIs('superadmin.settings*') ? 'active' : '' }}" href="{{ route('superadmin.settings.index') }}">
+    <i class="bi bi-gear me-2"></i><span>Settings</span></a></li>
+</ul>
+      
         </div>
     </div>
     <div class="px-0 mb-0.5 mt-auto">
@@ -480,36 +509,88 @@
     <div class="d-flex align-items-center ms-auto gap-2 gap-lg-3">
         <!-- Search Box -->
          <form class="d-flex w-100 w-md-auto d-mobile-none">
-            <input type="text" class="form-control form-control-sm text-white border-0" 
-                   value="Search" 
-                   style="min-width: 150px; background-color: #070c17ff;">
+           <!-- Desktop search -->
+<input type="text" id="desktopSearch" class="form-control form-control-sm text-white border-0" 
+       placeholder="Search..." style="min-width: 150px; background-color: #070c17ff;">
         </form>
 
-        <!-- Notification Icon -->
-        <div class="topbar-icon position-relative" style="background: none;">
-            <i class="bi bi-bell fs-5 text-white"></i>
-            <span class="notification-badge d-inline-block rounded-circle" 
-                  style="width: 10px; height: 10px; background-color: #ffc107; position: absolute; top: 0; right: 0;"></span>
-        </div>
+    <!-- Notification Icon -->
+<div class="topbar-icon position-relative" style="background: none; cursor:pointer;" id="notificationIcon">
+    <i class="bi bi-bell fs-5 text-white"></i>
+    @if($unreadCount > 0)
+        <span class="notification-badge d-inline-block rounded-circle text-dark fw-bold" 
+              style="min-width: 18px; height: 18px; background-color: #ffc107; position: absolute; 
+                     top: -5px; right: -5px; font-size: 12px; line-height: 18px; text-align:center;">
+            {{ $unreadCount }}
+        </span>
+    @endif
+</div>
+
+<!-- Notification Dropdown -->
+<div id="notificationDropdown"
+     class="shadow-lg"
+     style="display:none; position:absolute; top:40px; right:0; background:#1c1c1c; color:#fff; width:280px;
+            z-index:1000; border-radius:10px; max-height:350px; overflow-y:auto; font-family:Arial, sans-serif;">
+
+    <div class="p-3 border-bottom" style="border-color:#333; font-weight:600; font-size:16px;">
+        Notifications
+    </div>
+
+    <div id="notificationList">
+        @forelse($notifications as $notification)
+            <div class="px-3 py-2 mb-1 rounded notification-item" 
+                 style="background:#2a2a2a; transition: background 0.3s; cursor:pointer;">
+                {{ $notification->message }}
+                <span class="text-muted d-block" style="font-size:12px; margin-top:3px;">
+                    {{ $notification->created_at->diffForHumans() }}
+                </span>
+            </div>
+        @empty
+            <div class="px-3 py-2 text-center text-muted" style="font-size:14px;">
+                No notifications found.
+            </div>
+        @endforelse
+    </div>
+
+    <div class="text-center p-2 border-top" style="border-color:#333;">
+        <a href="javascript:void(0);" id="readMoreBtn" 
+           class="text-warning fw-semibold" 
+           style="text-decoration:none; display:inline-block; padding:6px 12px; border:1px solid #ffc107; 
+                  border-radius:5px; transition: all 0.3s;">
+            Read More
+        </a>
+    </div>
+
+
+    </div>
+</div>
 
         <!-- User Dropdown -->
-        <div class="dropdown">
-            <a href="#" class="d-flex align-items-center text-white text-decoration-none dropdown-toggle" id="dropdownUser" data-bs-toggle="dropdown" aria-expanded="false">
-                <div class="d-flex justify-content-center align-items-center rounded-circle" 
-                     style="width:35px; height:35px; background-color:#070c17ff; color: #ffc107; margin-right:8px;">
-                    <i class="bi bi-person-fill" style="font-size:20px;"></i>
-                </div>
-                <div class="d-flex flex-column">
-                    <span class="d-none d-md-inline">Yashy Silva</span>
-                    <small class="text-warning" style="font-size:0.75rem;">superadmin</small>
-                </div>
-            </a>
-            <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end" aria-labelledby="dropdownUser">
-                
-                <li><a class="dropdown-item" href="#"><i class="bi bi-gear me-2"></i>Settings</a></li>
+<div class="dropdown d-mobile-none">
+    <a href="#" class="d-flex align-items-center text-white text-decoration-none dropdown-toggle" id="dropdownUser" data-bs-toggle="dropdown" aria-expanded="false">
+        <div class="d-flex justify-content-center align-items-center rounded-circle" 
+             style="width:35px; height:35px; background-color:#070c17ff; color: #ffc107; margin-right:8px;">
+            <i class="bi bi-person-fill" style="font-size:20px;"></i>
+        </div>
+        <div class="d-flex flex-column">
+            <span class="d-none d-md-inline">{{ Auth::user()->name ?? 'User' }}</span>
+            <small class="text-warning" style="font-size:0.75rem;">{{ Auth::user()->role ?? 'role' }}</small>
+        </div>
+    </a>
+    <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end" aria-labelledby="dropdownUser">
+         <li><a class="dropdown-item" href="{{ route('superadmin.settings.index') }}"><i class="bi bi-gear me-2"></i>Settings</a></li>
                 <li><hr class="dropdown-divider"></li>
-                <li><a class="dropdown-item" href="#"><i class="bi bi-box-arrow-right me-2"></i>Sign out</a></li>
-            </ul>
+        <li>
+            <a class="dropdown-item" href="{{ route('logout') }}"
+               onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+                <i class="bi bi-box-arrow-right me-2"></i>Sign out
+            </a>
+        </li>
+    </ul>
+    
+    <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
+        @csrf
+    </form>
         </div>
     </div>
 </div>
@@ -528,7 +609,7 @@
                         </div>
                         <div>
                             <div class="stat-label">Today's estimated customer</div>
-                            <div class="stat-value">32</div>
+                            <div class="stat-value">{{ $todayCustomers }}</div>
                         </div>
                     </div>
                 </div>
@@ -544,7 +625,8 @@
                         </div>
                         <div>
                             <div class="stat-label">Inventory Items</div>
-                            <div class="stat-value">3291</div>
+                            <div class="stat-value">{{ $totalInventoryItems }}</div>
+
                         </div>
                     </div>
                 </div>
@@ -559,7 +641,7 @@
                         </div>
                         <div>
                             <div class="stat-label">Annual Revenue</div>
-                            <div class="stat-value" id="monthlySales">$2.4M</div>
+                            <div class="stat-value">${{ number_format($annualRevenue, 2) }}</div>
                         </div>
                     </div>
                 </div>
@@ -574,143 +656,167 @@
                         </div>
                         <div>
                             <div class="stat-label">Growth</div>
-                            <div class="stat-value">+18.2%</div>
+                      <h4 class="mb-0" style="color: white;">{{ number_format($avgGrowth, 2) }}%</h4>
+
                         </div>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- Revenue & Alerts -->
-        <div class="revenue-alerts-container">
-            <!-- Revenue Chart -->
-            <div class="card card-dark revenue-chart-container p-3">
-                <!-- Heading + Buttons inline -->
-                <div class="d-flex align-items-center justify-content-between mb-3">
-                    <h6 style="color: #fff; margin: 0;">Revenue Overview</h6>
-                    <div>
-                        <button class="time-btn active" data-period="monthly">Monthly</button>
-                        <button class="time-btn" data-period="quarterly">Quarterly</button>
-                        <button class="time-btn" data-period="yearly">Yearly</button>
-                    </div>
-                </div>
-
-                <canvas id="revenueChart" height="200"></canvas>
-            </div>
-
-            <!-- System Alerts -->
-            <div class="card card-dark alerts-container p-3">
-                <h6 style="color: #fff;">System Alerts</h6>
-                <!-- System Alerts -->
-                <ul class="list-unstyled mt-2" id="alertsList">
-                    <li class="mb-2 p-2 d-flex align-items-center" 
-                        style="border-left: 5px solid #064e3b; background-color: rgba(6,78,59,0.1); border-radius:5px;">
-                        <div class="me-2 d-flex align-items-center justify-content-center rounded-circle" 
-                            style="width:20px; height:20px; background-color:#064e3b; color:#fff; font-size:12px;">
-                            <i class="bi bi-info-lg"></i>
-                        </div>
-                        <span class="text-white">Database backup completed successfully</span>
-                    </li>
-
-                    <li class="mb-2 p-2 d-flex align-items-center" 
-                        style="border-left: 5px solid #1e3a8a; background-color: rgba(30,58,138,0.1); border-radius:5px;">
-                        <div class="me-2 d-flex align-items-center justify-content-center rounded-circle" 
-                            style="width:20px; height:20px; background-color:#1e3a8a; color:#fff; font-size:12px;">
-                            <i class="bi bi-info-lg"></i>
-                        </div>
-                        <span class="text-white">New admin account created for Sarah Johnson</span>
-                    </li>
-
-                    <li class="mb-2 p-2 d-flex align-items-center" 
-                        style="border-left: 5px solid #7f1d1d; background-color: rgba(127,29,29,0.1); border-radius:5px;">
-                        <div class="me-2 d-flex align-items-center justify-content-center rounded-circle" 
-                            style="width:20px; height:20px; background-color:#7f1d1d; color:#fff; font-size:12px;">
-                            <i class="bi bi-info-lg"></i>
-                        </div>
-                        <span class="text-white">Chicago store inventory sync failed</span>
-                    </li>
-
-                    <li class="mb-2 p-2 d-flex align-items-center" 
-                        style="border-left: 5px solid #78350f; background-color: rgba(120,53,15,0.1); border-radius:5px;">
-                        <div class="me-2 d-flex align-items-center justify-content-center rounded-circle" 
-                            style="width:20px; height:20px; background-color:#78350f; color:#fff; font-size:12px;">
-                            <i class="bi bi-info-lg"></i>
-                        </div>
-                        <span class="text-white">System update available (v2.4.1)</span>
-                    </li>
-                </ul>
-
-                <div class="text-center mt-3">
-                    <a href="#" class="text-warning fw-semibold" style="text-decoration: none;">
-                        View All Alerts
-                    </a>
-                </div>
+       <div class="revenue-alerts-container">
+    <div class="card card-dark revenue-chart-container p-3">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+            <h6 style="color: #fff; margin: 0;">Revenue Overview</h6>
+            <div>
+                <button class="time-btn active" data-period="monthly">Monthly</button>
+                <button class="time-btn" data-period="quarterly">Quarterly</button>
+                <button class="time-btn" data-period="yearly">Yearly</button>
             </div>
         </div>
+        <canvas id="revenueChart" height="200"></canvas>
+    </div>
+<!-- System Alerts -->
+<div class="card card-dark alerts-container p-3">
+    <h6 style="color: #fff;">System Alerts</h6>
+
+    <ul class="list-unstyled mt-2" id="alertsList">
+        @php
+            $colors = ['#dc3545', '#0d6efd', '#ffc107', '#198754']; // red, blue, yellow, green
+        @endphp
+
+        @forelse($notifications as $key => $notification)
+            @php
+                $color = $colors[$key % count($colors)];
+            @endphp
+            <li class="mb-2 p-2 d-flex align-items-center {{ $key >= 3 ? 'd-none extra-alert' : '' }}"
+                style="border-left: 5px solid {{ $color }};
+                       background-color: {{ $color }}33;
+                       border-radius:5px;">
+                <div class="me-2 d-flex align-items-center justify-content-center rounded-circle"
+                    style="width:20px; height:20px; background-color: {{ $color }};
+                           color:#fff; font-size:12px;">
+                    <i class="bi bi-info-lg"></i>
+                </div>
+                <span class="text-white">{{ $notification->message }}</span>
+            </li>
+        @empty
+            <li class="text-white">No system alerts at the moment.</li>
+        @endforelse
+    </ul>
+
+    <div class="text-center mt-3">
+        @if($notifications->count() > 3)
+            <a href="javascript:void(0)" id="viewAllAlerts" class="text-warning fw-semibold" style="text-decoration: none;">
+                View All Alerts
+            </a>
+            <a href="javascript:void(0)" id="hideAlerts" class="text-danger fw-semibold d-none" style="text-decoration: none;">
+                Hide Alerts
+            </a>
+        @endif
+    </div>
+</div>
+
+</div>
 
         <!-- Store Performance -->
         <div class="card card-dark mt-3 p-3">
             <!-- Heading + Line -->
             <div class="d-flex justify-content-between align-items-center pb-2 mb-2 border-bottom border-secondary">
                 <h6 class="text-white m-0">Store Performance</h6>
-                <a href="#" class="text-warning fw-semibold" style="text-decoration: none;">
-                    Generate Report
-                </a>
+       <div class="d-flex align-items-center gap-2">
+    <!-- Plus Button -->
+ <!-- Plus Button linking to dashboard -->
+<button type="button" class="btn btn-warning btn-sm" onclick="window.location.href='http://127.0.0.1:8000/superadmin/store/dashboard'">
+    +
+</button>
+
+
+    <!-- Generate Report Link -->
+    <a href="javascript:void(0)" onclick="generateReportJS()" class="text-warning fw-semibold" style="text-decoration: none;">
+        Generate Report
+    </a>
+</div>
+
+
             </div>
             <!-- Table -->
             <div class="table-responsive">
-                <table class="table mb-0 custom-table" style="background-color:#000;">
-                    <thead class="custom-thead">
-                        <tr>
-                            <th>Store Location</th>
-                            <th>Monthly Revenue</th>
-                            <th>Growth</th>
-                            <th>Status</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td class="text-white"><i class="bi bi-house-fill text-primary me-1"></i>New York Flagship</td>
-                            <td class="monthly-revenue">$342,500</td>
-                            <td class="growth-positive">+12.5%</td>
-                            <td><span class="status-on-target">On Target</span></td>
-                            <td><span class="text-warning">View</span> <span class="text-primary">Report</span></td>
-                        </tr>
+                       <table class="table table-dark table-hover">
+                        <thead>
+                           <tr>
+    <th style="color: #333;"> Store Location</th>
+    <th style="color: #333;"> Monthly Revenue</th>
+    <th style="color: #333;"> Growth</th>
+    <th style="color: #333;"> Status</th>
+    <th style="color: #333;"> Action</th>
+</tr>
 
-                        <tr>
-                            <td class="text-white"><i class="bi bi-house-fill text-primary me-1"></i>Los Angeles</td>
-                            <td class="monthly-revenue">$287,300</td>
-                            <td class="growth-positive">+8.3%</td>
-                            <td><span class="status-on-target">On Target</span></td>
-                            <td><span class="text-warning">View</span>  <span class="text-primary">Report</span></td>
-                        </tr>
+                            </tr>
+                        </thead>
+                        <tbody id="storePerformanceTable">
+                            @foreach($stores as $store)
+<td class="text-white">
+    @if(strtolower($store->name) == 'online store')
+        <i class="bi bi-globe text-purple me-1"></i>
+    @else
+        <i class="bi bi-house-fill text-primary me-1"></i>
+    @endif
+    {{ $store->name }}
+</td>
 
-                        <tr>
-                            <td class="text-white"><i class="bi bi-house-fill text-primary me-1"></i>Chicago</td>
-                            <td class="monthly-revenue">$198,750</td>
-                            <td class="growth-positive">+5.1%</td>
-                            <td><span class="status-on-target">On Target</span></td>
-                            <td><span class="text-warning">View</span>  <span class="text-primary">Report</span></td>
-                        </tr>
 
-                        <tr>
-                            <td class="text-white"><i class="bi bi-house-fill text-primary me-1"></i>Miami</td>
-                            <td class="monthly-revenue">$245,200</td>
-                            <td class="growth-negative">-2.4%</td>
-                            <td><span class="status-below-target">Below Target</span></td>
-                            <td><span class="text-warning">View</span>  <span class="text-primary">Report</span></td>
-                        </tr>
+   <td style="color: #333;">
+    ${{ number_format($store->monthly_revenue, 2) }}
+</td>
 
-                        <tr>
-                            <td class="text-white"><i class="bi bi-globe text-purple me-1"></i>Online Store</td>
-                            <td class="monthly-revenue">$521,400</td>
-                            <td class="growth-positive">+24.7%</td>
-                            <td><span class="status-on-target">On Target</span></td>
-                            <td><span class="text-warning">View</span>  <span class="text-primary">Report</span></td>
-                        </tr>
-                    </tbody>
-                </table>
+    <td>
+        <span class="growth-indicator {{ $store->growth >= 0 ? 'text-success' : 'text-danger' }}">
+            @if($store->growth >= 0)
+                <i class="fas fa-arrow-up"></i>
+            @else
+                <i class="fas fa-arrow-down"></i>
+            @endif
+            {{ $store->growth >= 0 ? '+' : '' }}{{ $store->growth }}%
+        </span>
+    </td>
+  <td>
+    @if($store->status == 'On Target')
+        <span class="px-2 py-1 rounded-pill" style="background: rgba(25, 135, 84, 0.15); color: #198754;">
+            {{ $store->status }}
+        </span>
+    @else
+        <span class="px-2 py-1 rounded-pill" style="background: rgba(220, 53, 69, 0.15); color: #dc3545;">
+            {{ $store->status }}
+        </span>
+    @endif
+</td>
+
+ <td>
+    <button class="btn btn-link text-warning p-0 me-2" onclick="viewStore(1)">View</button>
+    <button class="btn btn-link text-primary p-0" onclick="generateReport(1)">Report</button>
+</td>
+
+<!-- Modal -->
+<div class="modal fade" id="viewModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content bg-dark text-white">
+      <div class="modal-header">
+        <h5 class="modal-title">Store Details</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="storeDetails">
+        <!-- Store data will load here -->
+      </div>
+    </div>
+  </div>
+</div>
+</tr>
+
+                            @endforeach
+                        </tbody>
+                    </table>
+
             </div>
         </div>
 
@@ -796,92 +902,113 @@
             <!-- Table -->
             <div class="table-responsive mt-3">
                 <table class="table align-middle text-white mb-0" style="border-bottom: none;">
-                    <thead>
-                        <tr>
-                            <th>User</th>
-                            <th>Role</th>
-                            <th>Store</th>
-                            <th>Last Active</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <!-- Row 1 -->
-                        <tr>
-                            <td>
-                                <div class="admin-info d-flex align-items-center">
-                                    <!-- Purple avatar -->
-                                    <div class="admin-avatar me-2" style="width:40px; height:40px; background:#6f42c1; color:#fff; display:flex; align-items:center; justify-content:center; border-radius:50%;">JD</div>
-                                    <div>
-                                        <div class="admin-name text-white">John Doe</div>
-                                        <small class="text-secondary">john@luxurygems.com</small>
-                                    </div>
-                                </div>
-                            </td>
-                            <td>Admin</td>
-                            <td>New York Flagship</td>
-                            <td>2 hours ago</td>
-                            <td>
-                                <button class="btn btn-sm" style="color:#0d6efd; background:none; border:none;">Edit</button>
-                                <button class="btn btn-sm" style="color:#dc3545; background:none; border:none;">Delete</button>
-                            </td>
-                        </tr>
+                   <table class="table table-dark table-sm">
+  <thead>
+    <tr>
+      <th>Name</th>
+      <th>Role</th>
+      <th>Store</th>
+      <th>Last Active</th>
+       <th>Actions</th>
+    </tr>
+  </thead>
 
-                        <!-- Row 2 -->
-                        <tr>
-                            <td>
-                                <div class="admin-info d-flex align-items-center">
-                                    <div class="admin-avatar me-2" style="width:40px; height:40px; background:green; color:#fff; display:flex; align-items:center; justify-content:center; border-radius:50%;">AS</div>
-                                    <div>
-                                        <div class="admin-name text-white">Amanda Smith</div>
-                                        <small class="text-secondary">amanda@luxurygems.com</small>
-                                    </div>
-                                </div>
-                            </td>
-                            <td>Admin</td>
-                            <td>Los Angeles</td>
-                            <td>1 day ago</td>
-                            <td>
-                                <button class="btn btn-sm" style="color:#0d6efd; background:none; border:none;">Edit</button>
-                                <button class="btn btn-sm" style="color:#dc3545; background:none; border:none;">Delete</button>
-                            </td>
-                        </tr>
+                 <tbody>
+@php
+    $colors = ['#6f42c1', '#198754', '#0d6efd', '#fd7e14']; // Purple, Green, Blue, Orange
+@endphp
 
-                        <!-- Row 3 -->
-                        <tr>
-                            <td>
-                                <div class="admin-info d-flex align-items-center">
-                                    <div class="admin-avatar me-2" style="width:40px; height:40px; background:blue; color:#fff; display:flex; align-items:center; justify-content:center; border-radius:50%;">RW</div>
-                                    <div>
-                                        <div class="admin-name text-white">Robert Wilson</div>
-                                        <small class="text-secondary">robert@luxurygems.com</small>
-                                    </div>
-                                </div>
-                            </td>
-                            <td>Super Admin</td>
-                            <td>All Locations</td>
-                            <td>Just now</td>
-                            <td>
-                                <button class="btn btn-sm" style="color:#0d6efd; background:none; border:none;">Edit</button>
-                                <button class="btn btn-sm" style="color:#dc3545; background:none; border:none;">Delete</button>
-                            </td>
-                        </tr>
-                    </tbody>
+@foreach($admins as $index => $admin)
+<tr>
+    <td>
+        <div class="admin-info d-flex align-items-center">
+            <div class="admin-avatar me-2" 
+                 style="width:40px; height:40px; display:flex; align-items:center; justify-content:center; border-radius:50%; 
+                        color:#fff; background-color: {{ $colors[$index % count($colors)] }};">
+                {{ strtoupper(substr($admin->name,0,1)) }}{{ strtoupper(substr(explode(' ', $admin->name)[1] ?? '',0,1)) }}
+            </div>
+            <div>
+                <div class="admin-name text-white">{{ $admin->name }}</div>
+                <small class="text-secondary">{{ $admin->email }}</small>
+            </div>
+        </div>
+    </td>
+    <td>{{ ucfirst($admin->role) }}</td>
+    <td>{{ $admin->store ?? 'N/A' }}</td>
+    <td>{{ $admin->updated_at->diffForHumans() }}</td>
+     <td>
+                    <button class="btn btn-sm text-primary editBtn" 
+                            data-id="{{ $admin->id }}" 
+                            data-name="{{ $admin->name }}"
+                            data-email="{{ $admin->email }}"
+                            data-role="{{ $admin->role }}"
+                            data-store="{{ $admin->store }}"
+                            style="background:none; border:none;">Edit</button>
+                    <button class="btn btn-sm text-danger deleteBtn" data-id="{{ $admin->id }}" style="background:none; border:none;">Delete</button>
+                </td>
+</tr>
+@endforeach
+</tbody>
+
+
                 </table>
             </div>
+<!-- Edit Modal -->
+<div class="modal fade" id="editAdminModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content" style="background-color: #151c29; color: #fff;">
+      <div class="modal-header">
+        <h5 class="modal-title">Edit Admin</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="editAdminId">
+        <input type="text" id="editAdminName" class="form-control mb-2" placeholder="Name">
+        <input type="email" id="editAdminEmail" class="form-control mb-2" placeholder="Email">
+        <select id="editAdminRole" class="form-control mb-2">
+            <option value="Admin">Admin</option>
+            <option value="Super Admin">Super Admin</option>
+        </select>
+        <input type="text" id="editAdminStore" class="form-control mb-2" placeholder="Store">
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="updateAdminBtn" class="btn btn-primary">Update</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 
             <!-- Footer -->
             <div class="d-flex justify-content-between align-items-center flex-wrap mt-3">
-                <div class="footer-text" style="color: #333;">Showing 3 of 3 admins</div>
-                <nav>
-                    <ul class="pagination mb-0">
-                        <li class="page-item active"><a class="page-link" href="#">Previous</a></li>
-                        <li class="page-item active"><a class="page-link" href="#">1</a></li>
-                        <li class="page-item"><a class="page-link" href="#">2</a></li>
-                        <li class="page-item"><a class="page-link" href="#">Next</a></li>
-                    </ul>
-                </nav>
-            </div>
+    <div class="footer-text" style="color: #333;">
+        Showing {{ $admins->lastItem() }} of {{ $admins->total() }} admins
+    </div>
+    <ul class="pagination">
+    {{-- Previous Page Link --}}
+    @if ($admins->onFirstPage())
+        <li class="page-item disabled"><span class="page-link">&laquo; Previous</span></li>
+    @else
+        <li class="page-item"><a class="page-link" href="{{ $admins->previousPageUrl() }}" rel="prev">&laquo; Previous</a></li>
+    @endif
+
+    {{-- Page Number Links --}}
+    @for ($i = $start; $i <= $end; $i++)
+        <li class="page-item {{ $admins->currentPage() == $i ? 'active' : '' }}">
+            <a class="page-link" href="{{ $admins->url($i) }}">{{ $i }}</a>
+        </li>
+    @endfor
+
+    {{-- Next Page Link --}}
+    @if ($admins->hasMorePages())
+        <li class="page-item"><a class="page-link" href="{{ $admins->nextPageUrl() }}" rel="next">Next &raquo;</a></li>
+    @else
+        <li class="page-item disabled"><span class="page-link">Next &raquo;</span></li>
+    @endif
+</ul>
+
+</div>
+
         </div>
         
     </div>
@@ -889,6 +1016,10 @@
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.29/jspdf.plugin.autotable.min.js"></script>
+
 
 <script>
      // Mobile sidebar toggle functionality
@@ -916,36 +1047,35 @@
         });
     });
 
-    const ctx = document.getElementById('revenueChart').getContext('2d');
+    //REVENUE
 
-    const chartData = {
-        monthly: { labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May'], values: [1200, 1500, 1100, 1800, 2000] },
-        quarterly: { labels: ['Q1', 'Q2', 'Q3', 'Q4'], values: [3800, 4500, 4000, 5200] },
-        yearly: { labels: ['2021', '2022', '2023', '2024'], values: [15000, 18000, 20000, 22000] }
-    };
+ const ctx = document.getElementById('revenueChart').getContext('2d');
 
-    let currentPeriod = 'monthly';
+let revenueChart = new Chart(ctx, {
+    type: 'bar',
+    data: { labels: [], datasets: [{ label: 'Revenue ($)', data: [], backgroundColor: 'rgba(107,41,109,0.8)' }] },
+    options: { responsive: true, plugins:{ legend:{display:false} }, scales:{ y:{ beginAtZero:true } } }
+});
 
-    const revenueChart = new Chart(ctx, {
-        type: 'bar',
-        data: {
-            labels: chartData[currentPeriod].labels,
-            datasets: [{
-                label: 'Revenue ($)',
-                data: chartData[currentPeriod].values,
-                backgroundColor: 'rgba(107, 41, 109, 0.8)',
-                borderColor: 'rgba(107, 41, 109, 0.8)',
-                borderWidth: 1,
-                borderRadius: 6,
-                hoverBackgroundColor: 'rgba(107, 41, 109, 0.8)'
-            }]
-        },
-        options: {
-            responsive: true,
-            plugins: { legend: { display: false }, tooltip: { enabled: true } },
-            scales: { y: { beginAtZero: true } }
-        }
+// Function to load chart data
+function loadChart(period) {
+    $.get("{{ route('superadmin.dashboard.revenue') }}", { period: period }, function(res){
+        revenueChart.data.labels = res.labels;
+        revenueChart.data.datasets[0].data = res.values;
+        revenueChart.update();
     });
+}
+
+// Initial load
+loadChart('monthly');
+
+// Toggle buttons
+$('.time-btn').click(function(){
+    $('.time-btn').removeClass('active');
+    $(this).addClass('active');
+    const period = $(this).data('period');
+    loadChart(period);
+});
 
    document.querySelectorAll('.time-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -975,7 +1105,486 @@
     const tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
         return new bootstrap.Tooltip(tooltipTriggerEl);
     });
-</script>
+    
+    document.getElementById('saveAdminBtn').addEventListener('click', function () {
+    let formData = new FormData();
+    formData.append('name', document.getElementById('adminName').value);
+    formData.append('email', document.getElementById('adminEmail').value);
+    formData.append('role', document.getElementById('adminRole').value);
+    formData.append('store', document.getElementById('adminStore').value);
+    formData.append('_token', '{{ csrf_token() }}');
+
+    fetch("{{ route('superadmin.superadmin.storeAdmin') }}", {
+        method: "POST",
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if(data.success){
+            alert(data.message);
+            location.reload(); // refresh to show in table
+        } else {
+            alert("Something went wrong");
+        }
+    })
+    .catch(error => console.error("Error:", error));
+});
+
+document.addEventListener('DOMContentLoaded', function() {
+    const deleteButtons = document.querySelectorAll('.deleteBtn');
+
+    deleteButtons.forEach(btn => {
+        btn.addEventListener('click', function() {
+            const adminId = this.dataset.id;
+
+            if(confirm('Are you sure you want to delete this admin?')) {
+                fetch(`/superadmin/admin/${adminId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                        'Accept': 'application/json'
+                    }
+                })
+                .then(res => res.json().then(data => ({status: res.status, body: data})))
+                .then(({status, body}) => {
+                    if(status === 200 && body.success){
+                        alert(`Success: ${body.message}`);
+                        this.closest('tr').remove();
+                    } else {
+                        alert(`Error: ${body.message || 'Something went wrong!'}`);
+                    }
+                })
+                .catch(err => {
+                    console.error(err);
+                    alert('Error: Unable to delete admin.');
+                });
+            }
+        });
+    });
+});
+
+
+document.addEventListener('DOMContentLoaded', function() {
+
+    // 1️⃣ Open modal and populate fields
+    const editButtons = document.querySelectorAll('.editBtn');
+    editButtons.forEach(btn => {
+        btn.addEventListener('click', function() {
+            const id = this.dataset.id;
+            document.getElementById('editAdminId').value = id;
+            document.getElementById('editAdminName').value = this.dataset.name;
+            document.getElementById('editAdminEmail').value = this.dataset.email;
+            document.getElementById('editAdminRole').value = this.dataset.role;
+            document.getElementById('editAdminStore').value = this.dataset.store;
+
+            // Show modal
+            const modalEl = document.getElementById('editAdminModal');
+            new bootstrap.Modal(modalEl).show();
+        });
+    });
+
+    // 2️⃣ Update admin via fetch PUT request
+    const updateBtn = document.getElementById('updateAdminBtn');
+    updateBtn.addEventListener('click', function() {
+        const id = document.getElementById('editAdminId').value;
+        const data = {
+            name: document.getElementById('editAdminName').value,
+            email: document.getElementById('editAdminEmail').value,
+            role: document.getElementById('editAdminRole').value,
+            store: document.getElementById('editAdminStore').value,
+            _token: '{{ csrf_token() }}'
+        };
+
+        // Use Laravel route helper with placeholder
+        const url = "{{ route('superadmin.admins.update', ':id') }}".replace(':id', id);
+
+        fetch(url, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': data._token,
+                'Accept': 'application/json'
+            },
+            body: JSON.stringify(data)
+        })
+        .then(res => res.json().then(body => ({status: res.status, body})))
+        .then(({status, body}) => {
+            if(status === 200 && body.success){
+                alert(body.message);
+
+                // Update table row without reload
+                const row = document.getElementById(`adminRow${id}`);
+                if(row){
+                    row.querySelector('.adminName').textContent = body.admin.name;
+                    row.querySelector('.adminEmail').textContent = body.admin.email;
+                    row.querySelector('.adminRole').textContent = body.admin.role;
+                    row.querySelector('.adminStore').textContent = body.admin.store;
+                }
+
+                // Hide modal
+                bootstrap.Modal.getInstance(document.getElementById('editAdminModal')).hide();
+            } else {
+                let msg = body.message || 'Something went wrong!';
+                if(body.errors){
+                    msg = Object.values(body.errors).flat().join("\n");
+                }
+                alert(msg);
+            }
+        })
+        .catch(err => {
+            console.error(err);
+            alert('Error: Unable to update admin.');
+        });
+    });
+
+});
+//store
+
+
+function fetchStorePerformance() {
+    $.ajax({
+        url: "{{ route('superadmin.superadmin.store.fetch') }}",
+        method: "GET",
+        success: function(data) {
+            let table = '';
+            data.forEach(store => {
+                table += `
+                    <tr id="store-${store.id}">
+                        <td>${store.name}</td>
+                        <td>$${Number(store.monthly_revenue).toLocaleString()}</td>
+                        <td class="${store.growth >= 0 ? 'text-success' : 'text-danger'}">
+                            ${store.growth >= 0 ? '+' : ''}${store.growth}%
+                        </td>
+                        <td class="${store.status == 'On Target' ? 'text-success' : 'text-danger'}">
+                            ${store.status}
+                        </td>
+                        <td><a href="#" class="text-warning">View Report</a></td>
+                    </tr>
+                `;
+            });
+            $('#storePerformanceTable').html(table);
+        }
+    });
+}
+
+// Fetch every 10 seconds
+setInterval(fetchStorePerformance, 10000);
+
+
+//pdf
+ async function generateReportJS() {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF('l', 'pt', 'a4'); // Landscape, A4
+
+        // 🎨 Colors
+        const black = [0, 0, 0];
+        const yellow = [255, 193, 7]; // Bootstrap yellow
+        const gray = [230, 230, 230];
+
+        const pageWidth = doc.internal.pageSize.getWidth();
+        const pageHeight = doc.internal.pageSize.getHeight();
+
+        // 🟦 Full Background
+        doc.setFillColor(black[0], black[1], black[2]);
+        doc.rect(0, 0, pageWidth, pageHeight, "F");
+
+        // 🏷️ Header Bar
+        doc.setFillColor(yellow[0], yellow[1], yellow[2]);
+        doc.rect(0, 0, pageWidth, 70, "F");
+
+        // 📝 Title
+        doc.setTextColor(0, 0, 0);
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(22);
+        doc.text("🏪 Store Performance Report", 40, 45);
+
+        // 🕒 Date
+        const date = new Date().toLocaleString();
+        doc.setFontSize(10);
+        doc.setFont("helvetica", "normal");
+        doc.text(`Generated on: ${date}`, pageWidth - 160, 45);
+
+        // 📊 Table Section
+        doc.autoTable({
+            html: '#storePerformanceTable',
+            startY: 90,
+            theme: 'grid',
+            headStyles: { 
+                fillColor: yellow,
+                textColor: [0, 0, 0],
+                fontSize: 12,
+                fontStyle: 'bold',
+                halign: 'center'
+            },
+            bodyStyles: { 
+                fontSize: 10,
+                halign: 'center',
+                textColor: [255, 255, 255], // White text
+                fillColor: [20, 20, 20] // Dark row bg
+            },
+            alternateRowStyles: { fillColor: [40, 40, 40] },
+            margin: { left: 40, right: 40 }
+        });
+
+        // 📌 Summary Section
+        let finalY = doc.lastAutoTable.finalY + 30;
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(14);
+        doc.setTextColor(yellow[0], yellow[1], yellow[2]);
+        doc.text("📌 Summary", 40, finalY);
+
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(11);
+        doc.setTextColor(255, 255, 255);
+        doc.text("✔ Top performing stores are highlighted above.", 60, finalY + 20);
+        doc.text("✔ This report is auto-generated for management review.", 60, finalY + 40);
+        doc.text("✔ Data accuracy depends on the last sync time.", 60, finalY + 60);
+
+        // ⬛ Footer Bar
+        doc.setFillColor(yellow[0], yellow[1], yellow[2]);
+        doc.rect(0, pageHeight - 40, pageWidth, 40, "F");
+
+        doc.setFontSize(10);
+        doc.setTextColor(0, 0, 0);
+        doc.text("⚠ Confidential - Store Performance System", 40, pageHeight - 15);
+
+        // 💾 Save File
+        doc.save("store_performance_report.pdf");
+    }
+
+        // View Function
+    function viewStore(id) {
+        // Ajax call / Dummy data
+        let storeData = {
+            id: id,
+            name: "SuperMart",
+            status: "Active",
+            sales: "LKR 150,000"
+        };
+
+        document.getElementById("storeDetails").innerHTML = `
+            <p><b>ID:</b> ${storeData.id}</p>
+            <p><b>Name:</b> ${storeData.name}</p>
+            <p><b>Status:</b> ${storeData.status}</p>
+            <p><b>Sales:</b> ${storeData.sales}</p>
+        `;
+
+        // Show Modal
+        var myModal = new bootstrap.Modal(document.getElementById('viewModal'));
+        myModal.show();
+    }
+
+    // Report Function
+    async function generateReport(id) {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+
+        doc.setFontSize(18);
+        doc.text("Store Report", 20, 20);
+
+        // Dummy Data
+        doc.setFontSize(12);
+        doc.text("Store ID: " + id, 20, 40);
+        doc.text("Name: SuperMart", 20, 60);
+        doc.text("Status: Active", 20, 80);
+        doc.text("Sales: LKR 150,000", 20, 100);
+
+        doc.save("store_report_" + id + ".pdf");
+    }
+
+document.addEventListener('DOMContentLoaded', function() {
+    const icon = document.getElementById('notificationIcon');
+    const dropdown = document.getElementById('notificationDropdown');
+    let page = 1; // for “Read More” pagination
+
+    if(icon) {
+        icon.addEventListener('click', function(e) {
+            e.stopPropagation(); 
+            dropdown.style.display = dropdown.style.display === 'block' ? 'none' : 'block';
+
+            // Mark notifications as read
+            fetch('{{ route("superadmin.superadmin.notifications.markRead") }}', {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({})
+            })
+            .then(res => res.json())
+            .then(data => {
+                if(data.success) {
+                    const badge = icon.querySelector('.notification-badge');
+                    if(badge) badge.remove();
+                }
+            });
+        });
+
+        // Close dropdown if clicked outside
+        document.addEventListener('click', function() {
+            dropdown.style.display = 'none';
+        });
+
+        // 🔄 Auto refresh notifications every 20s
+        function refreshNotifications(reset = false) {
+            if(reset) page = 1; // reset pagination when auto-refresh
+            fetch('{{ route("superadmin.notifications.unreadCount") }}')
+                .then(res => res.json())
+                .then(data => {
+                    // update badge
+                    let badge = icon.querySelector('.notification-badge');
+                    if(data.unread > 0) {
+                        if(!badge) {
+                            badge = document.createElement('span');
+                            badge.className = 'notification-badge d-inline-block rounded-circle text-dark fw-bold';
+                            badge.style = "min-width:18px;height:18px;background-color:#ffc107;position:absolute;top:-5px;right:-5px;font-size:12px;line-height:18px;text-align:center;";
+                            icon.appendChild(badge);
+                        }
+                        badge.textContent = data.unread;
+                    } else if(badge) {
+                        badge.remove();
+                    }
+
+                    // update dropdown content
+                    const dropdown = document.getElementById('notificationDropdown');
+                    if(dropdown) {
+                        let html = '';
+                        data.latest.forEach(n => {
+                            html += `<div class="p-2 mb-1 border-bottom" style="border-color:#444;">${n.message}</div>`;
+                        });
+                        html += `
+                            <div class="text-center mt-2">
+                                <a href="javascript:void(0);" id="readMoreBtn" class="text-warning fw-semibold" style="text-decoration:none;">
+                                    Read More
+                                </a>
+                            </div>
+                        `;
+                        dropdown.innerHTML = html;
+
+                        // Add event listener for Read More
+                        const readMoreBtn = document.getElementById('readMoreBtn');
+                        if(readMoreBtn) {
+                            readMoreBtn.addEventListener('click', function() {
+                                page++;
+                                fetch(`/superadmin/notifications/load?page=${page}`)
+                                    .then(res => res.json())
+                                    .then(data => {
+                                        if(data.notifications.length > 0) {
+                                            data.notifications.forEach(n => {
+                                                const div = document.createElement('div');
+                                                div.className = "p-2 mb-1 border-bottom";
+                                                div.style.borderColor = "#444";
+                                                div.textContent = n.message;
+                                                dropdown.insertBefore(div, readMoreBtn.parentElement);
+                                            });
+                                        } else {
+                                            readMoreBtn.remove(); // no more notifications
+                                        }
+                                    });
+                            });
+                        }
+                    }
+                });
+        }
+
+        // refreshNotifications();
+        // setInterval(() => refreshNotifications(true), 20000);
+    }
+});
+
+
+//view report
+ // View Function
+    function viewStore(id) {
+        let storeData = {
+            id: id,
+            name: "SuperMart",
+            status: "Active",
+            sales: "LKR 150,000"
+        };
+
+        document.getElementById("storeDetails").innerHTML = `
+            <div class="p-3 rounded" style="background: rgba(241,196,15,0.1); border: 1px solid #f1c40f;">
+                <p><b>ID:</b> ${storeData.id}</p>
+                <p><b>Name:</b> ${storeData.name}</p>
+                <p><b>Status:</b> <span class="badge bg-warning text-dark">${storeData.status}</span></p>
+                <p><b>Sales:</b> ${storeData.sales}</p>
+            </div>
+        `;
+
+        var myModal = new bootstrap.Modal(document.getElementById('viewModal'));
+        myModal.show();
+    }
+
+    // Report Function
+    async function generateReport(id) {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF('p','pt','a4');
+
+        // Background
+        doc.setFillColor(0,0,0);
+        doc.rect(0,0,600,842,'F');
+
+        // Title
+        doc.setTextColor(241,196,15);
+        doc.setFontSize(22);
+        doc.text("📊 Store Performance Report", 40, 60);
+
+        // Dummy Data
+        doc.setFontSize(14);
+        doc.text("Store ID: " + id, 40, 120);
+        doc.text("Name: SuperMart", 40, 150);
+        doc.text("Status: Active", 40, 180);
+        doc.text("Sales: LKR 150,000", 40, 210);
+
+        doc.save("store_report_" + id + ".pdf");
+    }
+    //view 
+document.addEventListener('DOMContentLoaded', function() {
+    const viewAllBtn = document.getElementById('viewAllAlerts');
+    const hideBtn = document.getElementById('hideAlerts');
+    
+    if(viewAllBtn && hideBtn){
+        viewAllBtn.addEventListener('click', function() {
+            document.querySelectorAll('.extra-alert').forEach(el => el.classList.remove('d-none'));
+            this.classList.add('d-none'); // hide "View All Alerts"
+            hideBtn.classList.remove('d-none'); // show "Hide Alerts"
+        });
+
+        hideBtn.addEventListener('click', function() {
+            document.querySelectorAll('.extra-alert').forEach(el => el.classList.add('d-none'));
+            this.classList.add('d-none'); // hide "Hide Alerts"
+            viewAllBtn.classList.remove('d-none'); // show "View All Alerts"
+        });
+    }
+});
+    //search
+    function setupSearch(inputId, tableId) {
+    const searchInput = document.getElementById(inputId);
+    const table = document.getElementById(tableId);
+
+    searchInput.addEventListener('keyup', function() {
+        const filter = searchInput.value.toLowerCase();
+        const rows = table.getElementsByTagName('tr');
+
+        for (let i = 0; i < rows.length; i++) {
+            let rowText = rows[i].innerText.toLowerCase();
+            if (rowText.indexOf(filter) > -1) {
+                rows[i].style.display = "";
+            } else {
+                rows[i].style.display = "none";
+            }
+        }
+    });
+}
+
+// Initialize search for both tables
+setupSearch('desktopSearch', 'storePerformanceTable');
+setupSearch('mobileSearch', 'storePerformanceTable');  // If you want mobile search too
+
+
+
+
 </script>
 </body>
 </html>

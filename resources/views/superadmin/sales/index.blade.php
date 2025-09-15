@@ -292,6 +292,70 @@
             z-index: 998;
             box-shadow: 0 2px 5px rgba(0,0,0,0.2);
         }
+        
+
+/* Keep card size, reduce internal space */
+@media (max-width: 768px) {
+  .stat-card {
+    padding: 8px; /* slightly smaller padding */
+    margin: 6px 0;
+  }
+
+  .stat-card .card-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px; /* smaller gap between items */
+    padding: 4px 0; /* reduce internal padding */
+    text-align: center;
+  }
+
+  .stat-card .stat-icon {
+    width: 26px;
+    height: 26px;
+    font-size: 0.95rem;
+    margin-bottom: 1px; /* remove extra space below icon */
+  }
+
+  .stat-card .stat-value {
+    font-size: 1.05rem;
+    margin: 0; /* remove default margin */
+  }
+
+  .stat-card .stat-label {
+    font-size: 0.65rem;
+    margin: 0; /* remove default margin */
+  }
+}
+
+@media (max-width: 576px) {
+  .stat-card {
+    padding: 6px; /* smaller card padding */
+    margin: 4px 0;
+  }
+
+  .stat-card .card-body {
+    gap: 1px; /* minimal gap */
+    padding: 3px 0;
+  }
+
+  .stat-card .stat-icon {
+    width: 24px;
+    height: 24px;
+    font-size: 0.85rem;
+    margin-bottom: 1px;
+  }
+
+  .stat-card .stat-value {
+    font-size: 0.95rem;
+    margin: 0;
+  }
+
+  .stat-card .stat-label {
+    font-size: 0.6rem;
+    margin: 0;
+  }
+}
 
         .mobile-search input { width: 100% !important; }
 
@@ -407,56 +471,24 @@
         </div>
 
         <div class="sidebar-menu px-2">
-            <ul class="nav flex-column">
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('superadmin.dashboard') ? 'active' : '' }}" 
-                       href="{{ route('superadmin.dashboard') }}">
-                        <i class="bi bi-house"></i><span>Dashboard</span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('superadmin.accounts.*') ? 'active' : '' }}" 
-                       href="{{ route('superadmin.accounts') }}">
-                        <i class="bi bi-person"></i><span>Accounts</span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('superadmin.inventory.*') ? 'active' : '' }}" 
-                       href="{{ route('superadmin.inventory.index') }}">
-                        <i class="bi bi-box"></i><span>Inventory</span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('superadmin.sales') ? 'active' : '' }}" 
-                       href="{{ route('superadmin.sales') }}">
-                        <i class="bi bi-box"></i><span>Sales</span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('superadmin.products.*') ? 'active' : '' }}" 
-                       href="{{ route('superadmin.products.index') }}">
-                        <i class="bi bi-bag-plus"></i><span>Products</span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('superadmin.users.*') ? 'active' : '' }}" 
-                       href="{{ route('superadmin.users.index') }}">
-                        <i class="bi bi-people"></i><span>User Management</span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('superadmin.analytics.*') ? 'active' : '' }}" 
-                       href="{{ route('superadmin.analytics') }}">
-                        <i class="bi bi-bar-chart-line"></i><span>Analytics</span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('superadmin.settings.*') ? 'active' : '' }}" 
-                       href="{{ route('superadmin.settings.index') }}">
-                        <i class="bi bi-gear"></i><span>Settings</span>
-                    </a>
-                </li>
-            </ul>
+              <ul class="nav flex-column">
+    <li class="nav-item"><a class="nav-link {{ request()->routeIs('superadmin.dashboard') ? 'active' : '' }}" href="{{ route('superadmin.dashboard') }}">
+    <i class="bi bi-house"></i><span>Dashboard</span></a></li>
+    <li class="nav-item"><a class="nav-link {{ request()->routeIs('superadmin.accounts*') ? 'active' : '' }}"    href="{{ route('superadmin.accounts') }}">
+    <i class="bi bi-person"></i><span>Accounts</span></a></li>
+    <li class="nav-item"> <a class="nav-link {{ request()->routeIs('superadmin.inventory*') ? 'active' : '' }}"    href="{{ route('superadmin.inventory.index') }}">
+    <i class="bi bi-box"></i><span>Inventory</span></a></li>
+    <li class="nav-item"> <a class="nav-link {{ request()->routeIs('superadmin.sales*') ? 'active' : '' }}"     href="{{ route('superadmin.sales') }}">
+    <i class="bi bi-cart"></i><span>Sales</span></a></li>
+    <li class="nav-item"><a class="nav-link {{ request()->routeIs('superadmin.products*') ? 'active' : '' }}" href="{{ route('superadmin.products.index') }}">
+    <i class="bi bi-bag-plus me-2"></i><span>Products</span></a></li>
+    <li class="nav-item"><a class="nav-link {{ request()->routeIs('superadmin.users*') ? 'active' : '' }}"  href="{{ route('superadmin.users.index') }}">
+    <i class="bi bi-people me-2"></i><span>User Management</span> </a></li>
+    <li class="nav-item"><a class="nav-link {{ request()->routeIs('superadmin.analytics*') ? 'active' : '' }}" href="{{ route('superadmin.analytics') }}">
+    <i class="bi bi-bar-chart-line me-2"></i><span>Analytics</span></a></li>
+    <li class="nav-item"><a class="nav-link {{ request()->routeIs('superadmin.settings*') ? 'active' : '' }}" href="{{ route('superadmin.settings.index') }}">
+    <i class="bi bi-gear me-2"></i><span>Settings</span></a></li>
+</ul>
         </div>
     </div>
     <div class="px-0 mb-0.5 mt-auto">
@@ -487,33 +519,66 @@
         <h4 class="mb-0 text-white">Sales Management (Super Admin)</h4>
     </div>
     <div class="d-flex align-items-center ms-auto gap-2 gap-lg-3">
-        <form class="d-flex w-100 w-md-auto d-mobile-none">
-            <input type="text" class="form-control form-control-sm text-white border-0" 
-                   placeholder="Search" 
-                   style="min-width: 150px; background-color: #070c17ff;">
-        </form>
-        <div class="topbar-icon position-relative" style="background: none;">
-            <i class="bi bi-bell fs-5 text-white"></i>
-            <span class="notification-badge d-inline-block rounded-circle" 
-                  style="width: 10px; height: 10px; background-color: #ffc107; position: absolute; top: 0; right: 0;"></span>
+        <!-- Search Form -->
+<form class="d-flex w-100 w-md-auto d-mobile-none" action="{{ route('superadmin.sales') }}" method="GET">
+    <input type="text" 
+           name="search"
+           class="form-control form-control-sm text-white border-0" 
+           placeholder="Search" 
+           style="min-width: 150px; background-color: #070c17ff;"
+           value="{{ request('search') }}">
+   
+</form>
+
+   <div style="position: relative;">
+    <button id="salesNotificationBell" class="btn btn-link position-relative" style="background:none; border:none; cursor:pointer;">
+        <!-- White bell icon -->
+        <i class="bi bi-bell fs-4 text-white"></i>
+        <!-- Notification badge: red background, yellow text -->
+        <span id="salesNotificationCount" class="badge rounded-circle position-absolute top-0 start-100 translate-middle" 
+              style="background-color: #ebb912ff; color: #000; width: 18px; height: 18px; font-size: 10px; display: flex; justify-content: center; align-items: center;" hidden>
+            0
+        </span>
+    </button>
+
+    <div id="salesNotificationDropdown" class="dropdown-menu shadow-sm" style="display:none; right:0; position:absolute; min-width:300px; max-height:380px; overflow-y:auto; z-index:1001;">
+        <div class="px-3 py-2 border-bottom d-flex justify-content-between align-items-center">
+            <strong>Sales Notifications</strong>
+            <button id="salesMarkAllRead" class="btn btn-sm btn-link">Mark all read</button>
         </div>
-        <div class="dropdown">
-            <a href="#" class="d-flex align-items-center text-white text-decoration-none dropdown-toggle" 
-               id="dropdownUser" data-bs-toggle="dropdown" aria-expanded="false">
-                <div class="d-flex justify-content-center align-items-center rounded-circle" 
-                     style="width:35px; height:35px; background-color:#070c17ff; color: #ffc107; margin-right:8px;">
-                    <i class="bi bi-person-fill" style="font-size:20px;"></i>
-                </div>
-                <div class="d-flex flex-column">
-                    <span class="d-none d-md-inline">Yashy Silva</span>
-                    <small class="text-warning" style="font-size:0.75rem;">superadmin</small>
-                </div>
-            </a>
-            <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end" aria-labelledby="dropdownUser">
-                <li><a class="dropdown-item" href="#"><i class="bi bi-gear me-2"></i>Settings</a></li>
+        <div id="salesNotifList" class="list-group" style="max-height:300px; overflow:auto;"></div>
+        <div class="px-3 py-2 border-top text-center small text-muted">
+            Last updated: <span id="salesNotifUpdated">—</span>
+        </div>
+    </div>
+</div>
+
+          <!-- User Dropdown -->
+<div class="dropdown d-mobile-none">
+    <a href="#" class="d-flex align-items-center text-white text-decoration-none dropdown-toggle" id="dropdownUser" data-bs-toggle="dropdown" aria-expanded="false">
+        <div class="d-flex justify-content-center align-items-center rounded-circle" 
+             style="width:35px; height:35px; background-color:#070c17ff; color: #ffc107; margin-right:8px;">
+            <i class="bi bi-person-fill" style="font-size:20px;"></i>
+        </div>
+        <div class="d-flex flex-column">
+            <span class="d-none d-md-inline">{{ Auth::user()->name ?? 'User' }}</span>
+            <small class="text-warning" style="font-size:0.75rem;">{{ Auth::user()->role ?? 'role' }}</small>
+        </div>
+    </a>
+    <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end" aria-labelledby="dropdownUser">
+         <li><a class="dropdown-item" href="{{ route('superadmin.settings.index') }}"><i class="bi bi-gear me-2"></i>Settings</a></li>
                 <li><hr class="dropdown-divider"></li>
-                <li><a class="dropdown-item" href="{{ route('logout') }}"><i class="bi bi-box-arrow-right me-2"></i>Sign out</a></li>
-            </ul>
+        <li>
+            <a class="dropdown-item" href="{{ route('logout') }}"
+               onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+                <i class="bi bi-box-arrow-right me-2"></i>Sign out
+            </a>
+        </li>
+    </ul>
+    
+    <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
+        @csrf
+    </form>
         </div>
     </div>
 </div>
@@ -608,9 +673,11 @@
                                     <button class="btn btn-warning d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#addItemModal">
                                         <i class="bi bi-plus-lg me-1"></i> New Sale
                                     </button>
-                                    <button class="btn d-flex align-items-center" onclick="exportSales()" style="background-color: #070c17ff; color: #fff; border: none;">
-                                        <i class="bi bi-download me-1" style="color: #fff;"></i> Export
-                                    </button>
+                                    <button class="btn d-flex align-items-center" onclick="exportSales()" 
+        style="background-color: #070c17ff; color: #fff; border: none;">
+    <i class="bi bi-download me-1" style="color: #fff;"></i> Export
+</button>
+
                                 </div>
                             </div>
                         </div>
@@ -645,9 +712,7 @@
                                     <li><a class="dropdown-item" href="{{ route('superadmin.sales', ['date_filter' => 'Today', 'search' => request()->query('search'), 'status' => request()->query('status')]) }}">Today</a></li>
                                 </ul>
                             </div>
-                            <button type="submit" class="btn" style="background-color: #070c17ff; color: #fff; border: none; padding: 7px 12px; border-radius: 7px;">
-                                <i class="bi bi-search"></i>
-                            </button>
+                          
                         </form>
                     </div>
 
@@ -705,8 +770,34 @@
                     <!-- Pagination -->
                     <div class="container my-3 pagination-container">
                         <p>Showing {{ $sales->count() }} of {{ $sales->total() }} orders</p>
-                        {{ $sales->appends(request()->query())->links('pagination::bootstrap-5') }}
-                    </div>
+                       @php
+    $start = max($sales->currentPage() - 5, 1);
+    $end = min($sales->currentPage() + 6, $sales->lastPage());
+@endphp
+
+<ul class="pagination">
+    {{-- Previous Page Link --}}
+    @if ($sales->onFirstPage())
+        <li class="page-item disabled"><span class="page-link">&laquo; Previous</span></li>
+    @else
+        <li class="page-item"><a class="page-link" href="{{ $sales->previousPageUrl() }}" rel="prev">&laquo; Previous</a></li>
+    @endif
+
+    {{-- Page Links --}}
+    @for ($i = $start; $i <= $end; $i++)
+        <li class="page-item {{ $sales->currentPage() == $i ? 'active' : '' }}">
+            <a class="page-link" href="{{ $sales->url($i) }}">{{ $i }}</a>
+        </li>
+    @endfor
+
+    {{-- Next Page Link --}}
+    @if ($sales->hasMorePages())
+        <li class="page-item"><a class="page-link" href="{{ $sales->nextPageUrl() }}" rel="next">Next &raquo;</a></li>
+    @else
+        <li class="page-item disabled"><span class="page-link">Next &raquo;</span></li>
+    @endif
+</ul>
+
                 </div>
             </div>
         </div>
@@ -915,36 +1006,51 @@
             </div>
        
 
-       <!-- Monthly Revenue Trend Card --> <div class="row"> <div class="col-md-8 mb-3 d-flex"> <div class="card p-3 position-relative flex-fill" style="background-color: #070c17ff; color: white;"> <div class="d-flex align-items-center mb-3" style="position: absolute; top: 15px; right: 15px;"> <div style="width: 20px; height: 20px; background-color: #fbbf24; border-radius: 50%; box-shadow: 0 0 5px rgba(255,255,0,0.6);"></div> <span style="margin-left: 5px; font-weight: bold; color: #333;">2023</span> </div> <h6 class="mb-3">Monthly Revenue Trend</h6> <canvas id="monthlyRevenueChart" height="150"></canvas> 
+       <!-- Monthly Revenue Trend Card -->
+         <div class="row">
+             <div class="col-md-8 mb-3 d-flex"> 
+                <div class="card p-3 position-relative flex-fill" style="background-color: #070c17ff; color: white;"> 
+                    <div class="d-flex align-items-center mb-3" style="position: absolute; top: 15px; right: 15px;"> 
+                        <div style="width: 20px; height: 20px; background-color: #fbbf24; border-radius: 50%; box-shadow: 0 0 5px rgba(255,255,0,0.6);">
+
+                        </div> 
+                        <span style="margin-left: 5px; font-weight: bold; color: #333;">{{ date('Y') }}</span>
+
+                    </div> 
+                    <h6 class="mb-3">Monthly Revenue Trend</h6>
+                     <canvas id="monthlyRevenueChart" height="150"></canvas> 
     </div> </div>
             <div class="col-md-4 mb-3 d-flex">
                 <div class="card p-3 text-white flex-fill" style="background-color: #070c17ff;">
                     <h6 class="mb-3 text-white">Performance Indicators</h6>
-                    <div class="d-flex justify-content-between align-items-center mb-1">
-                        <small class="text-dark-gray mb-0">Monthly Target</small>
-                        <p class="mb-0 fs-5" style="color: #ffffffff;">85%</p>
-                    </div>
-                    <div class="progress mb-3" style="height: 8px; background-color: rgba(255,255,255,0.2); border-radius: 4px;">
-                        <div class="progress-bar" role="progressbar" style="width: 85%; background-color: #28a745;" 
-                             aria-valuenow="85" aria-valuemin="0" aria-valuemax="100"></div>
-                    </div>
-                    <div class="d-flex justify-content-between align-items-center mb-1">
-                        <small class="text-dark-gray mb-0">Quarterly Target</small>
-                        <p class="mb-0 fs-5" style="color: #ffffffff;">62%</p>
-                    </div>
-                    <div class="progress mb-3" style="height: 8px; background-color: rgba(255,255,255,0.2); border-radius: 4px;">
-                        <div class="progress-bar" role="progressbar" style="width: 62%; background-color: yellow;" 
-                             aria-valuenow="62" aria-valuemin="0" aria-valuemax="100"></div>
-                    </div>
-                    <div class="d-flex justify-content-between align-items-center mb-1">
-                        <small class="mb-0" style="color: #333;">Annual Target</small>
-                        <p class="mb-0 fs-5" style="color: #ffffffff;">48%</p>
-                    </div>
-                    <div class="progress" style="height: 8px; background-color: rgba(255,255,255,0.2); border-radius: 4px;">
-                        <div class="progress-bar" role="progressbar" style="width: 48%; background-color: #007bff;" 
-                             aria-valuenow="48" aria-valuemin="0" aria-valuemax="100"></div>
-                    </div>
-                </div>
+                  <div class="d-flex justify-content-between align-items-center mb-1">
+    <small class="text-dark-gray mb-0">Monthly Target</small>
+    <p id="monthlyTarget" class="mb-0 fs-5" style="color: #fff;">0%</p>
+</div>
+<div class="progress mb-3" style="height: 8px; background-color: rgba(255,255,255,0.2); border-radius: 4px;">
+    <div id="monthlyTargetBar" class="progress-bar" role="progressbar" style="width: 0%; background-color: #28a745;" 
+         aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-1">
+    <small class="text-dark-gray mb-0">Quarterly Target</small>
+    <p id="quarterlyTarget" class="mb-0 fs-5" style="color: #fff;">0%</p>
+</div>
+<div class="progress mb-3" style="height: 8px; background-color: rgba(255,255,255,0.2); border-radius: 4px;">
+    <div id="quarterlyTargetBar" class="progress-bar" role="progressbar" style="width: 0%; background-color: yellow;" 
+         aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-1">
+    <small class="mb-0" style="color: #333;">Annual Target</small>
+    <p id="annualTarget" class="mb-0 fs-5" style="color: #fff;">0%</p>
+</div>
+<div class="progress" style="height: 8px; background-color: rgba(255,255,255,0.2); border-radius: 4px;">
+    <div id="annualTargetBar" class="progress-bar" role="progressbar" style="width: 0%; background-color: #007bff;" 
+         aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+</div>
+    </div>
+    </div>
             </div>
         </div>
     </div>
@@ -1331,25 +1437,7 @@ function printSale(id) {
 
 // Export sales
 function exportSales() {
-    fetch('{{ route("superadmin.sales.export") }}')
-        .then(response => {
-            if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
-            return response.blob();
-        })
-        .then(blob => {
-            const url = window.URL.createObjectURL(blob);
-            const link = document.createElement('a');
-            link.href = url;
-            link.download = 'sales_export.csv';
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            window.URL.revokeObjectURL(url);
-        })
-        .catch(error => {
-            console.error('Export error:', error);
-            showErrorToast('Failed to export sales: ' + error.message);
-        });
+    window.location.href = "{{ route('superadmin.superadmin.sales.export') }}";
 }
 
 // Initialize on page load
@@ -1415,7 +1503,9 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
     }
-
+document.addEventListener('DOMContentLoaded', function() {
+    document.getElementById('currentYear').textContent = new Date().getFullYear();
+});
     // Monthly Revenue Chart - Fixed with sample data
     const monthlyRevenueCtx = document.getElementById('monthlyRevenueChart');
     if (monthlyRevenueCtx) {
@@ -1480,6 +1570,132 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
     }
+});
+
+document.addEventListener('DOMContentLoaded', function() {
+    const bell = document.getElementById('salesNotificationBell');
+    const dropdown = document.getElementById('salesNotificationDropdown');
+    const list = document.getElementById('salesNotifList');
+    const countEl = document.getElementById('salesNotificationCount');
+    const markAllBtn = document.getElementById('salesMarkAllRead');
+
+    const fetchUrl = '{{ route("superadmin.superadmin.notifications.sales") }}';
+    const markReadUrl = '{{ route("superadmin.superadmin.notifications.sales.markAsRead", 0) }}'.replace('/0','');
+
+    let notifications = [];
+    let dropdownOpen = false;
+
+    function timeAgo(iso) {
+        const diff = Math.floor((Date.now() - new Date(iso).getTime()) / 1000);
+        if(diff < 60) return `${diff}s`;
+        if(diff < 3600) return `${Math.floor(diff/60)}m`;
+        if(diff < 86400) return `${Math.floor(diff/3600)}h`;
+        return `${Math.floor(diff/86400)}d`;
+    }
+
+    function render() {
+        list.innerHTML = '';
+        if (!notifications.length) {
+            list.innerHTML = '<div class="list-group-item text-center text-muted">No notifications</div>';
+        } else {
+            notifications.forEach(n => {
+                const item = document.createElement('button');
+                item.className = 'list-group-item list-group-item-action ' + (n.is_read ? '' : 'notif-unread');
+                item.innerHTML = `
+                    <div>${n.message}</div>
+                    <div class="text-muted small">${timeAgo(n.created_at)} • ${new Date(n.created_at).toLocaleString()}</div>
+                `;
+                item.addEventListener('click', () => markSingleRead(n));
+                list.appendChild(item);
+            });
+        }
+
+        // Update badge
+        const unread = notifications.filter(n => !n.is_read).length;
+        countEl.hidden = unread === 0;
+        countEl.textContent = unread > 99 ? '99+' : unread;
+
+        document.getElementById('salesNotifUpdated').textContent = new Date().toLocaleTimeString();
+    }
+
+    async function loadNotifications() {
+        try {
+            const res = await fetch(fetchUrl, { headers: { 'Accept':'application/json' } });
+            const data = await res.json();
+
+            // Merge existing read status with new notifications
+            const existing = {};
+            notifications.forEach(n => existing[n.id] = n.is_read);
+
+            notifications = data.notifications.sort((a,b) => new Date(b.created_at) - new Date(a.created_at))
+                                              .map(n => ({ ...n, is_read: existing[n.id] ?? n.is_read }));
+
+            render();
+        } catch(err) { console.error('Failed to load notifications', err); }
+    }
+
+    async function markSingleRead(noti) {
+        if(noti.is_read) return;
+        noti.is_read = true;
+        render();
+        try {
+            await fetch(`${markReadUrl}/${noti.id}`, {
+                method: 'POST',
+                headers: { 'Content-Type':'application/json', 'X-CSRF-TOKEN':'{{ csrf_token() }}' }
+            });
+        } catch(err) { console.warn('Mark single read failed', err); }
+    }
+
+    async function markAllRead() {
+        const unreadIds = notifications.filter(n => !n.is_read).map(n => n.id);
+        if(!unreadIds.length) return;
+        notifications = notifications.map(n => ({...n, is_read:true}));
+        render();
+        try {
+            await Promise.all(unreadIds.map(id =>
+                fetch(`${markReadUrl}/${id}`, {
+                    method:'POST',
+                    headers:{'Content-Type':'application/json','X-CSRF-TOKEN':'{{ csrf_token() }}'}
+                })
+            ));
+        } catch(err){ console.warn('Mark all failed', err); }
+    }
+
+    bell.addEventListener('click', async () => {
+        dropdownOpen = !dropdownOpen;
+        dropdown.style.display = dropdownOpen ? 'block' : 'none';
+        if(dropdownOpen) await loadNotifications();
+    });
+
+    markAllBtn.addEventListener('click', markAllRead);
+
+    // Auto-refresh every 20 seconds
+    setInterval(loadNotifications, 20000);
+
+    loadNotifications();
+});
+document.addEventListener('DOMContentLoaded', () => {
+    // Example: dynamically fetch from backend using AJAX
+    // For demo, let's generate random percentages
+    const monthly = Math.floor(Math.random() * 101);   // 0 - 100%
+    const quarterly = Math.floor(Math.random() * 101);
+    const annual = Math.floor(Math.random() * 101);
+
+    // Update text
+    document.getElementById('monthlyTarget').textContent = monthly + '%';
+    document.getElementById('quarterlyTarget').textContent = quarterly + '%';
+    document.getElementById('annualTarget').textContent = annual + '%';
+
+    // Update progress bars
+    const updateBar = (barId, value) => {
+        const bar = document.getElementById(barId);
+        bar.style.width = value + '%';
+        bar.setAttribute('aria-valuenow', value);
+    }
+
+    updateBar('monthlyTargetBar', monthly);
+    updateBar('quarterlyTargetBar', quarterly);
+    updateBar('annualTargetBar', annual);
 });
 </script>
 </body>
