@@ -495,7 +495,7 @@
         <div class="sidebar-divider my-2"></div>
         <ul class="nav flex-column">
             <li class="nav-item">
-                <a class="nav-link text-secondary fw-semibold" href="{{ route('logout') }}">
+                <a class="nav-link text-secondary fw-semibold" href="{{ route('login') }}">
                     <i class="bi bi-box-arrow-right me-3"></i><span>Logout</span>
                 </a>
             </li>
