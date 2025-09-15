@@ -18,11 +18,10 @@ use App\Http\Controllers\SuperAdmin\superSalesController;
 use App\Http\Controllers\SuperAdmin\UsersController;
 use App\Http\Controllers\SuperAdmin\AnalyticsController;
 use App\Http\Controllers\SuperAdmin\SettingController;
+use App\Http\Controllers\StoreController;
+use App\Http\Controllers\Auth\PasswordResetController;
 use Illuminate\Support\Facades\Route;
 
-
-
-     
 
 // Recent activities (accessible to superadmin)
 Route::get('/superadmin/recent-activities', [ActivityController::class, 'fetchRecent'])
@@ -42,16 +41,17 @@ Route::get('/register', [RegisteredUserController::class, 'create'])->name('regi
 Route::post('/register', [RegisteredUserController::class, 'store'])->name('register.store');
 
 // Password reset routes
-Route::prefix('password')->name('password.')->group(function () {
-    Route::get('/reset', [ForgotPasswordController::class, 'showForgotForm'])->name('request');
-    Route::post('/email', [ForgotPasswordController::class, 'sendResetLinkEmail'])->name('email');
-    Route::post('/verify', [ForgotPasswordController::class, 'verifyCode'])->name('verify');
-    Route::post('/reset', [ForgotPasswordController::class, 'resetPassword'])->name('update');
-    Route::post('/resend', [ForgotPasswordController::class, 'resendCode'])->name('resend');
-});
+  Route::get('/password/reset', [PasswordResetController::class, 'showForgotForm'])->name('password.request');
+Route::post('/password/email', [PasswordResetController::class, 'sendResetCode'])->name('password.email');
+Route::post('/password/verify', [PasswordResetController::class, 'verifyCode'])->name('password.verify');
+Route::post('/password/update', [PasswordResetController::class, 'resetPassword'])->name('password.update');
+Route::get('/login', [PasswordResetController::class, 'showLoginForm'])->name('login');
+Route::post('/password/email', [PasswordResetController::class, 'sendResetCode'])
+    ->name('password.email')
+    ->middleware('throttle:5,60'); // 5 attempts per hour
 
 // Admin routes (protected by auth and role:admin middleware)
-Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     Route::get('/dashboard/events', [DashboardController::class, 'events'])->name('dashboard.events');
@@ -107,13 +107,35 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 
 // Superadmin routes (protected by auth and role:super_admin middleware)
 Route::middleware(['auth', 'role:super_admin'])->prefix('superadmin')->name('superadmin.')->group(function () {
+
     Route::get('/dashboard', [SuperDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/dashboard/revenue', [SuperDashboardController::class, 'getRevenueData'])->name('dashboard.revenue');
+    Route::post('/store-admin', [SuperDashboardController::class, 'storeAdmin'])->name('admins.store');
+    Route::get('/admin/{id}/edit', [SuperDashboardController::class, 'edit'])->name('admins.edit');
+    Route::put('/admin/{id}', [SuperDashboardController::class, 'update'])->name('admins.update');
+    Route::get('/superadmin/notifications', [SuperDashboardController::class, 'notifications'])
+    ->name('superadmin.notifications.index');
+    Route::delete('/admin/{id}', [SuperDashboardController::class, 'destroy'])->name('admins.destroy');
+    Route::post('/superadmin/store-admin', [SuperDashboardController::class, 'storeAdmin'])
+    ->name('superadmin.storeAdmin');
+    Route::post('/superadmin/notifications/mark-read', [SuperDashboardController::class, 'markNotificationsRead'])
+     ->name('superadmin.notifications.markRead');
+    Route::get('/notifications/unread-count', [SuperDashboardController::class, 'getUnreadNotifications'])
+        ->name('notifications.unreadCount');
+
+    Route::get('/store/dashboard', [StoreController::class, 'index'])->name('store.dashboard');
+    Route::post('/superadmin/store/add', [StoreController::class, 'store'])->name('superadmin.store.add');
+    Route::get('/superadmin/store/fetch', [StoreController::class, 'fetchStores'])->name('superadmin.store.fetch');
+
+
 
     Route::get('/accounts', [AccountsController::class, 'index'])->name('accounts');
     Route::post('/accounts/store', [CustomerController::class, 'store'])->name('accounts.store');
     Route::get('/accounts/edit/{id}', [CustomerController::class, 'edit'])->name('accounts.edit');
-Route::put('/accounts/update/{id}', [CustomerController::class, 'update'])->name('accounts.update');
-Route::delete('/accounts/delete/{id}', [CustomerController::class, 'destroy'])->name('accounts.destroy');
+    Route::put('/accounts/update/{id}', [CustomerController::class, 'update'])->name('accounts.update');
+    Route::delete('/accounts/delete/{id}', [CustomerController::class, 'destroy'])->name('accounts.destroy');
+    Route::post('/accounts/notifications/mark-read', [AccountsController::class, 'markNotificationsRead'])
+        ->name('accounts.notifications.markRead');
      
 
     Route::get('/vendors', [AccountVendorController::class, 'index'])->name('vendors.index');
@@ -121,12 +143,14 @@ Route::delete('/accounts/delete/{id}', [CustomerController::class, 'destroy'])->
     Route::get('/vendors/edit/{id}', [AccountVendorController::class, 'edit'])->name('vendors.edit');
     Route::put('/vendors/update/{id}', [AccountVendorController::class, 'update'])->name('vendors.update');
     Route::delete('/vendors/delete/{id}', [AccountVendorController::class, 'destroy'])->name('vendors.destroy');
+    Route::post('/superadmin/notifications/mark-read', [AccountVendorController::class, 'markNotificationsRead'])->name('superadmin.notifications.markRead');
 
     Route::get('/staff', [AccountStaffController::class, 'index'])->name('staff.index');
     Route::post('/staff', [AccountStaffController::class, 'store'])->name('staff.store');
     Route::get('/staff/{id}/edit', [AccountStaffController::class, 'edit'])->name('staff.edit');
     Route::put('/staff/{id}', [AccountStaffController::class, 'update'])->name('staff.update');
     Route::delete('/staff/{id}', [AccountStaffController::class, 'destroy'])->name('staff.destroy');
+    Route::post('/superadmin/staff/notifications/mark-read', [AccountStaffController::class, 'markNotificationsRead'])->name('superadmin.staff.notifications.markRead');
 
     // Products Routes
     Route::get('/products', [ProductsController::class, 'index'])->name('products.index');
@@ -166,6 +190,12 @@ Route::delete('/accounts/delete/{id}', [CustomerController::class, 'destroy'])->
     Route::get('/sales/analysis', [superSalesController::class, 'salesAnalysis'])->name('sales.analysis');
     Route::get('/sales/{id}', [superSalesController::class, 'show'])->name('sales.show');
     Route::get('/sales/export', [superSalesController::class, 'export'])->name('sales.export');
+    Route::get('/superadmin/sales/export', [SuperSalesController::class, 'export'])->name('superadmin.sales.export');
+    Route::get('/notifications/sales', [superSalesController::class, 'getSalesNotifications']) ->name('superadmin.notifications.sales');
+    Route::post('/notifications/sales/{id}/read', [superSalesController::class, 'markSaleAsRead'])->name('superadmin.notifications.sales.markAsRead');
+    Route::get('/search', [SearchController::class, 'index'])->name('search');
+    Route::get('/super/sales/monthly-revenue', [superSalesController::class, 'monthlyRevenue'])
+     ->name('super.sales.monthlyRevenue');
     
 
     
@@ -179,23 +209,19 @@ Route::delete('/accounts/delete/{id}', [CustomerController::class, 'destroy'])->
     Route::post('/users/reset-password', [UsersController::class, 'resetPassword'])->name('users.reset-password');
     Route::get('/recent-activities', [UsersController::class, 'recentActivities'])->name('recent.activities');
     Route::get('/activities', [UsersController::class, 'allActivities'])->name('activities.all');
-        Route::get('/recent-activities/fetch', [UsersController::class, 'fetchRecentActivities'])
+    Route::get('/recent-activities/fetch', [UsersController::class, 'fetchRecentActivities'])
      ->name('recent.activities.fetch');
-     Route::get('/notifications', [UsersController::class, 'getRecent'])->name('notifications.recent');
-Route::post('/notifications/mark-read', [UsersController::class, 'markAsRead'])->name('notifications.markRead');
+    Route::get('/notifications', [UsersController::class, 'getRecent'])->name('notifications.recent');
+    Route::post('/notifications/mark-read', [UsersController::class, 'markAsRead'])->name('notifications.markRead');
 
     
 
 
 
     Route::get('/analytics', [AnalyticsController::class, 'index'])->name('analytics');
-    // Fetch recent notifications (AJAX)
-Route::get('notifications', [AnalyticsController::class, 'getNotifications'])
-    ->name('notifications');
-
-// Mark notifications as read (AJAX)
-Route::post('/notifications/mark-read', [AnalyticsController::class, 'markNotificationAsRead'])
-    ->name('notifications.markRead');
+    Route::get('/analytics/notifications', [AnalyticsController::class, 'getNotifications'])->name('analytics.notifications');
+    Route::post('/analytics/mark-read', [AnalyticsController::class, 'markNotificationAsRead'])->name('analytics.mark-read');
+    Route::post('/analytics/mark-all-read', [AnalyticsController::class, 'markAllAsRead'])->name('analytics.mark-all-read');
 
     
 
@@ -205,8 +231,8 @@ Route::post('/notifications/mark-read', [AnalyticsController::class, 'markNotifi
     Route::post('/settings/appearance', [SettingController::class, 'storeAppearance'])->name('settings.appearance.store');
     Route::get('/settings/show', [SettingController::class, 'show'])->name('settings.show');
     Route::get('/settings/apparence', [SettingController::class, 'apparence'])->name('settings.apparence');
-     Route::get('/settings/goldrates', [SettingController::class, 'goldrates'])->name('settings.goldrates');
-     Route::get('/notifications/unread', [SettingController::class, 'unread'])
+    Route::get('/settings/goldrates', [SettingController::class, 'goldrates'])->name('settings.goldrates');
+    Route::get('/notifications/unread', [SettingController::class, 'unread'])
              ->name('notifications.unread');
     Route::post('/notifications/mark-all-read', [NotificationController::class, 'markAllRead'])
     ->name('superadmin.notifications.markAllRead');

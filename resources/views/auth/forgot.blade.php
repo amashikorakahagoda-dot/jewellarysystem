@@ -368,10 +368,10 @@
             <i class="fas fa-user-tag"></i> Account Type
           </label>
           <select id="role" class="form-select" required>
-            <option value="">Select account type</option>
-            <option>Admin</option>
-            <option>Super Admin</option>
-          </select>
+    <option value="">Select account type</option>
+    <option value="admin">Admin</option>
+    <option value="super_admin">Super Admin</option>
+</select>
         </div>
         
         <button type="submit" class="btn-gold">
@@ -518,7 +518,7 @@
     }, 1500);
 });
       // Step 2: Verify code
-      verifyCodeBtn.addEventListener('click', function() {
+     verifyCodeBtn.addEventListener('click', function() {
     const code = Array.from(codeInputs).map(input => input.value).join('');
     const email = document.getElementById('email').value;
 
@@ -547,9 +547,10 @@
         this.disabled = false;
 
         if (data.success) {
+            document.getElementById('step3-token').value = data.token; // Store the token
             goToStep(3);
         } else {
-            showAlert('Invalid verification code', 'error');
+            showAlert(data.error || 'Invalid verification code', 'error');
         }
     })
     .catch(error => {

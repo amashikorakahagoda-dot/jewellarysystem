@@ -797,7 +797,7 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script> <!-- If not already included -->
 <script>
     // Sidebar toggle functionality
     const sidebar = document.getElementById('sidebar');
@@ -1167,38 +1167,115 @@ function handleMobileSearch(event) {
         // fetch(`/api/search?q=${encodeURIComponent(query)}`).then(response => response.json()).then(updateResults);
     }
 }
-document.addEventListener('DOMContentLoaded', function () {
-    function fetchNotifications() {
-        fetch("{{ route('superadmin.notifications') }}")
-            .then(response => response.json())
-            .then(data => {
-                let dropdownMenu = document.querySelector("#notificationDropdown + .dropdown-menu");
-                dropdownMenu.innerHTML = "";
 
-                if (data.length > 0) {
-                    data.forEach(notification => {
-                        let item = `
+$(document).ready(function() {
+    // Global CSRF setup for all AJAX requests
+    $.ajaxSetup({
+        headers: {
+            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        }
+    });
+
+    // Function to update notifications and badge + full dropdown
+    function updateNotifications() {
+        $.ajax({
+            url: '{{ route("superadmin.analytics.notifications") }}',
+            type: 'GET',
+            dataType: 'json',
+            success: function(data) {
+                console.log('Notifications fetched:', data);  // Debug: Check console
+
+                // Update badge
+                var unreadCount = data.filter(function(n) { return !n.is_read; }).length;
+                var bellIcon = $('#notificationDropdown i.bi-bell');
+                var badge = $('.notification-badge');
+                if (unreadCount > 0) {
+                    if (badge.length === 0) {
+                        bellIcon.after('<span class="notification-badge d-inline-block rounded-circle" style="width: 10px; height: 10px; background-color: #ffc107; position: absolute; top: 0; right: 0;"></span>');
+                    }
+                } else {
+                    badge.remove();
+                }
+
+                // Rebuild the full dropdown list
+                var dropdownUl = $('#notificationDropdown + .dropdown-menu');
+                if (data.length === 0) {
+                    dropdownUl.html('<li class="dropdown-item text-center">No notifications</li>');
+                } else {
+                    var listHtml = '';
+                    data.forEach(function(notification) {
+                        var readClass = notification.is_read ? '' : 'bg-dark';
+                        listHtml += `
                             <li>
-                                <a class="dropdown-item" href="#">
-                                    <strong>${notification.type ?? 'Notification'}</strong><br>
-                                    <small class="text-muted">${new Date(notification.created_at).toLocaleString()}</small>
+                                <a class="dropdown-item mark-as-read ${readClass}" href="#" data-notification-id="${notification.id}">
+                                    <strong>${notification.type.charAt(0).toUpperCase() + notification.type.slice(1)} Notification</strong><br>
+                                    <small class="text-muted">${new Date(notification.created_at).toLocaleString()}</small>  <!-- Or use a diffForHumans lib if needed -->
                                     <p style="margin: 0; font-size: 0.9rem;">${notification.message}</p>
                                 </a>
                             </li>
                         `;
-                        dropdownMenu.innerHTML += item;
                     });
-                } else {
-                    dropdownMenu.innerHTML = `<li class="dropdown-item text-center">No notifications</li>`;
+                    listHtml += '<li><hr class="dropdown-divider"></li>';
+                    listHtml += '<li><a class="dropdown-item text-center text-warning mark-all-read" href="#">Mark all as read</a></li>';
+                    dropdownUl.html(listHtml);
                 }
-            });
+
+                // Re-bind click events after dynamic update (event delegation)
+                bindNotificationEvents();
+            },
+            error: function(xhr, status, error) {
+                console.error('Error fetching notifications:', error, xhr.responseText);  // Better logging
+            }
+        });
     }
 
-    // Fetch initially and every 10 seconds
-    fetchNotifications();
-    setInterval(fetchNotifications, 10000);
-});
+    // Bind notification click events (use delegation for dynamic content)
+    function bindNotificationEvents() {
+        $(document).off('click', '.mark-as-read').on('click', '.mark-as-read', function(e) {
+            e.preventDefault();
+            var id = $(this).data('notification-id');
+            var $this = $(this);
+            $.ajax({
+                url: '{{ route("superadmin.analytics.mark-read") }}',
+                type: 'POST',
+                data: { ids: [id] },
+                success: function() {
+                    $this.removeClass('bg-dark');
+                    updateNotifications();  // Refresh everything
+                },
+                error: function(xhr, status, error) {
+                    console.error('Error marking as read:', error);
+                }
+            });
+        });
 
+        $(document).off('click', '.mark-all-read').on('click', '.mark-all-read', function(e) {
+            e.preventDefault();
+            $.ajax({
+                url: '{{ route("superadmin.analytics.mark-all-read") }}',
+                type: 'POST',
+                data: {},
+                success: function() {
+                    updateNotifications();  // Refresh everything
+                },
+                error: function(xhr, status, error) {
+                    console.error('Error marking all as read:', error);
+                }
+            });
+        });
+    }
+
+    // Initial bind
+    bindNotificationEvents();
+
+    // Poll every 30 seconds
+    setInterval(updateNotifications, 30000);
+
+    // Initial load
+    updateNotifications();
+
+    // ... your existing mobile search, etc. ...
+});
 </script>
 </body>
 </html>

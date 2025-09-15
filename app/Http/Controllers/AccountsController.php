@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Customer;
+use App\Models\Notification; // ✅ Add Notifications
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -32,9 +33,19 @@ class AccountsController extends Controller
             $query->orderBy('created_at', 'desc');
         }
 
-        $customers = $query->paginate(10);
+        $customers = $query->paginate(5);
         $totalCustomers = Customer::count();
         $showingCount = $customers->count();
+
+        // ✅ Fetch notifications for customers
+        $customerNotifications = Notification::where('type', 'customer')
+            ->orderBy('created_at', 'desc')
+            ->take(5)
+            ->get();
+
+        $unreadCount = Notification::where('type', 'customer')
+            ->where('is_read', false)
+            ->count();
 
         if ($request->expectsJson()) {
             return response()->json([
@@ -51,10 +62,14 @@ class AccountsController extends Controller
             ]);
         }
 
-        return view('superadmin.accounts.index', compact('customers', 'totalCustomers', 'showingCount'));
+        return view('superadmin.accounts.index', compact(
+            'customers',
+            'totalCustomers',
+            'showingCount',
+            'customerNotifications',
+            'unreadCount'
+        ));
     }
-
-    
 
     /**
      * Show the form for editing the specified customer
@@ -62,7 +77,17 @@ class AccountsController extends Controller
     public function edit($id)
     {
         $customer = Customer::findOrFail($id);
-        return view('superadmin.accounts.edit', compact('customer'));
+
+        $customerNotifications = Notification::where('type', 'customer')
+            ->orderBy('created_at', 'desc')
+            ->take(5)
+            ->get();
+
+        $unreadCount = Notification::where('type', 'customer')
+            ->where('is_read', false)
+            ->count();
+
+        return view('superadmin.accounts.edit', compact('customer', 'customerNotifications', 'unreadCount'));
     }
 
     /**
@@ -85,6 +110,13 @@ class AccountsController extends Controller
                 'purchases' => 0,
                 'total_spent' => 0.00,
                 'last_purchase' => null,
+            ]);
+
+            // ✅ Save notification
+            Notification::create([
+                'type' => 'customer',
+                'message' => "New customer '{$customer->name}' has been added.",
+                'is_read' => false,
             ]);
 
             if ($request->expectsJson()) {
@@ -128,6 +160,13 @@ class AccountsController extends Controller
                 'phone' => $request->phone,
             ]);
 
+            // ✅ Save notification
+            Notification::create([
+                'type' => 'customer',
+                'message' => "Customer '{$customer->name}' has been updated.",
+                'is_read' => false,
+            ]);
+
             if ($request->expectsJson()) {
                 return response()->json([
                     'success' => true,
@@ -152,12 +191,20 @@ class AccountsController extends Controller
     /**
      * Remove the specified customer
      */
-   public function destroy($id)
+    public function destroy($id)
     {
         try {
             $customer = Customer::findOrFail($id);
+            $customerName = $customer->name;
             $customer->delete();
-            
+
+            // ✅ Save notification
+            Notification::create([
+                'type' => 'customer',
+                'message' => "Customer '{$customerName}' has been deleted.",
+                'is_read' => false,
+            ]);
+
             return response()->json([
                 'success' => true,
                 'message' => 'Customer deleted successfully.'
@@ -168,6 +215,15 @@ class AccountsController extends Controller
                 'message' => 'Failed to delete customer: ' . $e->getMessage()
             ], 500);
         }
+    }
+
+    /**
+     * Mark all notifications as read
+     */
+    public function markNotificationsRead()
+    {
+        Notification::where('type', 'customer')->update(['is_read' => true]);
+        return response()->json(['success' => true]);
     }
 
     /**

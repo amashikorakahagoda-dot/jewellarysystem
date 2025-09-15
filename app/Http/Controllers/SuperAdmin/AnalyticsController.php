@@ -210,11 +210,7 @@ class AnalyticsController extends Controller
             ? (($currentStock - $previousStock) / $previousStock) * 100
             : 0;
 
-  $notifications = Notification::orderBy('is_read')
-        ->orderBy('created_at', 'desc')
-        ->take(10) // Get last 10 notifications
-        ->get();
-
+ $notifications = Notification::orderBy('is_read', 'asc')->orderBy('created_at', 'desc')->take(10)->get();
 
     
         
@@ -253,22 +249,26 @@ class AnalyticsController extends Controller
 // Fetch recent notifications (AJAX)
 public function getNotifications()
 {
-    $notifications = \App\Models\Notification::orderBy('created_at', 'desc')
+    $notifications = Notification::orderBy('is_read', 'asc')  // Unread (false) first
+        ->orderBy('created_at', 'desc')
         ->take(10)
         ->get();
 
     return response()->json($notifications);
 }
 
-
-// Mark notification as read
 public function markNotificationAsRead(Request $request)
 {
+    $request->validate(['ids' => 'required|array']);
     Notification::whereIn('id', $request->ids)->update(['is_read' => true]);
     return response()->json(['status' => 'success']);
 }
 
-
+public function markAllAsRead(Request $request)
+{
+    Notification::update(['is_read' => true]);  // Updates all
+    return response()->json(['status' => 'success']);
+}
 
 
 

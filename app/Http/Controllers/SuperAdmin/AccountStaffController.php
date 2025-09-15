@@ -4,16 +4,17 @@ namespace App\Http\Controllers\SuperAdmin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Staff;
+use App\Models\Notification; // ✅ Add this
 use Illuminate\Http\Request;
 
 class AccountStaffController extends Controller
 {
+    // Display staff list
     public function index(Request $request)
     {
-        // Build the query
         $query = Staff::query();
 
-        // Apply search filter
+        // Search filter
         if ($request->filled('search')) {
             $search = $request->input('search');
             $query->where(function ($q) use ($search) {
@@ -24,28 +25,37 @@ class AccountStaffController extends Controller
             });
         }
 
-        // Apply role filter
+        // Role filter
         if ($request->filled('role') && $request->input('role') !== '') {
             $query->where('role', $request->input('role'));
         }
 
-        // Apply store filter (optional, if you want to add a store filter)
+        // Store filter
         if ($request->filled('store') && $request->input('store') !== '') {
             $query->where('store', $request->input('store'));
         }
 
-        // Apply status filter (optional, if you want to add a status filter)
+        // Status filter
         if ($request->filled('status') && $request->input('status') !== '') {
             $query->where('status', $request->input('status'));
         }
 
-        // Paginate the results
-        $staff = $query->paginate(10)->appends($request->query());
+        $staff = $query->paginate(5)->appends($request->query());
 
-        return view('superadmin.staff.index', compact('staff'));
+        // ✅ Fetch staff notifications
+        $staffNotifications = Notification::where('type', 'staff')
+                                          ->orderBy('created_at', 'desc')
+                                          ->take(5)
+                                          ->get();
+
+        $unreadCount = Notification::where('type', 'staff')
+                                   ->where('is_read', false)
+                                   ->count();
+
+        return view('superadmin.staff.index', compact('staff', 'staffNotifications', 'unreadCount'));
     }
 
-    // Other methods (store, edit, update, destroy) remain as provided
+    // Store staff
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -55,21 +65,39 @@ class AccountStaffController extends Controller
             'role' => 'required|in:store_manager,sales_associate',
         ]);
 
-        Staff::create(array_merge($validated, [
+        $staff = Staff::create(array_merge($validated, [
             'store' => $request->input('store', 'New York Flagship'),
             'status' => 'Active',
         ]));
 
+        // ✅ Add notification
+        Notification::create([
+            'type' => 'staff',
+            'message' => "New staff member '{$staff->name}' has been added.",
+            'is_read' => false,
+        ]);
+
         return redirect()->route('superadmin.staff.index')->with('success', 'Staff member added successfully.');
     }
 
+    // Edit staff
     public function edit($id)
     {
         $staff = Staff::findOrFail($id);
-        $allStaff = Staff::paginate(10); // Load paginated staff for the index view
-        return view('superadmin.staff.index', compact('staff', 'allStaff'));
+
+        $staffNotifications = Notification::where('type', 'staff')
+                                          ->orderBy('created_at', 'desc')
+                                          ->take(5)
+                                          ->get();
+
+        $unreadCount = Notification::where('type', 'staff')
+                                   ->where('is_read', false)
+                                   ->count();
+
+        return view('superadmin.staff.edit', compact('staff', 'staffNotifications', 'unreadCount'));
     }
 
+    // Update staff
     public function update(Request $request, $id)
     {
         $staff = Staff::findOrFail($id);
@@ -83,14 +111,37 @@ class AccountStaffController extends Controller
 
         $staff->update($validated);
 
+        // ✅ Add notification
+        Notification::create([
+            'type' => 'staff',
+            'message' => "Staff member '{$staff->name}' has been updated.",
+            'is_read' => false,
+        ]);
+
         return redirect()->route('superadmin.staff.index')->with('success', 'Staff member updated successfully.');
     }
 
+    // Delete staff
     public function destroy($id)
     {
         $staff = Staff::findOrFail($id);
+        $staffName = $staff->name;
         $staff->delete();
 
+        // ✅ Add notification
+        Notification::create([
+            'type' => 'staff',
+            'message' => "Staff member '{$staffName}' has been deleted.",
+            'is_read' => false,
+        ]);
+
         return redirect()->route('superadmin.staff.index')->with('success', 'Staff member deleted successfully.');
+    }
+
+    // ✅ Mark staff notifications as read (AJAX)
+    public function markNotificationsRead()
+    {
+        Notification::where('type', 'staff')->update(['is_read' => true]);
+        return response()->json(['success' => true]);
     }
 }
