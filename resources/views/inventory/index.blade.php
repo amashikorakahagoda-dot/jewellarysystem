@@ -1368,8 +1368,7 @@ document.querySelectorAll('.logout-link').forEach(link => {
                 throw new Error(errorMessage);
             }
         } catch (error) {
-            console.error('Logout error:', error.message, error); // Debug: Log full error
-            showErrorToast('Failed to logout: ' + error.message);
+           
             console.log('Falling back to form submission');
             document.getElementById('logout-form').submit(); // Fallback to form submission
         }
