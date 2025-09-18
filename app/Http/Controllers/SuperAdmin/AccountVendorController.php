@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\SuperAdmin;
 
 use App\Models\Vendor;
-use App\Models\Notification; // ✅ Add this
+use App\Models\Notification; 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -31,13 +31,13 @@ class AccountVendorController extends Controller
 
         $vendors = $query->paginate(5);
 
-        // ✅ Fetch vendor notifications
+        
         $vendorNotifications = Notification::where('type', 'vendor')
                                            ->orderBy('created_at', 'desc')
                                            ->take(5)
                                            ->get();
 
-        // ✅ Count unread notifications
+       
         $unreadCount = Notification::where('type', 'vendor')
                                    ->where('is_read', false)
                                    ->count();
@@ -69,7 +69,7 @@ class AccountVendorController extends Controller
                 'last_order' => null,
             ]);
 
-            // ✅ Add notification for new vendor
+           
             Notification::create([
                 'type' => 'vendor',
                 'message' => "New vendor '{$vendor->name}' has been added.",
@@ -90,7 +90,7 @@ class AccountVendorController extends Controller
     {
         $vendor = Vendor::findOrFail($id);
 
-        // ✅ Fetch notifications for the edit page
+        
         $vendorNotifications = Notification::where('type', 'vendor')
                                            ->orderBy('created_at', 'desc')
                                            ->take(5)
@@ -127,7 +127,7 @@ class AccountVendorController extends Controller
                 'phone' => $request->phone,
             ]);
 
-            // ✅ Add notification for updated vendor
+          
             Notification::create([
                 'type' => 'vendor',
                 'message' => "Vendor '{$vendor->name}' has been updated.",
@@ -152,7 +152,7 @@ class AccountVendorController extends Controller
         try {
             $vendor->delete();
 
-            // ✅ Add notification for deleted vendor
+            
             Notification::create([
                 'type' => 'vendor',
                 'message' => "Vendor '{$vendorName}' has been deleted.",

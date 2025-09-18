@@ -41,109 +41,121 @@ class InventoryController extends Controller
 
         return view('inventory.index', compact('items'));
     }
+public function store(Request $request)
+{
+    $validator = Validator::make($request->all(), [
+        'item_name' => 'required|string|max:255',
+        'category' => 'required|string|in:Rings,Necklaces,Bracelets,Earrings',
+        'stock' => 'required|integer|min:0',
+        'price' => 'required|numeric|min:0',
+        'discount' => 'nullable|numeric|min:0|max:100', // discount in %
+        'supplier' => 'nullable|string|max:255',
+    ]);
 
-    public function store(Request $request)
-    {
-        $validator = Validator::make($request->all(), [
-            'item_name' => 'required|string|max:255',
-            'category' => 'required|string|in:Rings,Necklaces,Bracelets,Earrings',
-            'stock' => 'required|integer|min:0',
-            'price' => 'required|numeric|min:0',
-            'supplier' => 'nullable|string|max:255',
-        ]);
-
-        if ($validator->fails()) {
-            if ($request->expectsJson()) {
-                return response()->json([
-                    'success' => false,
-                    'errors' => $validator->errors(),
-                ], 422);
-            }
-            return redirect()->back()->withErrors($validator)->withInput();
-        }
-
-        // Generate a unique SKU
-        do {
-            $sku = 'JWL-' . Str::upper(Str::random(6));
-        } while (InventoryItem::where('sku', $sku)->exists());
-
-        $item = InventoryItem::create([
-            'sku' => $sku,
-            'item_name' => $request->item_name,
-            'category' => $request->category,
-            'stock' => $request->stock,
-            'price' => $request->price,
-            'supplier' => $request->supplier ?? null,
-        ]);
-
-        // Notification save
-        Notification::create([
-            'type' => 'inventory',
-            'message' => "New item added: {$item->item_name} ({$item->sku})",
-            'is_read' => false,
-        ]);
-
+    if ($validator->fails()) {
         if ($request->expectsJson()) {
             return response()->json([
-                'success' => true,
-                'message' => 'Item added successfully!',
-                'item' => $item,
-            ]);
+                'success' => false,
+                'errors' => $validator->errors(),
+            ], 422);
         }
-
-        return redirect()->route('admin.inventory.index')->with('success', 'Item added successfully!');
+        return redirect()->back()->withErrors($validator)->withInput();
     }
+
+    // Generate SKU
+    do {
+        $sku = 'JWL-' . Str::upper(Str::random(6));
+    } while (InventoryItem::where('sku', $sku)->exists());
+
+    $price = $request->price;
+    $discount = $request->discount ?? 0;
+    $discounted_price = $price - ($price * $discount / 100);
+
+    $item = InventoryItem::create([
+        'sku' => $sku,
+        'item_name' => $request->item_name,
+        'category' => $request->category,
+        'stock' => $request->stock,
+        'price' => $price,
+        'discount' => $discount,
+        'discounted_price' => $discounted_price,
+        'supplier' => $request->supplier ?? null,
+    ]);
+
+    Notification::create([
+        'type' => 'inventory',
+        'message' => "New item added: {$item->item_name} ({$item->sku})",
+        'is_read' => false,
+    ]);
+
+    if ($request->expectsJson()) {
+        return response()->json([
+            'success' => true,
+            'message' => 'Item added successfully!',
+            'item' => $item,
+        ]);
+    }
+
+    return redirect()->route('admin.inventory.index')->with('success', 'Item added successfully!');
+}
 
     public function edit(InventoryItem $inventory)
     {
         return view('admin.inventory.edit', compact('inventory'));
     }
 
-    public function update(Request $request, InventoryItem $inventory)
-    {
-        $validator = Validator::make($request->all(), [
-            'item_name' => 'required|string|max:255',
-            'category' => 'required|string|in:Rings,Necklaces,Bracelets,Earrings',
-            'stock' => 'required|integer|min:0',
-            'price' => 'required|numeric|min:0',
-            'supplier' => 'nullable|string|max:255',
-        ]);
+  public function update(Request $request, InventoryItem $inventory)
+{
+    $validator = Validator::make($request->all(), [
+        'item_name' => 'required|string|max:255',
+        'category' => 'required|string|in:Rings,Necklaces,Bracelets,Earrings',
+        'stock' => 'required|integer|min:0',
+        'price' => 'required|numeric|min:0',
+        'discount' => 'nullable|numeric|min:0|max:100',
+        'supplier' => 'nullable|string|max:255',
+    ]);
 
-        if ($validator->fails()) {
-            if ($request->expectsJson()) {
-                return response()->json([
-                    'success' => false,
-                    'errors' => $validator->errors(),
-                ], 422);
-            }
-            return redirect()->back()->withErrors($validator)->withInput();
-        }
-
-        $inventory->update([
-            'item_name' => $request->item_name,
-            'category' => $request->category,
-            'stock' => $request->stock,
-            'price' => $request->price,
-            'supplier' => $request->supplier ?? null,
-        ]);
-
-        // Optional: Notification for update
-        Notification::create([
-            'type' => 'inventory',
-            'message' => "Item updated: {$inventory->item_name} ({$inventory->sku})",
-            'is_read' => false,
-        ]);
-
+    if ($validator->fails()) {
         if ($request->expectsJson()) {
             return response()->json([
-                'success' => true,
-                'message' => 'Item updated successfully!',
-                'item' => $inventory,
-            ]);
+                'success' => false,
+                'errors' => $validator->errors(),
+            ], 422);
         }
-
-        return redirect()->route('admin.inventory.index')->with('success', 'Item updated successfully!');
+        return redirect()->back()->withErrors($validator)->withInput();
     }
+
+    $price = $request->price;
+    $discount = $request->discount ?? 0;
+    $discounted_price = $price - ($price * $discount / 100);
+
+    $inventory->update([
+        'item_name' => $request->item_name,
+        'category' => $request->category,
+        'stock' => $request->stock,
+        'price' => $price,
+        'discount' => $discount,
+        'discounted_price' => $discounted_price,
+        'supplier' => $request->supplier ?? null,
+    ]);
+
+    Notification::create([
+        'type' => 'inventory',
+        'message' => "Item updated: {$inventory->item_name} ({$inventory->sku})",
+        'is_read' => false,
+    ]);
+
+    if ($request->expectsJson()) {
+        return response()->json([
+            'success' => true,
+            'message' => 'Item updated successfully!',
+            'item' => $inventory,
+        ]);
+    }
+
+    return redirect()->route('admin.inventory.index')->with('success', 'Item updated successfully!');
+}
+
 
     public function destroy(InventoryItem $inventory)
     {

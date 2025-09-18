@@ -89,7 +89,7 @@
       <div class="tab-btn active">Register</div>
     </div>
 
-    <form action="{{ route('register') }}" method="POST" id="registerForm">
+  <form action="{{ route('register') }}" method="POST" id="registerForm">
     @csrf
 
     <div class="mb-3">
@@ -114,16 +114,23 @@
         <input type="password" class="form-control bg-dark text-white border-0" id="password_confirmation" name="password_confirmation" placeholder="Confirm your password" required>
     </div>
 
-    <div class="mb-3">
-        <label for="role" class="form-label">Register As</label>
-        <select class="form-select bg-dark text-white border-0" id="role" name="role" required>
-            <option value="Admin">Admin</option>
-            <option value="Super Admin">Super Admin</option>
-        
-        </select>
-    </div>
+    <!-- Role Selection: Only for Super Admins -->
+ @auth
+        @if(auth()->user()->role === 'super_admin')
+        <div class="mb-3">
+            <label for="role" class="form-label">Register As</label>
+            <select class="form-select bg-dark text-white border-0" id="role" name="role" required>
+                <option value="admin">Admin</option>
+            </select>
+        </div>
+        @else
+        <input type="hidden" name="role" value="super_admin">
+        @endif
+    @else
+        <input type="hidden" name="role" value="super_admin">
+    @endauth
 
-    <div class="mb-3">
+   <div class="mb-3">
         <label for="access_code" class="form-label">Access Code</label>
         <input type="text" class="form-control bg-dark text-white border-0" id="access_code" name="access_code" placeholder="Enter authorization code" required>
         <div class="form-text">Required for account creation verification</div>

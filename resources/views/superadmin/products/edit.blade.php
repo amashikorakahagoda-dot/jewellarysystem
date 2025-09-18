@@ -584,6 +584,9 @@
             <option value="Ring" {{ $product->category=='Ring' ? 'selected':'' }}>Ring</option>
             <option value="Necklace" {{ $product->category=='Necklace' ? 'selected':'' }}>Necklace</option>
             <option value="Bracelet" {{ $product->category=='Bracelet' ? 'selected':'' }}>Bracelet</option>
+            <option value="Earrings" {{ $product->category=='Earrings' ? 'selected':'' }}>Earrings</option>
+            <option value="Pendant" {{ $product->category=='Pendant' ? 'selected':'' }}>Pendant</option>
+             <option value="Chain" {{ $product->category=='Chain' ? 'selected':'' }}>Chain</option>
           </select>
         </div>
       </div>
@@ -594,7 +597,7 @@
           <input type="number" step="0.01" class="form-control" name="gold_weight" value="{{ $product->gold_weight }}">
         </div>
         <div class="col-md-6">
-          <label>Price ($)</label>
+          <label>Price (LKR)</label>
           <input type="number" step="0.01" class="form-control" name="price" value="{{ $product->price }}">
         </div>
       </div>
@@ -629,13 +632,13 @@ const sidebar = document.getElementById('sidebar');
 const overlay = document.getElementById('sidebarOverlay');
 
 mobileToggle.addEventListener('click', function() {
-    sidebar.classList.toggle('mobile-active'); // toggle mobile-active class
-    overlay.classList.toggle('active');        // show/hide overlay
+    sidebar.classList.toggle('mobile-active'); 
+    overlay.classList.toggle('active');        
 
     if (sidebar.classList.contains('mobile-active')) {
-        document.body.style.overflow = 'hidden'; // prevent body scroll
+        document.body.style.overflow = 'hidden'; 
     } else {
-        document.body.style.overflow = '';       // restore scroll
+        document.body.style.overflow = '';       
     }
 });
 

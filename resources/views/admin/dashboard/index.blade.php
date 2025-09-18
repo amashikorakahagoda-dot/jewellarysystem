@@ -184,7 +184,7 @@ body {
 /* Main content */
 .main-content {
     margin-left: var(--sidebar-width);
-    padding-top: calc(var(--topbar-height) + 20px); /* Added 20px gap below topbar */
+    padding-top: calc(var(--topbar-height) + 20px);
     min-height: 100vh;
     padding-left: 25px;
     padding-right: 25px;
@@ -238,11 +238,11 @@ body {
 .stat-card-2 .stat-icon { background-color: #6f42c1; color: #fff; }
 .stat-card-3 .stat-icon { background-color: #28a745; color: #fff; }
 .stat-card-4 .stat-icon { background-color: #8b4513; color: #f1c40f; }
-/* Event Items */
+
 .event-item { border-radius:10px; padding:15px; color:#fff; margin-bottom:10px; }
 .view-calendar-btn { text-decoration:none; display:block; text-align:center; padding:10px 0; border-radius:8px; font-weight:600; }
 
-/* Custom table styles */
+
 .table {
     color: #e6e6e6;
     border-color: #2a2a2a;
@@ -261,27 +261,27 @@ body {
 .table>:not(caption)>*>* {
     padding: .5rem .5rem;
     color: var(--bs-table-color-state, var(--bs-table-color-type, var(--bs-table-color)));
-    background-color: #000; /* table background black */
+    background-color: #000; 
     border-bottom-width: var(--bs-border-width);
     box-shadow: inset 0 0 0 9999px var(--bs-table-bg-state, var(--bs-table-bg-type, var(--bs-table-accent-bg)));
 }
-/* Item column (1st column) text white */
+
 #salesTableBody td:nth-child(1) {
     color: white;
 }
 
-/* Customer (2nd) and Date (3rd) columns text dark gray */
+
 #salesTableBody td:nth-child(2),
 #salesTableBody td:nth-child(3) {
     color: #333;
 }
 
-/* Amount column (4th) text green */
+
 #salesTableBody td:nth-child(4) {
     color: #28a745;
 }
 
-/* Remove bottom border from last row */
+
 #salesTableBody tr:last-child td {
     border-bottom: none;
 }
@@ -326,7 +326,7 @@ body {
         --sidebar-width: 280px;
     }
     
-    /* Sidebar mobile behavior */
+   
     .sidebar {
         transform: translateX(-100%);
         width: var(--sidebar-width);
@@ -335,18 +335,18 @@ body {
         transform: translateX(0);
     }
     
-    /* Show overlay when sidebar is active on mobile */
+    
     .sidebar-overlay.active {
         display: block;
     }
     
-    /* Topbar adjustments */
+    
     .topbar {
         left: 0;
         padding: 0 15px;
     }
     .topbar.active {
-        left: 0; /* Keep at 0 for mobile */
+        left: 0; 
     }
     
     /* Main content adjustments */
@@ -356,17 +356,16 @@ body {
         padding-top: calc(var(--topbar-height) + 15px);
     }
     .main-content.active {
-        margin-left: 0; /* Keep at 0 for mobile */
+        margin-left: 0; 
     }
     
-    /* Hide search on smaller screens */
+   
     .topbar input {
         display: none;
     }
     
 
-    
-    /* Stat cards mobile layout */
+
     .stat-card .card-body {
         padding: 15px;
         gap: 10px;
@@ -396,10 +395,10 @@ body {
         vertical-align: middle;
     }
     
-    /* Hide some table columns on mobile */
+  
     .table th:nth-child(3),
     .table td:nth-child(3) {
-        display: none; /* Hide date column */
+        display: none;
     }
     
     /* Action buttons mobile */
@@ -791,7 +790,7 @@ body {
                                         <td class="item">{{ $sale->items }}</td>
                                         <td class="customer">{{ $sale->customer }}</td>
                                         <td class="date">{{ $sale->date ? $sale->date->format('Y-m-d') : 'N/A' }}</td>
-                                        <td class="text-success">${{ number_format($sale->total, 2) }}</td>
+                                        <td class="text-success">LKR{{ number_format($sale->total, 2) }}</td>
                               
                                     </tr>
                                 @empty
@@ -903,12 +902,12 @@ body {
       <!-- View Calendar Button -->
 <a href="{{ route('admin.dashboard.events') }}" 
    id="viewCalendarBtn"
-   class="view-calendar-btn d-block text-center fw-bold mt-2"
+   class="view-calendar-btn d-block text-center fw-bold mt-3"
    style="text-decoration:none; color:#ffc107; padding:10px 0;">
     View Calendar
 </a>
 
-    </div>
+</div>
 </div>
 
                 </div>
@@ -1021,7 +1020,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 <td class="item">${sale.items}</td>
                 <td class="customer">${sale.customer}</td>
                 <td class="date">${sale.date}</td>
-                <td class="text-success">$${Number(sale.amount).toFixed(2)}</td>
+                <td class="text-success">LKR ${Number(sale.amount).toFixed(2)}</td>
             `;
             salesTableBody.appendChild(row);
         }
@@ -1061,7 +1060,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
 
         const sale = {
-            id: Date.now(), // temporary ID
+            id: Date.now(),
             items,
             customer,
             date,
@@ -1145,15 +1144,15 @@ document.addEventListener('DOMContentLoaded', function() {
         // Monthly Sales
         let totalSales = 0;
         rows.forEach(r => {
-            const amountText = r.querySelector('td.text-success').textContent.replace('$','').replace(/,/g,'');
+            const amountText = r.querySelector('td.text-success').textContent.replace('LKR','').replace(/,/g,'');
             totalSales += parseFloat(amountText) || 0;
         });
-        statElements.monthlySales.textContent = `$${totalSales.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+        statElements.monthlySales.textContent = `LKR ${totalSales.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
 
         // Growth (compare first row to last row)
         if(rows.length >= 2) {
-            const firstAmount = parseFloat(rows[0].querySelector('td.text-success').textContent.replace('$','').replace(/,/g,''));
-            const lastAmount = parseFloat(rows[rows.length-1].querySelector('td.text-success').textContent.replace('$','').replace(/,/g,''));
+            const firstAmount = parseFloat(rows[0].querySelector('td.text-success').textContent.replace('LKR','').replace(/,/g,''));
+            const lastAmount = parseFloat(rows[rows.length-1].querySelector('td.text-success').textContent.replace('LKR','').replace(/,/g,''));
             const growth = ((firstAmount - lastAmount) / (lastAmount || 1) * 100).toFixed(2);
             statElements.growth.textContent = `${growth >=0 ? '+' : ''}${growth}%`;
         } else {

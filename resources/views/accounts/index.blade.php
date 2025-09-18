@@ -124,7 +124,7 @@
         /* Placeholder text color white */
         .search-input::placeholder {
          color: #fff;
-        opacity: 1; /* Ensure full visibility in all browsers */
+        opacity: 1; 
         }
         /* Mobile specific styles */
         .mobile-topbar {
@@ -658,7 +658,7 @@
 
     .main-content {
         margin-left: 0;
-        padding-top: 80px; /* Increased to account for mobile topbar */
+        padding-top: 80px;
         padding-left: 12px;
         padding-right: 12px;
         padding-bottom: 20px;
@@ -1389,7 +1389,7 @@
                                 <div class="customer-phone"><i class="bi bi-telephone"></i> {{ $customer->phone ?? 'N/A' }}</div>
                             </td>
                             <td class="customer-purchases">{{ $customer->purchases }}</td>
-                            <td class="customer-total-spent">${{ number_format($customer->total_spent, 2) }}</td>
+                            <td class="customer-total-spent">LKR {{ number_format($customer->total_spent, 2) }}</td>
                             <td class="customer-last-purchase">{{ $customer->last_purchase ?? 'N/A' }}</td>
                             <td>
                                 <button class="action-btn action-edit" data-id="{{ $customer->id }}" data-name="{{ $customer->name }}" data-email="{{ $customer->email }}" data-phone="{{ $customer->phone }}" aria-label="Edit customer"><i class="bi bi-pencil-square"></i></button>

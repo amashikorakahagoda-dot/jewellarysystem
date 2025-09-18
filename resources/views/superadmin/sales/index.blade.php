@@ -297,7 +297,7 @@
 /* Keep card size, reduce internal space */
 @media (max-width: 768px) {
   .stat-card {
-    padding: 8px; /* slightly smaller padding */
+    padding: 8px; 
     margin: 6px 0;
   }
 
@@ -305,8 +305,8 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 2px; /* smaller gap between items */
-    padding: 4px 0; /* reduce internal padding */
+    gap: 2px; 
+    padding: 4px 0; 
     text-align: center;
   }
 
@@ -314,28 +314,28 @@
     width: 26px;
     height: 26px;
     font-size: 0.95rem;
-    margin-bottom: 1px; /* remove extra space below icon */
+    margin-bottom: 1px; 
   }
 
   .stat-card .stat-value {
     font-size: 1.05rem;
-    margin: 0; /* remove default margin */
+    margin: 0; 
   }
 
   .stat-card .stat-label {
     font-size: 0.65rem;
-    margin: 0; /* remove default margin */
+    margin: 0; 
   }
 }
 
 @media (max-width: 576px) {
   .stat-card {
-    padding: 6px; /* smaller card padding */
+    padding: 6px; 
     margin: 4px 0;
   }
 
   .stat-card .card-body {
-    gap: 1px; /* minimal gap */
+    gap: 1px; 
     padding: 3px 0;
   }
 
@@ -532,9 +532,7 @@
 
    <div style="position: relative;">
     <button id="salesNotificationBell" class="btn btn-link position-relative" style="background:none; border:none; cursor:pointer;">
-        <!-- White bell icon -->
         <i class="bi bi-bell fs-4 text-white"></i>
-        <!-- Notification badge: red background, yellow text -->
         <span id="salesNotificationCount" class="badge rounded-circle position-absolute top-0 start-100 translate-middle" 
               style="background-color: #ebb912ff; color: #000; width: 18px; height: 18px; font-size: 10px; display: flex; justify-content: center; align-items: center;" hidden>
             0
@@ -613,8 +611,9 @@
                             <i class="bi bi-currency-dollar fs-4"></i>
                         </div>
                         <div>
-                            <div class="stat-label">Today's Estimated Sales</div>
-                            <div class="stat-value" id="todaySales">$0.00</div>
+                           <div class="stat-label">Today's Estimated Sales</div>
+<div class="stat-value" id="todaySales">LKR 0.00</div>
+
                         </div>
                     </div>
                 </div>
@@ -640,7 +639,7 @@
                         </div>
                         <div>
                             <div class="stat-label">Pending</div>
-                            <div class="stat-value" id="pendingSales">$0.00</div>
+                            <div class="stat-value" id="pendingSales">LKR 0.00</div>
                         </div>
                     </div>
                 </div>
@@ -738,7 +737,7 @@
                                         <td class="customer"><span class="customer-icon"><i class="bi bi-person-fill"></i></span>{{ $sale->customer }}</td>
                                         <td class="date">{{ \Carbon\Carbon::parse($sale->date)->format('Y-m-d') }}</td>
                                         <td class="item">{{ $sale->items }} x{{ $sale->amount }}</td>
-                                        <td class="text-success">${{ number_format($sale->total, 2) }}</td>
+                                        <td class="text-success">LKR {{ number_format($sale->total, 2) }}</td>
                                         <td class="payment">{{ $sale->payment }}</td>
                                         <td>
                                             @if($sale->status == 'Completed')
@@ -1195,9 +1194,9 @@ function updateStatCards() {
             const pendingSales = document.getElementById('pendingSales');
             const growth = document.getElementById('growth');
             
-            if (todaySales) todaySales.textContent = `$${data.stats.today_sales}`;
+            if (todaySales) todaySales.textContent = `LKR ${data.stats.today_sales}`;
             if (totalOrders) totalOrders.textContent = data.stats.total_orders;
-            if (pendingSales) pendingSales.textContent = `$${data.stats.pending_sales}`;
+            if (pendingSales) pendingSales.textContent = `LKR ${data.stats.pending_sales}`;
             if (growth) growth.textContent = `${data.stats.growth}%`;
         } else {
             showErrorToast(data.message || 'Failed to load stats');

@@ -25,35 +25,21 @@ class SuperDashboardController extends Controller
     $start   = max($current - 2, 1);
     $end     = min($current + 2, $last);
 
-    // Fetch all stores
+ 
     $stores = Store::all();
-
-    // Calculate total monthly revenue
     $totalRevenue = $stores->sum('monthly_revenue');
-
-    // Calculate average growth from Store table
-    $avgGrowth = $stores->avg('growth'); // this will be used in the card
-
-    // Today's estimated customers
+    $avgGrowth = $stores->avg('growth'); 
     $todayCustomers = User::whereDate('created_at', now())->count();
-
-    // Total inventory from InventoryItem table
     $totalInventoryItems = InventoryItem::sum('stock');
-
-    // Last 5 notifications for superadmin
     $notifications = Notification::where('type', 'superadmin')
                                  ->orderBy('created_at', 'desc')
                                  ->take(5)
                                  ->get();
 
-    // Count unread notifications
     $unreadCount = Notification::where('type', 'superadmin')
                                ->where('is_read', false)
                                ->count();
-
-    // Pass all variables to the Blade
- // Calculate total annual revenue from stores
-$annualRevenue = Store::sum('monthly_revenue'); // or from Sale table if needed
+$annualRevenue = Store::sum('monthly_revenue'); 
 
 return view('superadmin.dashboard.index', compact(
     'admins', 'stores', 'todayCustomers', 'totalInventoryItems',
@@ -65,44 +51,50 @@ return view('superadmin.dashboard.index', compact(
 
 
 
-    // Revenue chart data
-    public function getRevenueData(Request $request)
-    {
-        $period = $request->period;
-        $labels = [];
-        $values = [];
+  public function getRevenueData(Request $request)
+{
+    $period = $request->period;
+    $labels = [];
+    $values = [];
 
-        switch($period) {
-            case 'monthly':
-                $labels = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-                foreach(range(1,12) as $month) {
-                    $values[] = Sale::whereMonth('created_at', $month)
-                                    ->whereYear('created_at', date('Y'))
-                                    ->sum('amount');
-                }
-                break;
+    switch($period) {
+        case 'monthly':
+            $labels = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+            $values = collect(range(1,12))->map(fn($month) => 
+                Sale::whereYear('date', date('Y'))
+                    ->whereMonth('date', $month)
+                    ->sum('total')
+            )->toArray();
+            break;
 
-            case 'quarterly':
-                $labels = ['Q1','Q2','Q3','Q4'];
-                for($q=1; $q<=4; $q++){
-                    $months = range(($q-1)*3+1, $q*3);
-                    $values[] = Sale::whereIn(\DB::raw('MONTH(created_at)'), $months)
-                                    ->whereYear('created_at', date('Y'))
-                                    ->sum('amount');
-                }
-                break;
+        case 'quarterly':
+            $labels = ['Q1','Q2','Q3','Q4'];
+            $values = collect(range(1,4))->map(function($q) {
+                $months = range(($q-1)*3+1, $q*3);
+                return Sale::whereYear('date', date('Y'))
+                           ->whereIn(\DB::raw('MONTH(date)'), $months)
+                           ->sum('total');
+            })->toArray();
+            break;
 
-            case 'yearly':
-                $years = range(date('Y')-3, date('Y'));
-                foreach($years as $y){
-                    $labels[] = $y;
-                    $values[] = Sale::whereYear('created_at', $y)->sum('amount');
-                }
-                break;
-        }
+        case 'yearly':
+            $years = range(date('Y') - 3, date('Y'));
+            $labels = $years;
+            $values = collect($years)->map(fn($y) => 
+                Sale::whereYear('date', $y)->sum('total')
+            )->toArray();
+            break;
 
-        return response()->json(['labels'=>$labels,'values'=>$values]);
+        default:
+            return response()->json(['success' => false, 'message' => 'Invalid period']);
     }
+
+    return response()->json([
+        'success' => true,
+        'labels' => $labels,
+        'values' => $values
+    ]);
+}
 
     // Store new Admin or Super Admin
     public function storeAdmin(Request $request)

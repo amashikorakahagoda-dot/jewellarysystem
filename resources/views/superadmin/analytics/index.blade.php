@@ -568,7 +568,7 @@
                                  style="width: 50px; height: 50px;">
                                 <i class="bi bi-currency-dollar fs-5"></i>
                             </div>
-                            <div class="stat-label fs-4 fw-bold">${{ number_format($totalSales, 1) }}{{ $totalSales >= 1000000 ? 'M' : ($totalSales >= 1000 ? 'K' : '') }}</div>
+                            <div class="stat-label fs-4 fw-bold">LKR {{ number_format($totalSales, 1) }}{{ $totalSales >= 1000000 ? 'M' : ($totalSales >= 1000 ? 'K' : '') }}</div>
                             <div class="stat-value mb-1">Total Sales</div>
                         </div>
                         <div class="stat-change {{ $growthPercentage >= 0 ? 'text-success' : 'text-danger' }} fs-6 position-absolute" style="top: 40px; right: 20px;">
@@ -617,7 +617,7 @@
                                  style="width: 50px; height: 50px; background-color: #2ecc71; color: white;">
                                 <i class="bi bi-graph-up-arrow fs-5"></i>
                             </div>
-                            <div class="stat-label fs-4 fw-bold">${{ number_format($netProfit/1000, 0) }}K</div>
+                            <div class="stat-label fs-4 fw-bold">LKR {{ number_format($netProfit/1000, 0) }}K</div>
                             <div class="stat-value mb-1">Net Profit</div>
                         </div>
                         <div class="stat-change text-success fs-6 position-absolute" style="top: 40px; right: 20px;">↑ 15.7%</div>
@@ -646,7 +646,7 @@
                         <div class="col-4">
                             <div class="card text-white p-3" style="background-color: #070c17ff; border: none; text-align: left;">
                                 <h6>Total Revenue</h6>
-                                <p style="font-size: 1.5rem; font-weight: bold;">${{ number_format($totalSales, 0) }}</p>
+                                <p style="font-size: 1.5rem; font-weight: bold;">LKR {{ number_format($totalSales, 0) }}</p>
                                 <p style="font-size: 1rem; display: flex; align-items: center; gap: 5px; justify-content: flex-start;">
                                     <i class="bi bi-arrow-up text-success"></i> {{ number_format($growthPercentage, 1) }}%
                                 </p>
@@ -664,7 +664,7 @@
                         <div class="col-4">
                             <div class="card text-white p-3" style="background-color: #070c17ff; border: none; text-align: left;">
                                 <h6>Avg. Order Value</h6>
-                                <p style="font-size: 1.5rem; font-weight: bold;">${{ number_format($totalSales / ($totalCustomers ?: 1), 0) }}</p>
+                                <p style="font-size: 1.5rem; font-weight: bold;">LKR {{ number_format($totalSales / ($totalCustomers ?: 1), 0) }}</p>
                                 <p style="font-size: 1rem; display: flex; align-items: center; gap: 2px; justify-content: flex-start;">
                                     <i class="bi bi-arrow-up text-success"></i> 3.7%
                                 </p>
@@ -739,7 +739,7 @@
                                     </td>
                                     <td>{{ $product->category }}</td>
                                     <td style="color:white;">{{ number_format($product->total_sold) }}</td>
-                                    <td style="color: #ddbb00ff;">${{ number_format($product->revenue) }}</td>
+                                    <td style="color: #ddbb00ff;">LKR {{ number_format($product->revenue) }}</td>
                                     <td style="color:{{ $index % 2 == 0 ? 'green' : 'red' }};">
                                         <i class="bi bi-arrow-{{ $index % 2 == 0 ? 'up' : 'down' }} me-1"></i>{{ $index % 2 == 0 ? 'Up' : 'Down' }}
                                     </td>
@@ -775,7 +775,7 @@
                                         </div>
                                         <span style="white-space:nowrap; font-size:16px; font-weight:500;">{{ $store['store'] }}</span>
                                     </div>
-                                    <span style="color:#f1c40f; font-size:16px; font-weight:bold;">${{ number_format($store['amount']) }}</span>
+                                    <span style="color:#f1c40f; font-size:16px; font-weight:bold;">LKR {{ number_format($store['amount']) }}</span>
                                 </div>
                                 <div class="d-flex justify-content-between mt-2" style="font-size:14px;">
                                     <span>Transactions</span>
@@ -783,7 +783,7 @@
                                 </div>
                                 <div class="d-flex justify-content-between" style="font-weight:bold; font-size:15px;">
                                     <span>{{ number_format($store['amount'] / ($store['amount'] / 1000)) }}</span>
-                                    <span>${{ number_format($store['amount'] / ($store['amount'] / 1000)) }}</span>
+                                    <span>LKR {{ number_format($store['amount'] / ($store['amount'] / 1000)) }}</span>
                                 </div>
                             </div>
                         @endforeach
@@ -797,7 +797,7 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script> <!-- If not already included -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script> 
 <script>
     // Sidebar toggle functionality
     const sidebar = document.getElementById('sidebar');
@@ -973,7 +973,7 @@
         const monthlyRevenueData = @json($monthlyRevenue);
         const chartData = {
             Revenue: monthlyRevenueData.map(item => item.revenue),
-            Orders: monthlyRevenueData.map(item => item.revenue / 1000), // Placeholder: Adjust with actual order count
+            Orders: monthlyRevenueData.map(item => item.revenue / 1000), 
             Profit: monthlyRevenueData.map(item => item.revenue * 0.35)
         };
         const labels = monthlyRevenueData.map(item => item.month);
@@ -1060,7 +1060,7 @@
 
         // Header
         doc.setFillColor(bgColor);
-        doc.rect(0, 0, 210, 40, 'F'); // Background for header
+        doc.rect(0, 0, 210, 40, 'F');
         doc.setTextColor(accentColor);
         doc.setFontSize(20);
         doc.text('Luxury Gems - Store Performance Report', 105, 20, { align: 'center' });
@@ -1071,12 +1071,12 @@
         // Summary Stats
         const salesByStore = @json($salesByStore);
         const totalRevenue = salesByStore.reduce((sum, store) => sum + store.amount, 0);
-        const totalOrders = salesByStore.reduce((sum, store) => sum + (store.amount / 1250), 0); // Placeholder
-        const totalTransactions = salesByStore.length * 30; // Placeholder
+        const totalOrders = salesByStore.reduce((sum, store) => sum + (store.amount / 1250), 0); 
+        const totalTransactions = salesByStore.length * 30; 
         const avgOrderValue = totalRevenue / totalOrders;
 
         doc.setFillColor('#000');
-        doc.rect(10, 50, 190, 30, 'F'); // Stats background
+        doc.rect(10, 50, 190, 30, 'F'); 
         doc.setTextColor(textColor);
         doc.setFontSize(10);
         const stats = [
@@ -1102,14 +1102,14 @@
         doc.text('Store Performance Details', 10, 90);
         doc.setLineWidth(0.5);
         doc.setDrawColor('#333');
-        doc.line(10, 95, 200, 95); // Underline
+        doc.line(10, 95, 200, 95); 
 
         // Table
         const headers = ['Store', 'Revenue', 'Orders', 'Transactions', 'Avg Order', 'Growth %'];
         const columnWidths = [50, 30, 25, 30, 30, 25];
         let y = 100;
         doc.setFillColor('#000');
-        doc.rect(10, y, 190, 8, 'F'); // Table header background
+        doc.rect(10, y, 190, 8, 'F'); 
         doc.setTextColor(textColor);
         doc.setFontSize(10);
         doc.setFont('helvetica', 'bold');
@@ -1120,8 +1120,8 @@
         // Table Rows
         y += 8;
         salesByStore.forEach(store => {
-            const orders = store.amount / 1250; // Placeholder
-            const transactions = orders / 8.33; // Placeholder
+            const orders = store.amount / 1250;
+            const transactions = orders / 8.33; 
             const avgOrder = store.amount / orders;
             const growth = Math.random() > 0.5 ? `+${(Math.random() * 15).toFixed(1)}%` : `-${(Math.random() * 5).toFixed(1)}%`;
             const row = [
@@ -1158,34 +1158,33 @@
 }
 
 function handleMobileSearch(event) {
-    event.preventDefault(); // Prevent default form submission
+    event.preventDefault(); 
     const query = document.querySelector('input[name="q"]').value.trim();
     if (query) {
-        // Redirect to search results page with query param
+        
         window.location.href = `search.html?q=${encodeURIComponent(query)}`;
-        // Alternative: For dynamic/AJAX search without reload, uncomment below and implement updateResults()
-        // fetch(`/api/search?q=${encodeURIComponent(query)}`).then(response => response.json()).then(updateResults);
+       
     }
 }
 
 $(document).ready(function() {
-    // Global CSRF setup for all AJAX requests
+   
     $.ajaxSetup({
         headers: {
             'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
         }
     });
 
-    // Function to update notifications and badge + full dropdown
+   
     function updateNotifications() {
         $.ajax({
             url: '{{ route("superadmin.analytics.notifications") }}',
             type: 'GET',
             dataType: 'json',
             success: function(data) {
-                console.log('Notifications fetched:', data);  // Debug: Check console
+                console.log('Notifications fetched:', data);  
 
-                // Update badge
+                
                 var unreadCount = data.filter(function(n) { return !n.is_read; }).length;
                 var bellIcon = $('#notificationDropdown i.bi-bell');
                 var badge = $('.notification-badge');
@@ -1197,7 +1196,7 @@ $(document).ready(function() {
                     badge.remove();
                 }
 
-                // Rebuild the full dropdown list
+              
                 var dropdownUl = $('#notificationDropdown + .dropdown-menu');
                 if (data.length === 0) {
                     dropdownUl.html('<li class="dropdown-item text-center">No notifications</li>');
@@ -1224,7 +1223,7 @@ $(document).ready(function() {
                 bindNotificationEvents();
             },
             error: function(xhr, status, error) {
-                console.error('Error fetching notifications:', error, xhr.responseText);  // Better logging
+                console.error('Error fetching notifications:', error, xhr.responseText);  
             }
         });
     }
@@ -1241,7 +1240,7 @@ $(document).ready(function() {
                 data: { ids: [id] },
                 success: function() {
                     $this.removeClass('bg-dark');
-                    updateNotifications();  // Refresh everything
+                    updateNotifications(); 
                 },
                 error: function(xhr, status, error) {
                     console.error('Error marking as read:', error);
@@ -1256,7 +1255,7 @@ $(document).ready(function() {
                 type: 'POST',
                 data: {},
                 success: function() {
-                    updateNotifications();  // Refresh everything
+                    updateNotifications(); 
                 },
                 error: function(xhr, status, error) {
                     console.error('Error marking all as read:', error);
@@ -1265,16 +1264,16 @@ $(document).ready(function() {
         });
     }
 
-    // Initial bind
+    
     bindNotificationEvents();
 
-    // Poll every 30 seconds
+    
     setInterval(updateNotifications, 30000);
 
-    // Initial load
+  
     updateNotifications();
 
-    // ... your existing mobile search, etc. ...
+   
 });
 </script>
 </body>

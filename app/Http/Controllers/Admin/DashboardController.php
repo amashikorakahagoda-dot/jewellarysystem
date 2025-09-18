@@ -1,23 +1,24 @@
 <?php
-// app/Http/Controllers/Admin/DashboardController.php
+
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Sale;
 use App\Models\InventoryItem;
-use App\Models\Event; // upcoming events model
+use App\Models\Event; 
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Log;
 
-use Illuminate\Support\Facades\Auth; // make sure this is at the top
+use Illuminate\Support\Facades\Auth; 
 
 class DashboardController extends Controller
 {
+    // Index
     public function index(Request $request)
     {
         try {
-            // Existing sales query
+            
             $status = $request->query('status');
             $search = $request->query('search');
             $dateFilter = $request->query('date_filter');
@@ -48,25 +49,25 @@ class DashboardController extends Controller
 
             $sales = $query->get();
 
-            // Fetch low-stock items (threshold = 5)
+            
             $lowStockItems = InventoryItem::where('stock', '<=', 5)
                 ->orderBy('stock', 'asc')
                 ->get();
 
-            // Fetch upcoming events
+           
             $upcomingEvents = Event::where('date', '>=', now())
                 ->orderBy('date', 'asc')
                 ->get();
 
-            // Get authenticated user
+            
             $user = Auth::user();
 
-            // Pass everything to the view
+           
             return view('admin.dashboard.index', compact(
                 'sales', 
                 'lowStockItems', 
                 'upcomingEvents', 
-                'user' // <-- add this
+                'user'
             ));
         } catch (\Exception $e) {
             Log::error('Error fetching dashboard data: ' . $e->getMessage());
@@ -75,7 +76,7 @@ class DashboardController extends Controller
     }
 
 
-
+//store
     public function store(Request $request)
     {
         try {
@@ -95,7 +96,7 @@ class DashboardController extends Controller
                 ], 422);
             }
 
-            // Generate unique order_id
+            
             $lastSale = Sale::latest('id')->first();
             $nextId = $lastSale ? $lastSale->id + 1 : 1;
             $orderId = 'ORD' . str_pad($nextId, 4, '0', STR_PAD_LEFT);
@@ -136,6 +137,7 @@ class DashboardController extends Controller
         }
     }
 
+    //show
     public function show($id)
     {
         $sale = Sale::findOrFail($id);
@@ -151,15 +153,15 @@ class DashboardController extends Controller
             'status' => $sale->status,
         ]);
     }
-// app/Http/Controllers/Admin/DashboardController.php
 
+//event
 public function events()
 {
     try {
-        // Fetch all events for the calendar
+       
         $events = Event::orderBy('date', 'asc')->get();
 
-        // Map events for FullCalendar
+        
         $calendarEvents = $events->map(function ($event) {
             return [
                 'title' => $event->title,
@@ -171,23 +173,24 @@ public function events()
             ];
         });
 
-        // Fetch next 3 upcoming events for sidebar
+       
         $upcomingEvents = Event::where('date', '>=', now())
             ->orderBy('date', 'asc')
             ->take(3)
             ->get();
 
-        // Pass both to the view
-        return view('admin.calendar', [
-            'events' => $calendarEvents,
-            'upcomingEvents' => $upcomingEvents
-        ]);
+       return view('admin.dashboard.calendar', [
+    'events' => $calendarEvents,
+    'upcomingEvents' => $upcomingEvents
+]);
+
     } catch (\Exception $e) {
         \Log::error('Error fetching events: ' . $e->getMessage());
         return back()->with('error', 'Failed to load events');
     }
 }
 
+//create event
 public function createEvent()
 {
     return view('admin.dashboard.create-event');
@@ -207,8 +210,8 @@ public function storeEvent(Request $request)
         'time' => $request->time,
     ]);
 
-    // Redirect to admin dashboard with success message
-    return redirect()->route('admin.dashboard') // make sure your route name matches dashboard index
+    
+    return redirect()->route('admin.dashboard') 
                      ->with('success', 'Event added successfully!');
 }
 

@@ -3,15 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Models\Customer;
-use App\Models\Notification; // ✅ Add Notifications
+use App\Models\Notification; 
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
 class AccountsController extends Controller
 {
-    /**
-     * Display a listing of customers
-     */
+   // Display a listing of customers
+     
     public function index(Request $request)
     {
         $search = $request->query('search');
@@ -37,7 +36,7 @@ class AccountsController extends Controller
         $totalCustomers = Customer::count();
         $showingCount = $customers->count();
 
-        // ✅ Fetch notifications for customers
+        
         $customerNotifications = Notification::where('type', 'customer')
             ->orderBy('created_at', 'desc')
             ->take(5)
@@ -71,9 +70,8 @@ class AccountsController extends Controller
         ));
     }
 
-    /**
-     * Show the form for editing the specified customer
-     */
+   // Show the form for editing the specified customer
+    
     public function edit($id)
     {
         $customer = Customer::findOrFail($id);
@@ -90,9 +88,8 @@ class AccountsController extends Controller
         return view('superadmin.accounts.edit', compact('customer', 'customerNotifications', 'unreadCount'));
     }
 
-    /**
-     * Store a newly created customer
-     */
+    // Store a newly created customer
+     
     public function store(Request $request)
     {
         $request->validate([
@@ -112,7 +109,7 @@ class AccountsController extends Controller
                 'last_purchase' => null,
             ]);
 
-            // ✅ Save notification
+            
             Notification::create([
                 'type' => 'customer',
                 'message' => "New customer '{$customer->name}' has been added.",
@@ -140,9 +137,8 @@ class AccountsController extends Controller
         }
     }
 
-    /**
-     * Update the specified customer
-     */
+   // Update the specified customer
+     
     public function update(Request $request, $id)
     {
         $customer = Customer::findOrFail($id);
@@ -160,7 +156,7 @@ class AccountsController extends Controller
                 'phone' => $request->phone,
             ]);
 
-            // ✅ Save notification
+           
             Notification::create([
                 'type' => 'customer',
                 'message' => "Customer '{$customer->name}' has been updated.",
@@ -188,9 +184,8 @@ class AccountsController extends Controller
         }
     }
 
-    /**
-     * Remove the specified customer
-     */
+    // Remove the specified customer
+    
     public function destroy($id)
     {
         try {
@@ -198,7 +193,7 @@ class AccountsController extends Controller
             $customerName = $customer->name;
             $customer->delete();
 
-            // ✅ Save notification
+            
             Notification::create([
                 'type' => 'customer',
                 'message' => "Customer '{$customerName}' has been deleted.",
@@ -217,18 +212,16 @@ class AccountsController extends Controller
         }
     }
 
-    /**
-     * Mark all notifications as read
-     */
+   // Mark all notifications as read
+    
     public function markNotificationsRead()
     {
         Notification::where('type', 'customer')->update(['is_read' => true]);
         return response()->json(['success' => true]);
     }
 
-    /**
-     * Generate a unique customer number
-     */
+    // Generate a unique customer number
+     
     private function generateCustomerNumber()
     {
         do {

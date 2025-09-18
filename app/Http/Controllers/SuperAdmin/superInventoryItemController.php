@@ -6,13 +6,13 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\InventoryItem;
 use App\Models\StockMovement;
-use App\Models\Notification; // ✅ Import Notification model
+use App\Models\Notification;
 
 class SuperInventoryItemController extends Controller
 {
     public function __construct()
     {
-        // ✅ Share notification variables with all views in this controller
+        // Share inventory notifications with all views
         $this->middleware(function ($request, $next) {
             $inventoryNotifications = Notification::where('type', 'inventory')
                                                   ->orderBy('created_at', 'desc')
@@ -24,100 +24,124 @@ class SuperInventoryItemController extends Controller
                                                 ->count();
 
             view()->share(compact('inventoryNotifications', 'inventoryUnreadCount'));
-
             return $next($request);
         });
     }
 
+    // List inventory items
     public function index()
     {
         $items = InventoryItem::paginate(7);
         $stockSummary = StockMovement::getMonthlySummary();
-        
         return view('superadmin.inventory.index', compact('items', 'stockSummary'));
     }
 
-    public function store(Request $request)
-    {
-        $request->validate([
-            'sku' => 'required|unique:inventory_items,sku',
-            'item_name' => 'required|string|max:255',
-            'category' => 'required|string|max:100',
-            'stock' => 'required|integer|min:0',
-            'price' => 'required|numeric|min:0',
-            'supplier' => 'nullable|string|max:255',
-        ], [
-            'sku.unique' => 'This SKU already exists in the database.',
-            'stock.min' => 'Stock quantity cannot be negative.',
-            'price.min' => 'Price cannot be negative.'
+    // Store new inventory item
+public function store(Request $request)
+{
+    $request->validate([
+        'sku'       => 'required|unique:inventory_items,sku',
+        'item_name' => 'required|string|max:255',
+        'category'  => 'required|string|max:100',
+        'stock'     => 'required|integer|min:0',
+        'price'     => 'required|numeric|min:0',
+        'cost'      => 'required|numeric|min:0',        
+        'supplier'  => 'required|string|max:255',      
+        'discount'  => 'nullable|numeric|min:0|max:100',
+    ], [
+        'sku.unique' => 'This SKU already exists.',
+        'stock.min'  => 'Stock cannot be negative.',
+        'price.min'  => 'Price cannot be negative.'
+    ]);
+
+    try {
+        
+        $discountedPrice = $request->price - ($request->price * ($request->discount ?? 0) / 100);
+
+        $item = InventoryItem::create([
+            'sku'             => $request->sku,
+            'item_name'       => $request->item_name,
+            'category'        => $request->category,
+            'stock'           => $request->stock,
+            'price'           => $request->price,
+            'cost'            => $request->cost,        
+            'supplier'        => $request->supplier,   
+            'discount'        => $request->discount ?? 0,
+            'discounted_price'=> $discountedPrice,
         ]);
 
-        try {
-            $item = InventoryItem::create([
-                'sku' => $request->sku,
-                'item_name' => $request->item_name,
-                'category' => $request->category,
-                'stock' => $request->stock,
-                'price' => $request->price,
-                'supplier' => $request->supplier,
-            ]);
-
-            if ($request->stock > 0) {
-                StockMovement::recordMovement(
-                    $item->id,
-                    'in',
-                    $request->stock,
-                    0,
-                    $request->stock,
-                    'new_item',
-                    'Initial stock for new item: ' . $request->item_name
-                );
-            }
-
-            // ✅ Notification
-            Notification::create([
-                'type' => 'inventory',
-                'message' => "New item '{$item->item_name}' added with {$item->stock} units.",
-                'is_read' => false,
-            ]);
-
-            return redirect()->route('superadmin.inventory.index')->with('success', 'Item added successfully!');
-
-        } catch (\Exception $e) {
-            return redirect()->back()
-                             ->withInput()
-                             ->with('error', 'Error saving item: ' . $e->getMessage());
+        // Record initial stock
+        if ($request->stock > 0) {
+            StockMovement::recordMovement(
+                $item->id,
+                'in',
+                $request->stock,
+                0,
+                $request->stock,
+                'new_item',
+                'Initial stock for new item: ' . $request->item_name
+            );
         }
-    }
 
+        // Notification
+        Notification::create([
+            'type'    => 'inventory',
+            'message' => "New item '{$item->item_name}' added with {$item->stock} units.",
+            'is_read' => false,
+        ]);
+
+        return redirect()->route('superadmin.inventory.index')
+                         ->with('success', 'Item added successfully!');
+    } catch (\Exception $e) {
+        return redirect()->back()->withInput()->with('error', 'Error saving item: ' . $e->getMessage());
+    }
+}
+
+
+    // Edit inventory item
     public function edit($id)
     {
         $item = InventoryItem::findOrFail($id);
         return view('superadmin.inventory.edit', compact('item'));
     }
 
+    // Update inventory item
     public function update(Request $request, $id)
     {
         $item = InventoryItem::findOrFail($id);
         $previousStock = $item->stock;
 
         $request->validate([
-            'sku' => 'required|unique:inventory_items,sku,' . $id,
+            'sku'       => 'required|unique:inventory_items,sku,' . $id,
             'item_name' => 'required|string|max:255',
-            'category' => 'required|string|max:100',
-            'stock' => 'required|integer|min:0',
-            'price' => 'required|numeric|min:0',
-            'supplier' => 'nullable|string|max:255',
+            'category'  => 'required|string|max:100',
+            'stock'     => 'required|integer|min:0',
+            'price'     => 'required|numeric|min:0',
+            'discount'  => 'nullable|numeric|min:0|max:100',
+            'supplier'  => 'nullable|string|max:255',
         ]);
 
         $newStock = $request->stock;
-        
-        $item->update($request->only(['sku', 'item_name', 'category', 'stock', 'price', 'supplier']));
 
+        
+        $discountedPrice = $request->price - ($request->price * ($request->discount ?? 0) / 100);
+
+        $item->update([
+            'sku'             => $request->sku,
+            'item_name'       => $request->item_name,
+            'category'        => $request->category,
+            'stock'           => $request->stock,
+            'price'           => $request->price,
+            'discount'        => $request->discount ?? 0,
+            'discounted_price'=> $discountedPrice,
+            'supplier'        => $request->supplier,
+        ]);
+
+        // Stock movement record
         if ($previousStock != $newStock) {
             $stockDifference = $newStock - $previousStock;
             $movementType = $stockDifference > 0 ? 'in' : 'out';
-            
+
             StockMovement::recordMovement(
                 $item->id,
                 $movementType,
@@ -129,9 +153,9 @@ class SuperInventoryItemController extends Controller
             );
         }
 
-        // ✅ Notification
+        
         Notification::create([
-            'type' => 'inventory',
+            'type'    => 'inventory',
             'message' => "Item '{$item->item_name}' updated. Stock: {$previousStock} → {$newStock}",
             'is_read' => false,
         ]);
@@ -140,6 +164,7 @@ class SuperInventoryItemController extends Controller
                          ->with('success', 'Item updated successfully!');
     }
 
+    // Delete inventory item
     public function destroy($id)
     {
         $item = InventoryItem::findOrFail($id);
@@ -160,9 +185,8 @@ class SuperInventoryItemController extends Controller
 
         $item->delete();
 
-        // ✅ Notification
         Notification::create([
-            'type' => 'inventory',
+            'type'    => 'inventory',
             'message' => "Item '{$itemName}' was deleted.",
             'is_read' => false,
         ]);
@@ -170,12 +194,13 @@ class SuperInventoryItemController extends Controller
         return redirect()->back()->with('success', 'Item deleted successfully!');
     }
 
+    // Record stock out
     public function recordStockOut(Request $request, $id)
     {
         $request->validate([
             'quantity' => 'required|integer|min:1',
-            'reason' => 'required|string|max:255',
-            'notes' => 'nullable|string|max:500'
+            'reason'   => 'required|string|max:255',
+            'notes'    => 'nullable|string|max:500'
         ]);
 
         $item = InventoryItem::findOrFail($id);
@@ -199,9 +224,8 @@ class SuperInventoryItemController extends Controller
             $request->notes
         );
 
-        // ✅ Notification
         Notification::create([
-            'type' => 'inventory',
+            'type'    => 'inventory',
             'message' => "Stock out: {$outQuantity} units of '{$item->item_name}' ({$request->reason}).",
             'is_read' => false,
         ]);
@@ -209,14 +233,15 @@ class SuperInventoryItemController extends Controller
         return redirect()->back()->with('success', "Stock out recorded: {$outQuantity} units of {$item->item_name}");
     }
 
+    // Bulk stock out
     public function bulkStockOut(Request $request)
     {
         $request->validate([
-            'items' => 'required|array',
-            'items.*.id' => 'required|exists:inventory_items,id',
+            'items'            => 'required|array',
+            'items.*.id'       => 'required|exists:inventory_items,id',
             'items.*.quantity' => 'required|integer|min:1',
-            'reason' => 'required|string|max:255',
-            'notes' => 'nullable|string|max:500'
+            'reason'           => 'required|string|max:255',
+            'notes'            => 'nullable|string|max:500'
         ]);
 
         $errors = [];
@@ -245,9 +270,8 @@ class SuperInventoryItemController extends Controller
                 $request->notes
             );
 
-            // ✅ Notification
             Notification::create([
-                'type' => 'inventory',
+                'type'    => 'inventory',
                 'message' => "Bulk stock out: {$outQuantity} units of '{$item->item_name}' ({$request->reason}).",
                 'is_read' => false,
             ]);
@@ -266,12 +290,14 @@ class SuperInventoryItemController extends Controller
         return redirect()->back()->with(!empty($errors) ? 'warning' : 'success', $message);
     }
 
+    // Get monthly stock summary
     public function getStockSummary()
     {
         $summary = StockMovement::getMonthlySummary();
         return response()->json($summary);
     }
 
+    // Get movement history
     public function getMovementHistory($id)
     {
         $item = InventoryItem::findOrFail($id);
@@ -281,12 +307,12 @@ class SuperInventoryItemController extends Controller
             ->paginate(20);
 
         return response()->json([
-            'item' => $item,
+            'item'      => $item,
             'movements' => $movements
         ]);
     }
 
-    // ✅ Mark all inventory notifications as read
+    // Mark inventory notifications as read
     public function markInventoryNotificationsRead()
     {
         Notification::where('type', 'inventory')->update(['is_read' => true]);

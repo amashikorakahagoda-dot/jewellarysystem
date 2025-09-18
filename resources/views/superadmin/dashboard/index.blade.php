@@ -608,7 +608,7 @@
                             <i class="bi bi-people fs-4"></i>
                         </div>
                         <div>
-                            <div class="stat-label">Today's estimated customer</div>
+                            <div class="stat-label">Admin User Management</div>
                             <div class="stat-value">{{ $todayCustomers }}</div>
                         </div>
                     </div>
@@ -641,7 +641,7 @@
                         </div>
                         <div>
                             <div class="stat-label">Annual Revenue</div>
-                            <div class="stat-value">${{ number_format($annualRevenue, 2) }}</div>
+                            <div class="stat-value">LKR.{{ number_format($annualRevenue, 2) }}</div>
                         </div>
                     </div>
                 </div>
@@ -767,7 +767,7 @@
 
 
    <td style="color: #333;">
-    ${{ number_format($store->monthly_revenue, 2) }}
+    LKR{{ number_format($store->monthly_revenue, 2) }}
 </td>
 
     <td>
@@ -823,14 +823,13 @@
        <!-- Admin Users -->
 <div class="card card-dark mt-3 p-3" style="background-color:#000;">
 
-    <!-- Header -->
-    <div class="d-flex justify-content-between align-items-center mb-2">
-        <h6 class="text-white mb-0">Admin Users</h6>
-       <!-- Add New Admin Button -->
-<button class="btn d-flex align-items-center btn-sm" data-bs-toggle="modal" data-bs-target="#addAdminModal"
-        style="background-color:#ffc107; color:#000;">
-    <i class="bi bi-plus ms-1"></i> Add New Admin
-</button>
+<!-- Header -->
+<div class="d-flex justify-content-between align-items-center mb-2">
+    <h6 class="text-white mb-0">Admin Users</h6>
+    <a href="{{ route('superadmin.admins.create') }}" class="btn btn-sm d-flex align-items-center" style="background-color:#ffc107; color:#000;">
+        <i class="bi bi-plus ms-1"></i> Add New Admin
+    </a>
+
 
 <!-- Add Admin Modal -->
 <div class="modal fade" id="addAdminModal" tabindex="-1">
@@ -873,10 +872,10 @@
       <label for="adminStore" class="form-label" style="color:#ccc;">Store</label>
       <select class="form-select form-select-sm" id="adminStore" required
               style="background-color: #151c29ff; color: #fff; border: 1px solid #333;">
-        <option value="New York Flagship">New York Flagship</option>
-        <option value="Los Angeles">Los Angeles</option>
-        <option value="Chicago">Chicago</option>
-        <option value="Miami">Miami</option>
+        <option value="New York Flagship">Colombo</option>
+        <option value="Los Angeles">Kandy</option>
+        <option value="Chicago">Gampaha</option>
+        <option value="Miami">Kurunagala</option>
         <option value="Online Store">Online Store</option>
         <option value="All Locations">All Locations</option>
       </select>
@@ -1122,7 +1121,7 @@ $('.time-btn').click(function(){
     .then(data => {
         if(data.success){
             alert(data.message);
-            location.reload(); // refresh to show in table
+            location.reload()
         } else {
             alert("Something went wrong");
         }

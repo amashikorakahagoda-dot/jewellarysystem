@@ -10,9 +10,9 @@ use Illuminate\Support\Facades\Auth;
 
 class ProductsController extends Controller
 {
-    // -----------------------------
+    
     // Product List
-    // -----------------------------
+   
     public function index()
     {
         $products = Product::orderBy('created_at', 'desc')->paginate(10);
@@ -24,9 +24,9 @@ class ProductsController extends Controller
         return view('superadmin.products.add');
     }
 
-    // -----------------------------
+ 
     // Product Store
-    // -----------------------------
+   
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -59,9 +59,9 @@ class ProductsController extends Controller
         }
     }
 
-    // -----------------------------
+   
     // Product Edit & Update
-    // -----------------------------
+    
     public function edit($id)
     {
         $product = Product::findOrFail($id);
@@ -100,9 +100,9 @@ class ProductsController extends Controller
         }
     }
 
-    // -----------------------------
+   
     // Product Delete
-    // -----------------------------
+    
     public function destroy(Product $product)
     {
         try {
@@ -122,11 +122,9 @@ class ProductsController extends Controller
         }
     }
 
-    // -----------------------------
+   
     // Notifications API
-    // -----------------------------
-  // Recent product notifications
-// Recent product notifications only
+ 
 public function getRecent()
 {
     $notifications = Notification::whereIn('type', [

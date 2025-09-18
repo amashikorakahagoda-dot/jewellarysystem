@@ -18,6 +18,7 @@ use App\Http\Controllers\SuperAdmin\superSalesController;
 use App\Http\Controllers\SuperAdmin\UsersController;
 use App\Http\Controllers\SuperAdmin\AnalyticsController;
 use App\Http\Controllers\SuperAdmin\SettingController;
+use App\Http\Controllers\SuperAdmin\AdminsController;
 use App\Http\Controllers\StoreController;
 use Illuminate\Support\Facades\Route;
 
@@ -35,6 +36,7 @@ Route::get('/', function () {
 Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [LoginController::class, 'login'])->name('login');
 Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
+
 
 Route::get('/register', [RegisteredUserController::class, 'create'])->name('register');
 Route::post('/register', [RegisteredUserController::class, 'store'])->name('register.store');
@@ -58,7 +60,7 @@ Route::prefix('password')->name('password.')->group(function () {
     Route::post('/dashboard/events/store', [DashboardController::class, 'storeEvent'])->name('dashboard.events.store');
     Route::get('/admin/dashboard/events', [DashboardController::class, 'events'])->name('admin.dashboard.events');
     Route::get('/admin/event-notifications', [DashboardController::class, 'getEventNotifications'])
-     ->name('admin.event.notifications');
+     ->name('admin.event.notifications'); 
     Route::get('admin/notifications', [DashboardController::class, 'getNotifications'])->name('admin.notifications');
     Route::post('admin/notifications/mark-all-read', [DashboardController::class, 'markAllRead'])->name('admin.notifications.markAllRead');
 
@@ -237,5 +239,9 @@ Route::middleware(['auth', 'role:super_admin'])->prefix('superadmin')->name('sup
              ->name('notifications.unread');
     Route::post('/notifications/mark-all-read', [NotificationController::class, 'markAllRead'])
     ->name('superadmin.notifications.markAllRead');
+
+     Route::get('/admins', [AdminsController::class, 'index'])->name('admins.index');
+    Route::get('/admins/create', [AdminsController::class, 'create'])->name('admins.create');
+    Route::post('/admins/store', [AdminsController::class, 'store'])->name('admins.store');
     
 });

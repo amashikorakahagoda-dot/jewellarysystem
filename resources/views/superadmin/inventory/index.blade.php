@@ -260,7 +260,7 @@
         
         .table {
             border-collapse: separate !important;
-            border-spacing: 0 10px; /* vertical gap 10px */
+            border-spacing: 0 10px; 
         }
 
         .table tbody tr {
@@ -754,51 +754,73 @@
     </div>
 </div>
             <!-- Add Item Modal -->
-            <div class="modal fade" id="addItemModal" tabindex="-1" aria-hidden="true">
-                <div class="modal-dialog modal-dialog-centered">
-                    <div class="modal-content" style="background-color:#1a2035; color:white; border-radius:12px;">
-                        <div class="modal-header border-0">
-                            <h5 class="modal-title">Add New Item</h5>
-                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-                        </div>
-                        <form method="POST" action="{{ route('superadmin.inventory.store') }}">
-                            @csrf
-                            <div class="modal-body">
-                                <div class="mb-3">
-                                    <label for="sku" style="color:#ccc;">SKU</label>
-                                    <input type="text" class="form-control form-control-sm" name="sku" placeholder="Enter SKU" required>
-                                </div>
-                                <div class="mb-3">
-                                    <label for="item" style="color:#ccc;">Item</label>
-                                    <input type="text" class="form-control form-control-sm" name="item_name" placeholder="Enter Item Name" required>
-                                </div>
-                                <div class="mb-3">
-                                    <label for="category" style="color:#ccc;">Category</label>
-                                    <select name="category" class="form-select form-select-sm" required>
-                                        <option selected disabled>Select Category</option>
-                                        <option value="Rings">Rings</option>
-                                        <option value="Necklaces">Necklaces</option>
-                                        <option value="Bracelets">Bracelets</option>
-                                        <option value="Earrings">Earrings</option>
-                                    </select>
-                                </div>
-                                <div class="mb-3">
-                                    <label for="stock" style="color:#ccc;">Stock</label>
-                                    <input type="number" class="form-control form-control-sm" name="stock" placeholder="Enter Stock Quantity" required>
-                                </div>
-                                <div class="mb-3">
-                                    <label for="price" style="color:#ccc;">Price</label>
-                                    <input type="number" class="form-control form-control-sm" name="price" placeholder="Enter Price" required>
-                                </div>
-                            </div>
-                            <div class="modal-footer border-0">
-                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                                <button type="submit" class="btn" style="background-color: #ffc107; color: black;">Save</button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
+<div class="modal fade" id="addItemModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="background-color:#1a2035; color:white; border-radius:12px;">
+            <div class="modal-header border-0">
+                <h5 class="modal-title">Add New Item</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
+            <form method="POST" action="{{ route('superadmin.inventory.store') }}">
+                @csrf
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="sku" style="color:#ccc;">SKU</label>
+                        <input type="text" class="form-control form-control-sm" name="sku" placeholder="Enter SKU" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="item_name" style="color:#ccc;">Item</label>
+                        <input type="text" class="form-control form-control-sm" name="item_name" placeholder="Enter Item Name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="category" style="color:#ccc;">Category</label>
+                        <select name="category" class="form-select form-select-sm" required>
+                            <option selected disabled>Select Category</option>
+                            <option value="Rings">Rings</option>
+                            <option value="Necklaces">Necklaces</option>
+                            <option value="Bracelets">Bracelets</option>
+                            <option value="Earrings">Earrings</option>
+                             <option value="Pendant">Pendant</option>
+                             <option value=" Chain">Chain</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="stock" style="color:#ccc;">Stock</label>
+                        <input type="number" class="form-control form-control-sm" name="stock" placeholder="Enter Stock Quantity" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="price" style="color:#ccc;">Price</label>
+                        <input type="number" class="form-control form-control-sm" name="price" id="price" placeholder="Enter Price" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="discount" style="color:#ccc;">Discount (%)</label>
+                        <input type="number" class="form-control form-control-sm" name="discount" id="discount" placeholder="Enter Discount (%)" min="0" max="100" step="0.01">
+                    </div>
+                    <div class="mb-3">
+                        <label for="discounted_price" style="color:#ccc;">Discounted Price</label>
+                     <input type="number" class="form-control form-control-sm" id="discounted_price" name="discounted_price" placeholder="Discounted Price" readonly>
+
+                    </div>
+                    <div class="mb-3">
+    <label for="cost" style="color:#ccc;">Cost</label>
+    <input type="number" class="form-control form-control-sm" name="cost" placeholder="Enter Cost" required>
+</div>
+
+<div class="mb-3">
+    <label for="supplier" style="color:#ccc;">Supplier</label>
+    <input type="text" class="form-control form-control-sm" name="supplier" placeholder="Enter Supplier Name" required>
+</div>
+
+                </div>
+                <div class="modal-footer border-0">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn" style="background-color: #ffc107; color: black;">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
             <!-- Import Modal -->
             <div class="modal fade" id="importModal" tabindex="-1" aria-labelledby="importModalLabel" aria-hidden="true">
                 <div class="modal-dialog">
@@ -850,73 +872,82 @@
             </div>
         </div>
 
-        <!-- Inventory Table -->
-        <div class="card">
-            <div class="card-body p-3">
-                <div class="table-responsive">
-                   <table class="table table-hover mb-0" id="inventoryTable">
+       <!-- Inventory Table -->
+<div class="card">
+    <div class="card-body p-3">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0" id="inventoryTable">
+                <thead>
+                    <tr>
+                        <th>SKU</th>
+                        <th>Item</th>
+                        <th class="d-none d-md-table-cell">Category</th>
+                        <th>Stock</th>
+                        <th>Price</th>
+                        <th>Discount</th>
+                        <th>Discounted Price</th> 
+                        <th>Cost</th>
+                        <th class="d-none d-md-table-cell">Suppliers</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach($items as $item)
+                        <tr>
+                            <td class="text-light-gray">{{ $item->sku }}</td>
+                            <td class="item-with-icon" style="color: white;">
+                                <span class="item-icon-wrapper">
+                                    <i class="bi bi-box"></i>
+                                </span>
+                                {{ $item->item_name }}
+                            </td>
+                            <td class="text-light-gray d-none d-md-table-cell">{{ $item->category }}</td>
+                            <td>
+                                <span class="@if($item->stock <= 2) text-danger fw-bold @elseif($item->stock <=5) text-warning fw-bold @else text-success fw-bold @endif">
+                                    {{ $item->stock }}
+                                </span>
+                                @if($item->stock <= 2)
+                                    <button class="btn bg-white text-danger border-danger fw-bold ms-2 d-none d-md-inline-block btn-low">Low</button>
+                                @endif
+                            </td>
+                            <td style="color: white;">LKR.{{ number_format($item->price, 2) }}</td>
+                            <td class="text-light-gray">{{ $item->discount }}%</td>
 
-                        <thead>
-                            <tr>
-                                <th>SKU</th>
-                                <th>Item</th>
-                                <th class="d-none d-md-table-cell">Category</th>
-                                <th>Stock</th>
-                                <th>Price</th>
-                                <th>Cost</th>
-                                <th class="d-none d-md-table-cell">Suppliers</th>
-                                <th class="text-end">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach($items as $item)
-                                <tr>
-                                    <td class="text-light-gray">{{ $item->sku }}</td>
-                                    <td class="item-with-icon" style="color: white;">
-                                        <span class="item-icon-wrapper">
-                                            <i class="bi bi-box"></i>
-                                        </span>
-                                        {{ $item->item_name }}
-                                    </td>
-                                    <td class="text-light-gray d-none d-md-table-cell">{{ $item->category }}</td>
-                                    <td>
-                                        <span class="@if($item->stock <= 2) text-danger fw-bold @elseif($item->stock <=5) text-warning fw-bold @else text-success fw-bold @endif">
-                                            {{ $item->stock }}
-                                        </span>
-                                        @if($item->stock <= 2)
-                                            <button class="btn bg-white text-danger border-danger fw-bold ms-2 d-none d-md-inline-block btn-low">Low</button>
-                                        @endif
-                                    </td>
-                                    <td style="color: white;">${{ number_format($item->price, 2) }}</td>
-                                    <td class="text-cost">${{ number_format($item->cost ?? 0, 2) }}</td>
-                                    <td class="text-light-gray d-none d-md-table-cell">{{ $item->supplier ?? '-' }}</td>
-                                    <td class="text-end">
-                                                 <!-- Stock Out button -->
-                                        <button class="btn bg-transparent border-0 p-0 me-2" 
-                                                data-bs-toggle="modal" 
-                                                data-bs-target="#stockOutModal"
-                                                data-item-id="{{ $item->id }}"
-                                                data-item-name="{{ $item->item_name }}"
-                                                data-current-stock="{{ $item->stock }}"
-                                                title="Record Stock Out">
-                                            <i class="bi bi-box-arrow-down text-warning"></i>
-                                        </button>
-                                        <a href="{{ route('superadmin.inventory.edit', $item->id) }}" class="btn bg-transparent border-0 p-0 me-2">
-                                            <i class="bi bi-pencil-square text-primary"></i>
-                                        </a>
-                                        <form action="{{ route('superadmin.inventory.destroy', $item->id) }}" method="POST" class="d-inline">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="btn bg-transparent border-0 p-0" onclick="return confirm('Are you sure you want to delete this item?')">
-                                                <i class="bi bi-trash text-danger"></i>
-                                            </button>
-                                        </form>
-                                    </td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
+                          
+                            <td style="color: #f8fcfdff;">
+                                LKR.{{ number_format($item->price - ($item->price * $item->discount / 100), 2) }}
+                            </td>
+
+                            <td class="text-cost">LKR.{{ number_format($item->cost ?? 0, 2) }}</td>
+                            <td class="text-light-gray d-none d-md-table-cell">{{ $item->supplier ?? '-' }}</td>
+                            <td class="text-end">
+                                <!-- Stock Out button -->
+                                <button class="btn bg-transparent border-0 p-0 me-2" 
+                                        data-bs-toggle="modal" 
+                                        data-bs-target="#stockOutModal"
+                                        data-item-id="{{ $item->id }}"
+                                        data-item-name="{{ $item->item_name }}"
+                                        data-current-stock="{{ $item->stock }}"
+                                        title="Record Stock Out">
+                                    <i class="bi bi-box-arrow-down text-warning"></i>
+                                </button>
+                                <a href="{{ route('superadmin.inventory.edit', $item->id) }}" class="btn bg-transparent border-0 p-0 me-2">
+                                    <i class="bi bi-pencil-square text-primary"></i>
+                                </a>
+                                <form action="{{ route('superadmin.inventory.destroy', $item->id) }}" method="POST" class="d-inline">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn bg-transparent border-0 p-0" onclick="return confirm('Are you sure you want to delete this item?')">
+                                        <i class="bi bi-trash text-danger"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+
                <div class="container my-3 pagination-container">
     <p>
         Showing{{ $items->lastItem() }} of {{ $items->total() }} items
@@ -1221,19 +1252,19 @@ document.addEventListener('DOMContentLoaded', function() {
     const stockOutModal = document.getElementById('stockOutModal');
     const stockOutForm = document.getElementById('stockOutForm');
     
-    // Handle stock out modal
+   
     stockOutModal.addEventListener('show.bs.modal', function(event) {
         const button = event.relatedTarget;
         const itemId = button.getAttribute('data-item-id');
         const itemName = button.getAttribute('data-item-name');
         const currentStock = button.getAttribute('data-current-stock');
         
-        // Update modal content
+       
         document.getElementById('stockOutItemName').value = itemName;
         document.getElementById('stockOutCurrentStock').value = currentStock + ' units';
         document.getElementById('stockOutQuantity').max = currentStock;
         
-        // Update form action
+       
         stockOutForm.action = `/superadmin/inventory/${itemId}/stock-out`;
     });
     
@@ -1384,6 +1415,24 @@ document.getElementById("inventorySearch").addEventListener("input", function ()
         }
     });
 });
+
+
+document.addEventListener('DOMContentLoaded', function() {
+    const priceInput = document.getElementById('price');
+    const discountInput = document.getElementById('discount');
+    const discountedPriceInput = document.getElementById('discounted_price');
+
+    function updateDiscountedPrice() {
+        const price = parseFloat(priceInput.value) || 0;
+        const discount = parseFloat(discountInput.value) || 0;
+        const discountedPrice = price - (price * discount / 100);
+        discountedPriceInput.value = discountedPrice.toFixed(2);
+    }
+
+    priceInput.addEventListener('input', updateDiscountedPrice);
+    discountInput.addEventListener('input', updateDiscountedPrice);
+});
+
 </script>
 </body>
 </html>

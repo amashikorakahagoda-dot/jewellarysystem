@@ -15,9 +15,8 @@ use App\Models\Notification;
 
 class AnalyticsController extends Controller
 {
-    /**
-     * Category mapping function to convert plural to singular forms
-     */
+    // Category mapping function to convert plural to singular forms
+   
     private function getCategoryDisplayName($category)
     {
         $categoryMap = [
@@ -34,12 +33,11 @@ class AnalyticsController extends Controller
         return $categoryMap[$category] ?? Str::singular($category ?? 'Uncategorized');
     }
 
-    /**
-     * Get category by item name - checking different possible column names
-     */
+    // Get category 
+     
     private function getCategoryByItemName($itemName)
     {
-        // Try different possible column names that might exist in your inventory_items table
+       
         $possibleColumns = ['item_name', 'product_name', 'title', 'description', 'items'];
         
         $inventoryItem = null;
@@ -54,7 +52,7 @@ class AnalyticsController extends Controller
                     break;
                 }
             } catch (\Exception $e) {
-                // Column doesn't exist, try next one
+                
                 continue;
             }
         }
@@ -63,29 +61,28 @@ class AnalyticsController extends Controller
             return $this->getCategoryDisplayName($inventoryItem->category);
         }
 
-        // Fallback: determine category from item name patterns
+       
         return $this->getCategoryFromItemNamePattern($itemName);
     }
 
-    /**
-     * Determine category from item name patterns
-     */
+   // Determine category from item name patterns
+    
     private function getCategoryFromItemNamePattern($itemName)
     {
         $itemName = strtolower($itemName);
         
-        // Check for earrings first (before rings) to avoid conflicts
+       
         if (strpos($itemName, 'earring') !== false || strpos($itemName, 'earing') !== false) return 'Earring';
         if (strpos($itemName, 'stud') !== false) return 'Earring';
         
-        // Check for necklaces (including common misspellings)
+       
         if (strpos($itemName, 'necklace') !== false || strpos($itemName, 'necklece') !== false) return 'Necklace';
         if (strpos($itemName, 'chain') !== false) return 'Necklace';
         
-        // Check for rings
+        
         if (strpos($itemName, 'ring') !== false) return 'Ring';
         
-        // Check for other categories
+        
         if (strpos($itemName, 'bracelet') !== false) return 'Bracelet';
         if (strpos($itemName, 'watch') !== false) return 'Watch';
         if (strpos($itemName, 'pendant') !== false) return 'Pendant';
@@ -97,7 +94,7 @@ class AnalyticsController extends Controller
     { 
         $filter = $request->get('filter', 'monthly');
         
-        // Total sales calculation
+       
         $query = Sale::query();
 
         if ($filter === 'monthly') {
@@ -109,7 +106,7 @@ class AnalyticsController extends Controller
 
         $totalSales = Sale::sum('total');
 
-        // Sales by category
+        
         $salesByCategory = Sale::select(
             'inventory_items.category',
             DB::raw('SUM(sales.total) as amount'),
@@ -164,7 +161,7 @@ class AnalyticsController extends Controller
         
         $growthPercentage = $lastMonth > 0 ? (($currentMonth - $lastMonth) / $lastMonth) * 100 : 0;
         
-        // Top selling products - simplified approach
+        
         $topSellingProducts = Sale::select(
             'items',
             DB::raw('SUM(amount) as total_sold'),
@@ -249,7 +246,7 @@ class AnalyticsController extends Controller
 // Fetch recent notifications (AJAX)
 public function getNotifications()
 {
-    $notifications = Notification::orderBy('is_read', 'asc')  // Unread (false) first
+    $notifications = Notification::orderBy('is_read', 'asc') 
         ->orderBy('created_at', 'desc')
         ->take(10)
         ->get();
@@ -266,7 +263,7 @@ public function markNotificationAsRead(Request $request)
 
 public function markAllAsRead(Request $request)
 {
-    Notification::update(['is_read' => true]);  // Updates all
+    Notification::update(['is_read' => true]);  
     return response()->json(['status' => 'success']);
 }
 

@@ -330,7 +330,7 @@
             }
 
             .form-control, .form-select {
-                font-size: 16px; /* Prevent zoom on iOS */
+                font-size: 16px; 
             }
 
             .btn {
@@ -406,7 +406,7 @@
             }
 
             .main-content {
-                padding-top: 120px; /* Account for mobile search */
+                padding-top: 120px; 
             }
         }
 
@@ -638,9 +638,9 @@
 
                 <!-- Monthly Revenue -->
                 <div class="mb-3">
-                    <label class="form-label">Monthly Revenue ($)</label>
+                    <label class="form-label">Monthly Revenue (LKR)</label>
                     <div class="input-group">
-                        <span class="input-group-text">$</span>
+                        <span class="input-group-text">LKR</span>
                         <input type="number" name="monthly_revenue" class="form-control form-control-sm" placeholder="0.00" step="0.01" required>
                     </div>
                 </div>
