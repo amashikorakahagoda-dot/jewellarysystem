@@ -1409,7 +1409,6 @@ function displayFormErrors(formId, errors) {
 document.querySelectorAll('.logout-link').forEach(link => {
     link.addEventListener('click', function(e) {
         e.preventDefault();
-        if (!confirm('Are you sure you want to sign out?')) return;
 
         // Show loading state
         const originalText = this.textContent;
