@@ -276,7 +276,7 @@
       }
 
       .form-control {
-        font-size: 16px; /* Prevents zoom on iOS */
+        font-size: 16px; 
       }
 
       /* Very small screens - stack all form fields */
@@ -303,7 +303,7 @@
     /* Touch device improvements */
     @media (hover: none) and (pointer: coarse) {
       .btn-cancel, .btn-add {
-        min-height: 44px; /* Apple's recommended touch target size */
+        min-height: 44px; 
       }
 
       .sidebar-menu .nav-link {
@@ -487,11 +487,17 @@
           <input type="number" class="form-control" name="stock" value="{{ old('stock', $item->stock) }}" min="0" required>
         </div>
         <div class="col-md-4">
-          <label class="form-label">Price ($)</label>
+          <label class="form-label">Price (LKR)</label>
           <input type="number" class="form-control" name="price" value="{{ old('price', $item->price) }}" step="0.01" min="0" required>
         </div>
+        <div class="mb-3">
+    <label for="discount" class="form-label">Discount (%)</label>
+    <input type="number" name="discount" class="form-control" id="discount" 
+           value="{{ old('discount', $item->discount ?? 0) }}" min="0" max="100" step="0.01">
+</div>
+
         <div class="col-md-4">
-          <label class="form-label">Cost ($)</label>
+          <label class="form-label">Cost (LKR)</label>
           <input type="number" class="form-control" name="cost" value="{{ old('cost', $item->cost) }}" step="0.01" min="0">
         </div>
       </div>

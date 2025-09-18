@@ -176,22 +176,22 @@
             transition: all 0.3s ease;
         }
          
-        /* Normal button style */
+       
 .header-btn {
-    background-color: transparent; /* no background */
-    color: #545454ff; /* normal text color */
+    background-color: transparent; 
+    color: #545454ff; 
     border: none;
-    border-bottom: 2px solid transparent; /* bottom line initially hidden */
+    border-bottom: 2px solid transparent; 
     padding: 7px 15px;
     cursor: pointer;
     transition: color 0.3s, border-color 0.3s;
     font-size: 16px;
-    width: auto; /* normal width */
+    width: auto;
 }
 
 .header-btn.active {
-    color: #f1c40f; /* text turns yellow */
-    border-bottom: 2px solid yellow; /* small line under text */
+    color: #f1c40f; 
+    border-bottom: 2px solid yellow; 
 }
 
 .header-btn:hover {
@@ -248,19 +248,19 @@
         }
         
 td.contact-info i {
-  color: #424242ff !important; /* bright highlight color */
+  color: #424242ff !important; 
   margin-right: 5px;
 }
 
-/* Contact Info, Purchases, Last Purchase text color */
+
 td.contact-info,
-td:nth-child(3),  /* Purchases column */
-td:nth-child(5)   /* Last Purchase column */
+td:nth-child(3),  
+td:nth-child(5)   
 {
   color: #545454ff !important;
 }
 
-        /* Customer info */
+ /* Customer info */
 .customer-info {
   display: flex;
   align-items: center;
@@ -271,8 +271,8 @@ td:nth-child(5)   /* Last Purchase column */
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background-color: #fff; /* white background */
-  color: purple;          /* purple letters */
+  background-color: #fff; 
+  color: purple;         
   display: flex;
   justify-content: center;
   align-items: center;
@@ -280,12 +280,12 @@ td:nth-child(5)   /* Last Purchase column */
 }
 
 .customer-name {
-  color: #fff; /* white text */
+  color: #fff; 
   font-weight: 500;
 }
 
 .customer-sub {
-  color: #888; /* gray text */
+  color: #888; 
   font-size: 0.85rem;
 }
 
@@ -310,21 +310,21 @@ td.spent {
 
 /* Icon-only action buttons */
 .action-btn {
-  background: none !important; /* remove background */
-  border: none !important;     /* remove border */
-  padding: 0 !important;       /* remove extra padding */
+  background: none !important; 
+  border: none !important;     
+  padding: 0 !important;       
   cursor: pointer;
 }
 
-/* Edit icon → blue */
+
 .action-edit i {
-  color: #007bff !important; /* blue */
+  color: #007bff !important; 
   font-size: 1.2rem;
 }
 
 /* Delete icon → red */
 .action-delete i {
-  color: #dc3545 !important; /* red */
+  color: #dc3545 !important; 
   font-size: 1.2rem;
 }
 
@@ -381,7 +381,7 @@ td.spent {
         }
 
         .item-with-icon {
-            /* display:flex; */
+           
             align-items: center;
         }
 
@@ -504,8 +504,8 @@ td.spent {
             margin-top: 15px;
         }
      input::placeholder {
-    color: #ffffff; /* really light / bright placeholder */
-    opacity: 1;     /* make fully visible */
+    color: #ffffff; 
+    opacity: 1;     
   }
  input::placeholder {
     color: #ffffff; 
@@ -513,14 +513,14 @@ td.spent {
   }
 
     .custom-input {
-    color: #ccc; /* Light text color inside the input */
-    background-color: #1a1a1a; /* Optional: dark background to contrast the light text */
-    border: 1px solid #444; /* Optional: subtle border */
+    color: #ccc; 
+    background-color: #1a1a1a; 
+    border: 1px solid #444; 
   }
 
   .custom-input::placeholder {
-    color: #888; /* Lighter color for placeholder text */
-    opacity: 1; /* Ensure placeholder color is applied consistently */
+    color: #888; 
+    opacity: 1; 
   }
 
 .custom-input {
@@ -539,52 +539,50 @@ td.spent {
 }
 
 .customer-avatar1{
-    width: 50px;               /* size eka adjust karanna puluwan */
+    width: 50px;               
     height: 50px;
-    background-color: #d4f7d4; /* light green background */
-    color: #28a745;            /* letters green */
+    background-color: #d4f7d4; 
+    color: #28a745;           
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 50%;        /* round shape */
+    border-radius: 50%;        
     font-weight: bold;
     font-size: 18px;
     font-family: Arial, sans-serif;
 }
 
 .customer-avatar2 {
-    width: 50px;                /* size eka adjust karanna puluwan */
+    width: 50px;                
     height: 50px;
-    background-color: #ffffff;  /* white background */
-    color: #700139ff;             /* pink letters (#ff69b4 = hot pink) */
+    background-color: #ffffff;  
+    color: #700139ff;             
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 50%;         /* round shape */
+    border-radius: 50%;         
     font-weight: bold;
     font-size: 18px;
     font-family: Arial, sans-serif;
-    border: 1px solid #ff69b4; /* optional, pink border */
+    border: 1px solid #ff69b4; 
 }
 
-/* 
-Make all table text white */
+
 .table th,
 .table td {
     color: #fff !important;
 }
 
-      /* Table default text color white */
   .table td, .table th {
       color: white;
   }
 
-  /* Price column yellow */
+  
   .table td.text-warning {
-      color: #ffc107 !important; /* Bootstrap warning yellow */
+      color: #ffc107 !important; 
   }
 
-/* Remove table header background */
+
 .table thead th {
     background-color: transparent;
 }
@@ -593,13 +591,13 @@ Make all table text white */
 .category-pill {
     display: inline-block;
     padding: 3px 10px;
-    background-color: #6c757d; /* gray */
+    background-color: #6c757d; 
     color: #fff;
     border-radius: 12px;
     font-size: 0.9em;
 }
 
-/* Gold Weight pill */
+
 .gold-weight-pill {
     display: inline-block;
     padding: 5px 10px;
@@ -611,7 +609,7 @@ Make all table text white */
 .action-btn.action-print i {
     color: #fff !important;
 }
-/* Category pill */
+
 .category-pill {
     display: inline-block;
     padding: 3px 10px;
@@ -625,7 +623,7 @@ Make all table text white */
   /* Make placeholder text white */
     #topbarSearch::placeholder {
         color: white;
-        opacity: 1; /* ensure full opacity */
+        opacity: 1; 
     }
 @media (max-width: 768px) {
             .sidebar {
@@ -653,7 +651,7 @@ Make all table text white */
             }
             .main-content {
                 margin-left: 0;
-                padding-top: 120px; /* 60px mobile topbar + 50px search + 10px */
+                padding-top: 120px; 
             }
             .inventory-header {
                 padding: 10px;
@@ -695,11 +693,11 @@ Make all table text white */
 
             /* Hide specific columns on mobile */
             .table th:nth-child(3),
-            .table td:nth-child(3) { /* Contact Info */
+            .table td:nth-child(3) {
                 display: none;
             }
             .table th:nth-child(4),
-            .table td:nth-child(4) { /* Store */
+            .table td:nth-child(4) { 
                 display: none;
             }
 
@@ -1021,7 +1019,7 @@ Make all table text white */
         <th>Product Name</th>
         <th>Category</th>
         <th>Gold Weight (g)</th>
-        <th>Price ($)</th>
+        <th>Price (LKR)</th>
         <th>Added By</th>
         <th>Added At</th>
         <th>Actions</th>
@@ -1034,7 +1032,7 @@ Make all table text white */
             <td>{{ $product->name }}</td>
             <td><span class="category-pill">{{ $product->category }}</span></td>
             <td><span class="gold-weight-pill">{{ $product->gold_weight }}</span></td>
-          <td class="text-warning">${{ number_format($product->price, 2) }}</td>
+          <td class="text-warning">LKR {{ number_format($product->price, 2) }}</td>
            <td>{{ $product->added_by }}</td>
           <td class="created-at" data-time="{{ $product->created_at }}"></td>
 

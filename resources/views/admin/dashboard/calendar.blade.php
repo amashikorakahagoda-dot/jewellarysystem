@@ -404,12 +404,12 @@
             const filterItems = document.querySelectorAll('.filter-item');
             filterItems.forEach(item => {
                 item.addEventListener('click', function() {
-                    // Remove active class from all items
+                  
                     filterItems.forEach(i => i.classList.remove('active'));
-                    // Add active class to clicked item
+                    
                     this.classList.add('active');
                     
-                    // In a real app, you would filter events here
+                    
                 });
             });
         });

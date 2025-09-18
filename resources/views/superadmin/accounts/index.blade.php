@@ -1246,7 +1246,7 @@
                 <div class="customer-phone"><i class="bi bi-telephone"></i> {{ $customer->phone ?? 'N/A' }}</div>
             </td>
             <td class="customer-purchases">{{ $customer->purchases }}</td>
-            <td class="customer-total-spent">${{ number_format($customer->total_spent, 2) }}</td>
+            <td class="customer-total-spent">LKR{{ number_format($customer->total_spent, 2) }}</td>
             <td class="customer-last-purchase">{{ $customer->last_purchase ? $customer->last_purchase->format('Y-m-d') : 'N/A' }}</td>
             <td>
                 <button class="action-btn action-edit" 
@@ -1274,7 +1274,7 @@
             <!-- Table Footer -->
       <div class="d-flex justify-content-between align-items-center flex-wrap mt-3">
     <p class="footer-text">
-        Showing {{ $customers->firstItem() }} to {{ $customers->lastItem() }} of {{ $customers->total() }} customers
+        Showing {{ $customers->firstItem() }} of {{ $customers->total() }} customers
     </p>
 
     <nav>

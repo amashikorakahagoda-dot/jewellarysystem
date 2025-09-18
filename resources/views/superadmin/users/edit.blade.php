@@ -275,8 +275,8 @@
             .mobile-search { display: block !important; }
             .sidebar {
                 left: -240px;
-                z-index: 1050; /* Higher than mobile topbar */
-                height: 100vh; /* Full height to cover everything */
+                z-index: 1050; 
+                height: 100vh; 
             }
             .sidebar.mobile-active {
                 left: 0;
@@ -716,7 +716,7 @@
                         body: JSON.stringify({ ids: [id] })
                     });
 
-                    e.target.remove(); // Remove button
+                    e.target.remove(); 
                     
                     // Update both badges
                     const currentDesktopCount = parseInt(badge?.textContent) || 0;
@@ -732,20 +732,20 @@
         }
     }
 
-    // Setup read buttons for both lists
+    
     setupReadButtons(list);
     setupReadButtons(mobileList);
 
-    // Initial load + auto-refresh every 30 seconds
+   
     loadNotifications();
     setInterval(() => {
-        loadNotifications(); // Desktop
+        loadNotifications(); 
         if (mobileDropdown.style.display === 'block') {
-            loadMobileNotifications(); // Mobile if open
+            loadMobileNotifications(); 
         }
     }, 30000);
 
-    // Make loadMobileNotifications available globally
+    
     window.loadMobileNotifications = loadMobileNotifications;
 
 });

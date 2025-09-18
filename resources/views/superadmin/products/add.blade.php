@@ -167,8 +167,8 @@
 
         
 .main-content {
-    margin-left: var(--sidebar-width); /* leave space for sidebar */
-    margin-top: calc(var(--topbar-height) + 10px);  /* leave space for topbar */
+    margin-left: var(--sidebar-width); 
+    margin-top: calc(var(--topbar-height) + 10px);  
     padding: 30px;
     min-height: calc(100vh - var(--topbar-height));
     transition: margin 0.3s ease;
@@ -220,7 +220,7 @@
     }
 .user-info-card {
     display: flex;
-    align-items: flex-start; /* aligns avatar with top of text */
+    align-items: flex-start; 
     gap: 15px;
     padding: 10px 15px;
     border-radius: 10px;
@@ -241,7 +241,7 @@
     border-radius: 50%;
     font-weight: bold;
     font-size: 16px;
-    flex-shrink: 0; /* keeps avatar size fixed */
+    flex-shrink: 0; 
 }
 
 .user-details {
@@ -266,7 +266,7 @@
     color: #ccc;
 }
 
-    /* Keep button colors on click/focus */
+   
 .btn-cancel:focus,
 .btn-cancel:active,
 .btn-cancel:hover {
@@ -293,12 +293,12 @@
 
 /* ------------------ MOBILE VIEW ADJUSTMENTS ------------------ */
 @media (max-width: 768px) {
-    /* Hide desktop topbar on mobile */
+    
     .topbar {
         display: none !important;
     }
 
-    /* Show mobile topbar and search */
+    
     .mobile-topbar {
         display: flex !important;
     }
@@ -326,13 +326,13 @@
         padding: 15px !important;
     }
 
-    /* Form adjustments */
+  
     .row {
-        gap: 20px 0 !important; /* Reduce gaps on mobile */
+        gap: 20px 0 !important; 
     }
 
     .row > div {
-        max-width: 100% !important; /* Full width on mobile */
+        max-width: 100% !important; 
     }
 
     .col-md-6 {
@@ -340,7 +340,7 @@
         max-width: 100%;
     }
 
-    /* Card adjustments */
+    
     .card {
         padding: 15px;
     }
@@ -370,7 +370,7 @@
     }
 
     .form-control, .form-select {
-        font-size: 16px; /* Prevents zoom on iOS */
+        font-size: 16px;
     }
 
     /* Typography adjustments */
@@ -537,31 +537,34 @@
 </div>
 <form action="{{ route('superadmin.products.store') }}" method="POST">
     @csrf
-     <div class="row" style="gap: 30px 130px;"> <!-- row-gap 30px, column-gap 20px -->
+     <div class="row" style="gap: 30px 130px;"> 
 
-       <div class="mb-3" style="max-width: 500px;"> <!-- Container max-width control -->
+       <div class="mb-3" style="max-width: 500px;"> 
     <label for="productName" class="form-label">Product Name</label>
     <input type="text" class="form-control form-control-sm" id="productName" name="name" placeholder="" required>
 </div>
 
 
-    <div class="col-md-6" style="max-width: 500px;"> <!-- Container width control -->
+    <div class="col-md-6" style="max-width: 500px;"> 
     <label for="productCategory" class="form-label">Category</label>
     <select class="form-select form-select-sm" id="productCategory" name="category" required>
         <option value="">Select Category</option>
         <option value="Ring">Ring</option>
         <option value="Necklace">Necklace</option>
         <option value="Bracelet">Bracelet</option>
+        <option value="Earrings">Earrings</option>
+        <option value="Pendant">Pendant</option>
+        <option value="Chain">Chain</option>
     </select>
 </div>
 
-   <div class="row" style="gap: 30px 130px;"> <!-- row-gap 30px, column-gap 20px -->
+   <div class="row" style="gap: 30px 130px;"> 
     <div class="col-md-6" style="max-width: 500px;"> 
         <label>Gold Weight (grams)</label>
         <input type="number" step="0.01" class="form-control" name="gold_weight">
     </div>
     <div class="col-md-6" style="max-width: 500px;"> 
-        <label>Price ($)</label>
+        <label>Price (LKR)</label>
         <input type="number" step="0.01" class="form-control" name="price">
     </div>
 </div>
@@ -604,14 +607,14 @@ document.addEventListener('DOMContentLoaded', function() {
     function openSidebar() {
         sidebar.classList.add('mobile-active');
         overlay.classList.add('active');
-        document.body.style.overflow = 'hidden'; // Prevent background scroll
+        document.body.style.overflow = 'hidden'; 
     }
 
     // Function to close sidebar
     function closeSidebar() {
         sidebar.classList.remove('mobile-active');
         overlay.classList.remove('active');
-        document.body.style.overflow = ''; // Restore scroll
+        document.body.style.overflow = ''; 
     }
 
     // Toggle button click
@@ -679,7 +682,7 @@ const monthNames = ["January", "February", "March", "April", "May", "June",
         let seconds = now.getSeconds();
         const ampm = hours >= 12 ? 'PM' : 'AM';
         hours = hours % 12;
-        hours = hours ? hours : 12; // 0 => 12
+        hours = hours ? hours : 12; 
         minutes = minutes < 10 ? '0' + minutes : minutes;
         seconds = seconds < 10 ? '0' + seconds : seconds;
 
@@ -692,7 +695,7 @@ const monthNames = ["January", "February", "March", "April", "May", "June",
         }
     }
 
-    // Update immediately and then every 1 second
+    
     updateDateTime();
     setInterval(updateDateTime, 1000);
 

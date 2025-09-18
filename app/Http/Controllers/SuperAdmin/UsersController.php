@@ -17,7 +17,6 @@ class UsersController extends Controller
     {
         $users = UsersManagement::paginate(6);
 
-        // Get the latest 5 activities
         $recentActivities = ActivityLog::with('user')
             ->latest()
             ->take(5)
@@ -55,7 +54,7 @@ class UsersController extends Controller
             $user->status = 1;
             $user->save();
 
-            // Log activity
+            
             ActivityLog::create([
                 'user_id' => auth()->id(),
                 'action' => 'added user',
@@ -64,9 +63,9 @@ class UsersController extends Controller
                 'color' => '#22c55e',
             ]);
 
-            // Notification with user_id
+           
             Notification::create([
-                'user_id' => auth()->id(), // <-- important
+                'user_id' => auth()->id(), 
                 'type' => 'user_management',
                 'message' => "User '{$user->name}' has been added by " . auth()->user()->name,
                 'is_read' => false,
@@ -130,7 +129,7 @@ class UsersController extends Controller
             if ($request->filled('temp_password')) {
                 $user->password = bcrypt($request->temp_password);
 
-                // Log password reset
+                
                 ActivityLog::create([
                     'user_id' => auth()->id(),
                     'action' => 'reset password for user',
@@ -150,7 +149,7 @@ class UsersController extends Controller
             $user->permissions = json_encode($request->permissions ?? []);
             $user->save();
 
-            // Log update activity
+            
             ActivityLog::create([
                 'user_id' => auth()->id(),
                 'action' => 'updated user',
@@ -202,7 +201,7 @@ class UsersController extends Controller
             $name = $user->name;
             $user->delete();
 
-            // Log delete activity
+           
             ActivityLog::create([
                 'user_id' => auth()->id(),
                 'action' => 'deleted user',
@@ -250,7 +249,7 @@ class UsersController extends Controller
             $user->password = bcrypt($request->password);
             $user->save();
 
-            // Log password reset activity
+           
             ActivityLog::create([
                 'user_id' => auth()->id(),
                 'action' => 'reset password for user',
@@ -319,11 +318,9 @@ class UsersController extends Controller
         return response()->json($recentActivities);
     }
 
-    // -----------------------------
+ 
     // Notification methods
-    // -----------------------------
-
-    // Get recent notifications
+ 
     public function getRecent()
     {
         $notifications = Notification::where('type', 'user_management')

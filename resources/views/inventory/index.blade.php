@@ -119,7 +119,7 @@
          /* Make placeholder text white */
     #searchInput::placeholder {
         color: #fff;
-        opacity: 1; /* ensures it looks solid white */
+        opacity: 1; 
     }
 
      
@@ -490,14 +490,14 @@
         white-space: nowrap;
     }
 
-    .table th:nth-child(3), /* Category */
+    .table th:nth-child(3),
     .table td:nth-child(3),
-    .table th:nth-child(6), /* Supplier */
+    .table th:nth-child(6), 
     .table td:nth-child(6) {
         display: none;
     }
 
-    .table th:nth-child(7), /* Actions */
+    .table th:nth-child(7), 
     .table td:nth-child(7) {
         position: sticky;
         right: 0;
@@ -654,12 +654,12 @@
         font-size: 0.85rem;
     }
 
-    .table th:nth-child(2), /* Item */
+    .table th:nth-child(2), 
     .table td:nth-child(2) {
         display: none;
     }
 
-    .table th:nth-child(7), /* Actions */
+    .table th:nth-child(7), 
     .table td:nth-child(7) {
         min-width: 70px;
     }
@@ -780,7 +780,7 @@
   min-width: 20px;
   height: 20px;
   padding: 0 6px;
-  background: linear-gradient(180deg,#ff6f00,#ff8f00); /* nicer orange */
+  background: linear-gradient(180deg,#ff6f00,#ff8f00); 
   color: #fff;
   font-size: 12px;
   font-weight: 600;
@@ -817,9 +817,6 @@
 .notif-time { font-size:0.78rem; color: #6c757d; }
 .notif-unread { background: linear-gradient(90deg, rgba(255,245,224,0.8), rgba(255,255,255,0)); }
 .dropdown-menu { width: 360px; border-radius:8px; padding:0; overflow:hidden; }
-
-
-
     </style>
 </head>
 <body>
@@ -843,7 +840,11 @@
                 </div>
             </a>
             <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end" aria-labelledby="dropdownUserMobile">
-                <li><a class="dropdown-item" href="#" onclick="event.preventDefault(); document.getElementById('logout-form').submit();"><i class="bi bi-box-arrow-right me-2"></i>Sign out</a></li>
+                <li>
+                    <a class="dropdown-item logout-link" href="#">
+                        <i class="bi bi-box-arrow-right me-2"></i>Sign out
+                    </a>
+                </li>
             </ul>
         </div>
     </div>
@@ -865,7 +866,7 @@
             </div>
         </div>
         <div class="sidebar-menu px-2">
-             <ul class="nav flex-column">
+            <ul class="nav flex-column">
                 <li class="nav-item"><a class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}" href="{{ route('admin.dashboard') }}">
                 <i class="bi bi-house me-2"></i>Dashboard</a></li>
                 <li class="nav-item"><a class="nav-link {{ request()->routeIs('admin.customers.*') ? 'active' : '' }}" href="{{ route('admin.customers.index') }}">
@@ -880,14 +881,10 @@
     <div class="px-0 mb-0.5 mt-auto">
         <div class="sidebar-divider my-2"></div>
         <ul class="nav flex-column">
-           <li class="nav-item">
-        <a class="nav-link text-secondary fw-semibold" href="{{ route('logout') }}" 
-           onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
-            <i class="bi bi-box-arrow-right me-3"></i>Logout
-        </a>
-        <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
-            @csrf
-        </form>
+            <li class="nav-item">
+                <a class="nav-link sidebar-logout logout-link" href="#">
+                    <i class="bi bi-box-arrow-right me-2"></i>Logout
+                </a>
             </li>
         </ul>
     </div>
@@ -901,39 +898,36 @@
     </div>
     <div class="d-flex align-items-center ms-auto gap-2 gap-lg-3">
         <form class="d-flex w-100 w-md-auto d-mobile-none">
-      <div class="search-container" style="position: relative; display: inline-block;">
-    <input type="text" name="search" class="form-control form-control-sm" id="searchInput"
-           placeholder="Search inventory..."
-           value="{{ request()->query('search') }}"
-           style="background-color: #070c17ff; color: #fff; border: 1px solid #333; padding: 5px 5px 5px 10px; border-radius: 5px; width: 200px;">
-</div>
+            <div class="search-container" style="position: relative; display: inline-block;">
+                <input type="text" name="search" class="form-control form-control-sm" id="searchInput"
+                    placeholder="Search inventory..."
+                    value="{{ request()->query('search') }}"
+                    style="background-color: #070c17ff; color: #fff; border: 1px solid #333; padding: 5px 5px 5px 10px; border-radius: 5px; width: 200px;">
+            </div>
         </form>
 
-     <!-- HTML -->
-<div style="position: relative;">
-  <button id="notificationBell" class="topbar-icon position-relative" aria-haspopup="true" aria-expanded="false"
-          aria-controls="notificationDropdown" title="Notifications" style="background:none; border:none; cursor:pointer; z-index:1000;">
-    <i class="bi bi-bell fs-5 text-white" aria-hidden="true"></i>
-    <!-- badge shows count; hidden when 0 -->
-    <span id="notificationCount" class="notification-badge rounded-circle" aria-live="polite" aria-atomic="true" hidden>0</span>
-  </button>
-
-  <div id="notificationDropdown" class="dropdown-menu shadow-sm" role="region" aria-label="Notifications"
-       style="display:none; right:0; position:absolute; min-width:300px; max-height:380px; overflow-y:auto; z-index:1001;">
-    <div id="notifHeader" class="px-3 py-2 border-bottom d-flex justify-content-between align-items-center">
-      <strong>Notifications</strong>
-      <button id="markAllReadBtn" class="btn btn-sm btn-link">Mark all read</button>
-    </div>
-    <div id="notifList" class="list-group" style="max-height:300px; overflow:auto;"></div>
-    <div id="notifFooter" class="px-3 py-2 border-top text-center small text-muted">Last updated: <span id="notifUpdated">—</span></div>
-  </div>
-</div>
-
+        <!-- Notification Dropdown -->
+        <div style="position: relative;">
+            <button id="notificationBell" class="topbar-icon position-relative" aria-haspopup="true" aria-expanded="false"
+                aria-controls="notificationDropdown" title="Notifications" style="background:none; border:none; cursor:pointer; z-index:1000;">
+                <i class="bi bi-bell fs-5 text-white" aria-hidden="true"></i>
+                <span id="notificationCount" class="notification-badge rounded-circle" aria-live="polite" aria-atomic="true" hidden>0</span>
+            </button>
+            <div id="notificationDropdown" class="dropdown-menu shadow-sm" role="region" aria-label="Notifications"
+                style="display:none; right:0; position:absolute; min-width:300px; max-height:380px; overflow-y:auto; z-index:1001;">
+                <div id="notifHeader" class="px-3 py-2 border-bottom d-flex justify-content-between align-items-center">
+                    <strong>Notifications</strong>
+                    <button id="markAllReadBtn" class="btn btn-sm btn-link">Mark all read</button>
+                </div>
+                <div id="notifList" class="list-group" style="max-height:300px; overflow:auto;"></div>
+                <div id="notifFooter" class="px-3 py-2 border-top text-center small text-muted">Last updated: <span id="notifUpdated">—</span></div>
+            </div>
+        </div>
 
         <div class="dropdown">
             <a href="#" class="d-flex align-items-center text-white text-decoration-none dropdown-toggle" id="dropdownUser" data-bs-toggle="dropdown" aria-expanded="false">
                 <div class="d-flex justify-content-center align-items-center rounded-circle" 
-                     style="width:35px; height:35px; background-color:#070c17ff; color: #ffc107; margin-right:8px;">
+                    style="width:35px; height:35px; background-color:#070c17ff; color: #ffc107; margin-right:8px;">
                     <i class="bi bi-person-fill" style="font-size:20px;"></i>
                 </div>
                 <div class="d-flex flex-column">
@@ -942,7 +936,11 @@
                 </div>
             </a>
             <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end" aria-labelledby="dropdownUser">
-                <li><a class="dropdown-item" href="#" onclick="event.preventDefault(); document.getElementById('logout-form').submit();"><i class="bi bi-box-arrow-right me-2"></i>Sign out</a></li>
+                <li>
+                    <a class="dropdown-item logout-link" href="#">
+                        <i class="bi bi-box-arrow-right me-2"></i>Sign out
+                    </a>
+                </li>
             </ul>
         </div>
     </div>
@@ -993,34 +991,34 @@
             <div class="d-flex align-items-center justify-content-between gap-2 mt-4 search-categories-container" style="max-width: 800px; width: 100%;">
                 <div class="d-flex align-items-center gap-2">
                     <form id="searchForm" action="{{ route('admin.inventory.index') }}" method="GET" class="d-flex align-items-center gap-2">
-          <div class="search-container" style="position: relative; display: inline-block;">
-    <input type="text" name="search" class="form-control form-control-sm" id="searchInput"
-           placeholder="Search inventory..."
-           value="{{ request()->query('search') }}"
-           style="background-color: #070c17ff; color: #505050ff; border: 1px solid #333; padding: 5px; border-radius: 5px; width: 200px;">
-</div>
-<div class="dropdown">
-    <button class="btn dropdown-toggle d-flex align-items-center" type="button" id="categoryDropdown" data-bs-toggle="dropdown" aria-expanded="false" style="background-color: #070c17ff; color: #fff; border: none; padding: 7px 12px; border-radius: 7px;">
-        <span id="categoryText">{{ request()->query('category', 'All Categories') }}</span>
-        <i class="bi bi-funnel ms-1"></i>
-    </button>
-    <ul class="dropdown-menu dropdown-menu-dark" aria-labelledby="categoryDropdown">
-        <li><a class="dropdown-item" href="#" data-category="">All Categories</a></li>
-        <li><a class="dropdown-item" href="#" data-category="Rings">Rings</a></li>
-        <li><a class="dropdown-item" href="#" data-category="Necklaces">Necklaces</a></li>
-        <li><a class="dropdown-item" href="#" data-category="Bracelets">Bracelets</a></li>
-        <li><a class="dropdown-item" href="#" data-category="Earrings">Earrings</a></li>
-    </ul>
-</div>
-
-                    
+                        <div class="search-container" style="position: relative; display: inline-block;">
+                            <input type="text" name="search" class="form-control form-control-sm" id="searchInput"
+                                placeholder="Search inventory..."
+                                value="{{ request()->query('search') }}"
+                                style="background-color: #070c17ff; color: #505050ff; border: 1px solid #333; padding: 5px; border-radius: 5px; width: 200px;">
+                        </div>
+                        <div class="dropdown">
+                            <button class="btn dropdown-toggle d-flex align-items-center" type="button" id="categoryDropdown" data-bs-toggle="dropdown" aria-expanded="false" style="background-color: #070c17ff; color: #fff; border: none; padding: 7px 12px; border-radius: 7px;">
+                                <span id="categoryText">{{ request()->query('category', 'All Categories') }}</span>
+                                <i class="bi bi-funnel ms-1"></i>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-dark" aria-labelledby="categoryDropdown">
+                                <li><a class="dropdown-item" href="#" data-category="">All Categories</a></li>
+                                <li><a class="dropdown-item" href="#" data-category="Rings">Rings</a></li>
+                                <li><a class="dropdown-item" href="#" data-category="Necklaces">Necklaces</a></li>
+                                <li><a class="dropdown-item" href="#" data-category="Bracelets">Bracelets</a></li>
+                                <li><a class="dropdown-item" href="#" data-category="Earrings">Earrings</a></li>
+                                <li><a class="dropdown-item" href="#" data-category="Pendents">Pendents</a></li>
+                                <li><a class="dropdown-item" href="#" data-category="Chains">Chains</a></li>
+                            </ul>
+                        </div>
                     </form>
                 </div>
                 <div class="mb-3 text-end items-count">
                     <span id="itemsCount">{{ $items->total() }} items found</span>
                 </div>
             </div>
-        
+        </div>
 
         <!-- Inventory Table -->
         <div class="card">
@@ -1034,6 +1032,8 @@
                                 <th class="d-none d-md-table-cell">Category</th>
                                 <th>Stock</th>
                                 <th>Price</th>
+                                <th>Discount (%)</th>
+                                <th>Discounted Price</th>
                                 <th class="d-none d-md-table-cell">Supplier</th>
                                 <th class="text-end">Actions</th>
                             </tr>
@@ -1057,7 +1057,13 @@
                                             <button class="btn bg-white text-danger border-danger fw-bold px-3 py-1 ms-2 d-none d-md-inline-block">Low</button>
                                         @endif
                                     </td>
-                                    <td style="color: white;">${{ number_format($item->price, 2) }}</td>
+                                    <td style="color: white;">LKR {{ number_format($item->price, 2) }}</td>
+                                    <td style="color: white;">
+                                        {{ $item->discount ?? 0 }}%
+                                    </td>
+                                    <td style="color: white;">
+                                        LKR {{ number_format($item->discounted_price ?? $item->price, 2) }}
+                                    </td>
                                     <td class="text-light-gray d-none d-md-table-cell">{{ $item->supplier ?? 'N/A' }}</td>
                                     <td class="text-end">
                                         <button class="action-btn" onclick="deleteItem({{ $item->id }})">
@@ -1071,7 +1077,7 @@
                             @endforeach
                             @if ($items->isEmpty())
                                 <tr>
-                                    <td colspan="7" class="text-center text-muted py-4">
+                                    <td colspan="9" class="text-center text-muted py-4">
                                         <i class="bi bi-inbox fs-3 d-block mb-2"></i>
                                         No inventory items found
                                     </td>
@@ -1080,57 +1086,48 @@
                         </tbody>
                     </table>
                 </div>
-       <div class="container my-3 pagination-container">
-    <p id="paginationInfo">
-        Showing {{ $items->lastItem() }} of {{ $items->total() }} items
-    </p>
-    <div id="paginationLinks">
-        @if ($items->hasPages())
-            <nav>
-                <ul class="pagination justify-content-center">
-
-                    {{-- Previous Page Link --}}
-                    @if ($items->onFirstPage())
-                        <li class="page-item disabled">
-                            <span class="page-link">Previous</span>
-                        </li>
-                    @else
-                        <li class="page-item">
-                            <a class="page-link" href="{{ $items->previousPageUrl() }}" rel="prev">Previous</a>
-                        </li>
-                    @endif
-
-                    {{-- Current Page --}}
-                    <li class="page-item active">
-                        <span class="page-link">{{ $items->currentPage() }}</span>
-                    </li>
-
-                    {{-- Next Page Number --}}
-                    @if ($items->currentPage() < $items->lastPage())
-                        <li class="page-item">
-                            <a class="page-link" href="{{ $items->url($items->currentPage() + 1) }}">
-                                {{ $items->currentPage() + 1 }}
-                            </a>
-                        </li>
-                    @endif
-
-                    {{-- Next Page Link --}}
-                    @if ($items->hasMorePages())
-                        <li class="page-item">
-                            <a class="page-link" href="{{ $items->nextPageUrl() }}" rel="next">Next</a>
-                        </li>
-                    @else
-                        <li class="page-item disabled">
-                            <span class="page-link">Next</span>
-                        </li>
-                    @endif
-
-                </ul>
-            </nav>
-        @endif
-    </div>
-
-   </div>
+                <div class="container my-3 pagination-container">
+                    <p id="paginationInfo">
+                        Showing {{ $items->lastItem() }} of {{ $items->total() }} items
+                    </p>
+                    <div id="paginationLinks">
+                        @if ($items->hasPages())
+                            <nav>
+                                <ul class="pagination justify-content-center">
+                                    @if ($items->onFirstPage())
+                                        <li class="page-item disabled">
+                                            <span class="page-link">Previous</span>
+                                        </li>
+                                    @else
+                                        <li class="page-item">
+                                            <a class="page-link" href="{{ $items->previousPageUrl() }}" rel="prev">Previous</a>
+                                        </li>
+                                    @endif
+                                    <li class="page-item active">
+                                        <span class="page-link">{{ $items->currentPage() }}</span>
+                                    </li>
+                                    @if ($items->currentPage() < $items->lastPage())
+                                        <li class="page-item">
+                                            <a class="page-link" href="{{ $items->url($items->currentPage() + 1) }}">
+                                                {{ $items->currentPage() + 1 }}
+                                            </a>
+                                        </li>
+                                    @endif
+                                    @if ($items->hasMorePages())
+                                        <li class="page-item">
+                                            <a class="page-link" href="{{ $items->nextPageUrl() }}" rel="next">Next</a>
+                                        </li>
+                                    @else
+                                        <li class="page-item disabled">
+                                            <span class="page-link">Next</span>
+                                        </li>
+                                    @endif
+                                </ul>
+                            </nav>
+                        @endif
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 </main>
@@ -1182,6 +1179,19 @@
                         @error('price')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
+                    </div>
+                    <div class="mb-3">
+                        <label for="discount">Discount (%)</label>
+                        <input type="number" class="form-control form-control-sm @error('discount') is-invalid @enderror" 
+                            id="discount" name="discount" value="{{ old('discount', 0) }}" placeholder="Enter Discount %">
+                        @error('discount')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+                    <div class="mb-3">
+                        <label for="discounted_price">Discounted Price</label>
+                        <input type="number" class="form-control form-control-sm" id="discounted_price" 
+                            name="discounted_price" value="{{ old('discounted_price', 0) }}" placeholder="Calculated automatically" readonly>
                     </div>
                     <div class="mb-3">
                         <label for="supplier">Supplier (Optional)</label>
@@ -1395,6 +1405,71 @@ function displayFormErrors(formId, errors) {
     });
 }
 
+// Updated logout handling - replace the existing logout code with this:
+document.querySelectorAll('.logout-link').forEach(link => {
+    link.addEventListener('click', function(e) {
+        e.preventDefault();
+        if (!confirm('Are you sure you want to sign out?')) return;
+
+        // Show loading state
+        const originalText = this.textContent;
+        this.textContent = 'Signing out...';
+        this.style.pointerEvents = 'none';
+
+        fetch('{{ route("logout") }}', {
+            method: 'POST',
+            headers: {
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                'Accept': 'application/json',
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => {
+            // Handle both JSON and redirect responses
+            if (response.redirected) {
+                window.location.href = response.url;
+                return;
+            }
+            if (response.ok) {
+                return response.json().catch(() => ({}));
+            }
+            throw new Error(`HTTP ${response.status}`);
+        })
+        .then(data => {
+            // If we get here, handle JSON response
+            if (data && data.success !== false) {
+                // Redirect to login page
+                window.location.href = '{{ route("login") }}';
+            } else {
+                throw new Error(data?.message || 'Logout failed');
+            }
+        })
+        .catch(error => {
+            console.error('Logout error:', error);
+            // Restore button state
+            this.textContent = originalText;
+            this.style.pointerEvents = '';
+            
+            // Try alternative logout method
+            console.log('Attempting alternative logout...');
+            
+            // Create a form and submit it (fallback method)
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = '{{ route("logout") }}';
+            form.style.display = 'none';
+            
+            const csrfInput = document.createElement('input');
+            csrfInput.type = 'hidden';
+            csrfInput.name = '_token';
+            csrfInput.value = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+            form.appendChild(csrfInput);
+            
+            document.body.appendChild(form);
+            form.submit();
+        });
+    });
+});
 // --------------------
 // Update inventory table
 // --------------------
@@ -1406,7 +1481,7 @@ window.updateInventoryTable = function(data) {
     if (!data.data || data.data.length === 0) {
         tbody.innerHTML = `
             <tr>
-                <td colspan="7" class="text-center text-muted py-4">
+                <td colspan="9" class="text-center text-muted py-4">
                     <i class="bi bi-inbox fs-3 d-block mb-2"></i>
                     No inventory items found
                 </td>
@@ -1425,7 +1500,9 @@ window.updateInventoryTable = function(data) {
                     </td>
                     <td class="text-light-gray d-none d-md-table-cell">${item.category}</td>
                     <td><span class="${stockClass}">${item.stock}</span> ${lowStockButton}</td>
-                    <td style="color: white;">$${parseFloat(item.price).toFixed(2)}</td>
+                    <td style="color: white;">LKR ${parseFloat(item.price).toFixed(2)}</td>
+                    <td style="color: white;">${item.discount || 0}%</td>
+                    <td style="color: white;">LKR ${parseFloat(item.discounted_price || item.price).toFixed(2)}</td>
                     <td class="text-light-gray d-none d-md-table-cell">${item.supplier || 'N/A'}</td>
                     <td class="text-end">
                         <button class="action-btn" onclick="deleteItem(${item.id})">
@@ -1528,7 +1605,6 @@ window.deleteItem = function(id) {
 
     if (!confirm('Are you sure you want to delete this item?')) return;
 
-    // Use data attribute or Blade route placeholder
     const url = `{{ route('admin.inventory.destroy', ':id') }}`.replace(':id', id);
 
     fetch(url, {
@@ -1582,211 +1658,198 @@ window.exportItems = function() {
     });
 };
 
+// --------------------
+// Category filter
+// --------------------
 document.querySelectorAll('.dropdown-item').forEach(item => {
     item.addEventListener('click', function (e) {
         e.preventDefault();
-
         let category = this.getAttribute('data-category');
         let url = new URL(window.location.href);
-
         if (category) {
             url.searchParams.set('category', category);
         } else {
             url.searchParams.delete('category');
         }
-
-        // If you also want to reset page when filtering:
         url.searchParams.delete('page');
-
-        // Redirect with new query string
         window.location.href = url.toString();
     });
 });
 
-
-
+// --------------------
+// Notification system
+// --------------------
 document.addEventListener('DOMContentLoaded', function() {
-  const bell = document.getElementById('notificationBell');
-  const dropdown = document.getElementById('notificationDropdown');
-  const list = document.getElementById('notifList');
-  const countEl = document.getElementById('notificationCount');
-  const updatedEl = document.getElementById('notifUpdated');
-  const markAllBtn = document.getElementById('markAllReadBtn');
+    const bell = document.getElementById('notificationBell');
+    const dropdown = document.getElementById('notificationDropdown');
+    const list = document.getElementById('notifList');
+    const countEl = document.getElementById('notificationCount');
+    const updatedEl = document.getElementById('notifUpdated');
+    const markAllBtn = document.getElementById('markAllReadBtn');
 
-  const endpoints = {
-    fetch: '{{ route("admin.admin.notifications") }}',
-    markRead: '{{ route("admin.admin.notifications.mark_read") }}'
-  };
+    const endpoints = {
+        fetch: '{{ route("admin.admin.notifications") }}',
+        markRead: '{{ route("admin.admin.notifications.mark_read") }}'
+    };
 
-  let notifications = [];
-  let pollingInterval = 20000; // start with 20s
-  let pollTimer = null;
-  let lastFetched = null;
-  let isDropdownOpen = false;
+    let notifications = [];
+    let pollingInterval = 20000; // start with 20s
+    let pollTimer = null;
+    let lastFetched = null;
+    let isDropdownOpen = false;
 
-  // Utility: format relative time (simple)
-  function timeAgo(iso) {
-    try {
-      const diff = Math.floor((Date.now() - new Date(iso).getTime()) / 1000);
-      if (diff < 60) return `${diff}s`;
-      if (diff < 3600) return `${Math.floor(diff/60)}m`;
-      if (diff < 86400) return `${Math.floor(diff/3600)}h`;
-      return `${Math.floor(diff/86400)}d`;
-    } catch { return ''; }
-  }
-
-  // Render list & badge
-  function render() {
-    list.innerHTML = '';
-    if (!notifications.length) {
-      const empty = document.createElement('div');
-      empty.className = 'list-group-item text-center text-muted';
-      empty.textContent = 'No new notifications';
-      list.appendChild(empty);
-    } else {
-      notifications.forEach(n => {
-        const item = document.createElement('button');
-        item.className = 'list-group-item list-group-item-action notif-item ' + (n.read ? '' : 'notif-unread');
-        item.dataset.id = n.id;
-        item.innerHTML = `
-          <div style="flex:1">
-            <div class="notif-title">${escapeHtml(n.message)}</div>
-            <div class="notif-time">${timeAgo(n.created_at)} • ${new Date(n.created_at).toLocaleString()}</div>
-          </div>
-        `;
-        item.addEventListener('click', () => onClickNotification(n));
-        list.appendChild(item);
-      });
-    }
-
-    const unreadCount = notifications.filter(x => !x.read).length;
-    if (unreadCount > 0) {
-      countEl.hidden = false;
-      countEl.textContent = unreadCount > 99 ? '99+' : unreadCount;
-      countEl.classList.add('pulse');
-      // remove pulse after short time
-      setTimeout(()=> countEl.classList.remove('pulse'), 1600);
-    } else {
-      countEl.hidden = true;
-    }
-    updatedEl.textContent = lastFetched ? new Date(lastFetched).toLocaleTimeString() : '—';
-  }
-
-  // Basic escaping
-  function escapeHtml(str) {
-    return str?.replace?.(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') || '';
-  }
-
-  // Fetch notifications
-  async function loadNotifications() {
-    try {
-      const res = await fetch(endpoints.fetch, { headers: { 'Accept': 'application/json' } });
-      if (!res.ok) throw new Error('Network response was not ok');
-      const data = await res.json();
-      // Expecting `notifications` array and optional `unread_count`
-      notifications = (data.notifications || []).sort((a,b) => new Date(b.created_at) - new Date(a.created_at));
-      lastFetched = new Date().toISOString();
-      render();
-      // adaptive polling: if there are unread, poll faster; otherwise slower
-      adjustPolling(notifications.some(n => !n.read));
-    } catch (err) {
-      console.error('Failed to load notifications', err);
-      // backoff on failure
-      adjustPolling(false, true);
-    }
-  }
-
-  // Adjust polling interval: faster when there are unread
-  function adjustPolling(hasUnread, onError=false) {
-    clearInterval(pollTimer);
-    if (onError) {
-      pollingInterval = Math.min(120000, pollingInterval * 1.5); // backoff up to 2min
-    } else {
-      pollingInterval = hasUnread ? 10000 : 30000; // unread => 10s ; otherwise 30s
-    }
-    pollTimer = setInterval(loadNotifications, pollingInterval);
-  }
-
-  // When user opens dropdown -> mark visible/read optionally
-  bell.addEventListener('click', async () => {
-    isDropdownOpen = !isDropdownOpen;
-    dropdown.style.display = isDropdownOpen ? 'block' : 'none';
-    bell.setAttribute('aria-expanded', String(isDropdownOpen));
-    if (isDropdownOpen) {
-      // immediately fetch fresh then mark visible -> mark as read
-      await loadNotifications();
-      const unreadIds = notifications.filter(n=>!n.read).map(n=>n.id);
-      if (unreadIds.length) {
-        // optimistic UI update
-        notifications = notifications.map(n => ({...n, read: true}));
-        render();
-        // call mark read endpoint
+    function timeAgo(iso) {
         try {
-          await fetch(endpoints.markRead, {
-            method: 'POST',
-            headers: {'Content-Type':'application/json','X-CSRF-TOKEN':'{{ csrf_token() }}'},
-            body: JSON.stringify({ ids: unreadIds })
-          });
-        } catch (err) {
-          console.warn('Failed to mark read', err);
+            const diff = Math.floor((Date.now() - new Date(iso).getTime()) / 1000);
+            if (diff < 60) return `${diff}s`;
+            if (diff < 3600) return `${Math.floor(diff/60)}m`;
+            if (diff < 86400) return `${Math.floor(diff/3600)}h`;
+            return `${Math.floor(diff/86400)}d`;
+        } catch { return ''; }
+    }
+
+    function render() {
+        list.innerHTML = '';
+        if (!notifications.length) {
+            const empty = document.createElement('div');
+            empty.className = 'list-group-item text-center text-muted';
+            empty.textContent = 'No new notifications';
+            list.appendChild(empty);
+        } else {
+            notifications.forEach(n => {
+                const item = document.createElement('button');
+                item.className = 'list-group-item list-group-item-action notif-item ' + (n.read ? '' : 'notif-unread');
+                item.dataset.id = n.id;
+                item.innerHTML = `
+                    <div style="flex:1">
+                        <div class="notif-title">${escapeHtml(n.message)}</div>
+                        <div class="notif-time">${timeAgo(n.created_at)} • ${new Date(n.created_at).toLocaleString()}</div>
+                    </div>
+                `;
+                item.addEventListener('click', () => onClickNotification(n));
+                list.appendChild(item);
+            });
         }
-      }
-    }
-  });
 
-  // Click individual notification (you can navigate or open modal)
-  async function onClickNotification(n) {
-    // Example: go to related page
-    // window.location.href = n.url || '#';
-    // Mark single as read locally and server-side
-    if (!n.read) {
-      n.read = true;
-      render();
-      try {
-        await fetch(endpoints.markRead, {
-          method: 'POST',
-          headers: {'Content-Type':'application/json','X-CSRF-TOKEN':'{{ csrf_token() }}'},
-          body: JSON.stringify({ ids: [n.id] })
-        });
-      } catch (err) {
-        console.warn('Failed to mark single read', err);
-      }
+        const unreadCount = notifications.filter(x => !x.read).length;
+        if (unreadCount > 0) {
+            countEl.hidden = false;
+            countEl.textContent = unreadCount > 99 ? '99+' : unreadCount;
+            countEl.classList.add('pulse');
+            setTimeout(() => countEl.classList.remove('pulse'), 1600);
+        } else {
+            countEl.hidden = true;
+        }
+        updatedEl.textContent = lastFetched ? new Date(lastFetched).toLocaleTimeString() : '—';
     }
-  }
 
-  // Mark all read button
-  markAllBtn.addEventListener('click', async (e) => {
-    e.stopPropagation();
-    const unreadIds = notifications.filter(n=>!n.read).map(n=>n.id);
-    if (!unreadIds.length) return;
-    notifications = notifications.map(n => ({...n, read:true}));
-    render();
-    try {
-      await fetch(endpoints.markRead, {
-        method: 'POST',
-        headers: {'Content-Type':'application/json','X-CSRF-TOKEN':'{{ csrf_token() }}'},
-        body: JSON.stringify({ ids: unreadIds })
-      });
-    } catch (err) {
-      console.warn('Mark all read failed', err);
+    function escapeHtml(str) {
+        return str?.replace?.(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') || '';
     }
-  });
 
-  // Pause polling when tab not visible
-  document.addEventListener('visibilitychange', function() {
-    if (document.hidden) {
-      clearInterval(pollTimer);
-    } else {
-      loadNotifications();
-      pollTimer = setInterval(loadNotifications, pollingInterval);
+    async function loadNotifications() {
+        try {
+            const res = await fetch(endpoints.fetch, { headers: { 'Accept': 'application/json' } });
+            if (!res.ok) throw new Error('Network response was not ok');
+            const data = await res.json();
+            notifications = (data.notifications || []).sort((a,b) => new Date(b.created_at) - new Date(a.created_at));
+            lastFetched = new Date().toISOString();
+            render();
+            adjustPolling(notifications.some(n => !n.read));
+        } catch (err) {
+            console.error('Failed to load notifications', err);
+            adjustPolling(false, true);
+        }
     }
-  });
 
-  // initial load + start polling
-  loadNotifications();
+    function adjustPolling(hasUnread, onError=false) {
+        clearInterval(pollTimer);
+        if (onError) {
+            pollingInterval = Math.min(120000, pollingInterval * 1.5);
+        } else {
+            pollingInterval = hasUnread ? 10000 : 30000;
+        }
+        pollTimer = setInterval(loadNotifications, pollingInterval);
+    }
+
+    bell.addEventListener('click', async () => {
+        isDropdownOpen = !isDropdownOpen;
+        dropdown.style.display = isDropdownOpen ? 'block' : 'none';
+        bell.setAttribute('aria-expanded', String(isDropdownOpen));
+        if (isDropdownOpen) {
+            await loadNotifications();
+            const unreadIds = notifications.filter(n=>!n.read).map(n=>n.id);
+            if (unreadIds.length) {
+                notifications = notifications.map(n => ({...n, read: true}));
+                render();
+                try {
+                    await fetch(endpoints.markRead, {
+                        method: 'POST',
+                        headers: {'Content-Type':'application/json','X-CSRF-TOKEN':'{{ csrf_token() }}'},
+                        body: JSON.stringify({ ids: unreadIds })
+                    });
+                } catch (err) {
+                    console.warn('Failed to mark read', err);
+                }
+            }
+        }
+    });
+
+    async function onClickNotification(n) {
+        if (!n.read) {
+            n.read = true;
+            render();
+            try {
+                await fetch(endpoints.markRead, {
+                    method: 'POST',
+                    headers: {'Content-Type':'application/json','X-CSRF-TOKEN':'{{ csrf_token() }}'},
+                    body: JSON.stringify({ ids: [n.id] })
+                });
+            } catch (err) {
+                console.warn('Failed to mark single read', err);
+            }
+        }
+    }
+
+    markAllBtn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        const unreadIds = notifications.filter(n=>!n.read).map(n=>n.id);
+        if (!unreadIds.length) return;
+        notifications = notifications.map(n => ({...n, read:true}));
+        render();
+        try {
+            await fetch(endpoints.markRead, {
+                method: 'POST',
+                headers: {'Content-Type':'application/json','X-CSRF-TOKEN':'{{ csrf_token() }}'},
+                body: JSON.stringify({ ids: unreadIds })
+            });
+        } catch (err) {
+            console.warn('Mark all read failed', err);
+        }
+    });
+
+    document.addEventListener('visibilitychange', function() {
+        if (document.hidden) {
+            clearInterval(pollTimer);
+        } else {
+            loadNotifications();
+            pollTimer = setInterval(loadNotifications, pollingInterval);
+        }
+    });
+
+    loadNotifications();
 });
 
+// Auto calculate discount price
+document.getElementById('price').addEventListener('input', calculateDiscountedPrice);
+document.getElementById('discount').addEventListener('input', calculateDiscountedPrice);
 
+function calculateDiscountedPrice() {
+    let price = parseFloat(document.getElementById('price').value) || 0;
+    let discount = parseFloat(document.getElementById('discount').value) || 0;
+    let discounted = price - (price * discount / 100);
+    document.getElementById('discounted_price').value = discounted.toFixed(2);
+}
 </script>
 
 </body>

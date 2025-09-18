@@ -4,7 +4,7 @@ namespace App\Http\Controllers\SuperAdmin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Staff;
-use App\Models\Notification; // ✅ Add this
+use App\Models\Notification; 
 use Illuminate\Http\Request;
 
 class AccountStaffController extends Controller
@@ -14,7 +14,7 @@ class AccountStaffController extends Controller
     {
         $query = Staff::query();
 
-        // Search filter
+        
         if ($request->filled('search')) {
             $search = $request->input('search');
             $query->where(function ($q) use ($search) {
@@ -25,24 +25,24 @@ class AccountStaffController extends Controller
             });
         }
 
-        // Role filter
+       
         if ($request->filled('role') && $request->input('role') !== '') {
             $query->where('role', $request->input('role'));
         }
 
-        // Store filter
+        
         if ($request->filled('store') && $request->input('store') !== '') {
             $query->where('store', $request->input('store'));
         }
 
-        // Status filter
+       
         if ($request->filled('status') && $request->input('status') !== '') {
             $query->where('status', $request->input('status'));
         }
 
         $staff = $query->paginate(5)->appends($request->query());
 
-        // ✅ Fetch staff notifications
+       
         $staffNotifications = Notification::where('type', 'staff')
                                           ->orderBy('created_at', 'desc')
                                           ->take(5)
@@ -59,18 +59,19 @@ class AccountStaffController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|email|unique:staff,email|max:255',
-            'phone' => 'nullable|string|max:20',
-            'role' => 'required|in:store_manager,sales_associate',
-        ]);
+    'name' => 'required|string|max:255',
+    'email' => 'required|email|unique:staff,email|max:255',
+    'phone' => 'nullable|string|max:20',
+    'role' => 'required|in:store_manager,sales_associate',
+    'store' => 'required|string|max:100',
+]);
 
         $staff = Staff::create(array_merge($validated, [
-            'store' => $request->input('store', 'New York Flagship'),
+            'store' => $request->input('store', 'Sri Lanka'),
             'status' => 'Active',
         ]));
 
-        // ✅ Add notification
+        
         Notification::create([
             'type' => 'staff',
             'message' => "New staff member '{$staff->name}' has been added.",
@@ -98,28 +99,30 @@ class AccountStaffController extends Controller
     }
 
     // Update staff
-    public function update(Request $request, $id)
-    {
-        $staff = Staff::findOrFail($id);
 
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|email|max:255|unique:staff,email,' . $id,
-            'phone' => 'nullable|string|max:20',
-            'role' => 'required|in:store_manager,sales_associate',
-        ]);
+public function update(Request $request, $id)
+{
+    $staff = Staff::findOrFail($id);
 
-        $staff->update($validated);
+    $validated = $request->validate([
+        'name' => 'required|string|max:255',
+        'email' => 'required|email|max:255|unique:staff,email,' . $id,
+        'phone' => 'nullable|string|max:20',
+        'role' => 'required|in:store_manager,sales_associate',
+        'store' => 'required|string|max:100', 
+    ]);
 
-        // ✅ Add notification
-        Notification::create([
-            'type' => 'staff',
-            'message' => "Staff member '{$staff->name}' has been updated.",
-            'is_read' => false,
-        ]);
+    $staff->update($validated); 
 
-        return redirect()->route('superadmin.staff.index')->with('success', 'Staff member updated successfully.');
-    }
+    // Notification
+    Notification::create([
+        'type' => 'staff',
+        'message' => "Staff member '{$staff->name}' has been updated.",
+        'is_read' => false,
+    ]);
+
+    return redirect()->route('superadmin.staff.index')->with('success', 'Staff member updated successfully.');
+}
 
     // Delete staff
     public function destroy($id)
@@ -128,7 +131,7 @@ class AccountStaffController extends Controller
         $staffName = $staff->name;
         $staff->delete();
 
-        // ✅ Add notification
+      
         Notification::create([
             'type' => 'staff',
             'message' => "Staff member '{$staffName}' has been deleted.",

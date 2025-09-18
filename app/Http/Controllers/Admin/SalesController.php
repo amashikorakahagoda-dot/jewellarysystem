@@ -12,46 +12,50 @@ use Illuminate\Support\Carbon;
 
 class SalesController extends Controller
 {
-    // Display sales list with filters
-    public function index(Request $request)
-    {
-        try {
-            $status = $request->query('status');
-            $search = $request->query('search');
-            $dateFilter = $request->query('date_filter');
+  public function index(Request $request)
+{
+    try {
+        $status = $request->query('status');
+        $search = $request->query('search');
+        $dateFilter = $request->query('date_filter');
 
-            $query = Sale::query(); // Only sales
+        $query = Sale::query();
 
-            if ($status && $status !== 'All Statuses') {
-                $query->where('status', $status);
-            }
-
-            if ($search) {
-                $query->where(function ($q) use ($search) {
-                    $q->where('order_id', 'LIKE', "%{$search}%")
-                      ->orWhere('customer', 'LIKE', "%{$search}%")
-                      ->orWhere('items', 'LIKE', "%{$search}%");
-                });
-            }
-
-            if ($dateFilter && $dateFilter !== 'All Time') {
-                if ($dateFilter === 'Last 30 Days') {
-                    $query->where('date', '>=', Carbon::now()->subDays(30));
-                } elseif ($dateFilter === 'Last 7 Days') {
-                    $query->where('date', '>=', Carbon::now()->subDays(7));
-                } elseif ($dateFilter === 'Today') {
-                    $query->whereDate('date', Carbon::today());
-                }
-            }
-
-            $sales = $query->paginate(6);
-
-            return view('sales.index', compact('sales'));
-        } catch (\Exception $e) {
-            Log::error('Error fetching sales: ' . $e->getMessage());
-            return back()->with('error', 'Failed to load sales data');
+        if ($status && $status !== 'All Statuses') {
+            $query->where('status', $status);
         }
+
+        if ($search) {
+            $query->where(function ($q) use ($search) {
+                $q->where('order_id', 'LIKE', "%{$search}%")
+                  ->orWhere('customer', 'LIKE', "%{$search}%")
+                  ->orWhere('items', 'LIKE', "%{$search}%");
+            });
+        }
+
+        if ($dateFilter && $dateFilter !== 'All Time') {
+            if ($dateFilter === 'Last 30 Days') {
+                $query->where('date', '>=', Carbon::now()->subDays(30));
+            } elseif ($dateFilter === 'Last 7 Days') {
+                $query->where('date', '>=', Carbon::now()->subDays(7));
+            } elseif ($dateFilter === 'Today') {
+                $query->whereDate('date', Carbon::today());
+            }
+        }
+
+        // **Sort Completed → Pending → Cancelled, newest first**
+        $query->orderByRaw("FIELD(status, 'Completed', 'Pending', 'Cancelled') ASC")
+              ->orderBy('date', 'desc');
+
+        $sales = $query->paginate(6);
+
+        return view('sales.index', compact('sales'));
+    } catch (\Exception $e) {
+        Log::error('Error fetching sales: ' . $e->getMessage());
+        return back()->with('error', 'Failed to load sales data');
     }
+}
+
 
     // Create a new sale
     public function store(Request $request)

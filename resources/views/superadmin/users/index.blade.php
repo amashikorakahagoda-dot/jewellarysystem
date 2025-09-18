@@ -270,8 +270,8 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background-color: #333333ff; /* white background */
-  color: #fbbf24;          /* purple letters */
+  background-color: #333333ff; 
+  color: #fbbf24;          
   display: flex;
   justify-content: center;
   align-items: center;
@@ -279,17 +279,17 @@
 }
 
 .customer-name {
-  color: #fff; /* white text */
+  color: #fff; 
   font-weight: 500;
 }
 
 .customer-sub {
-  color: #888; /* gray text */
+  color: #888; 
   font-size: 0.85rem;
 }
     .table {
     border-collapse: separate !important;
-    border-spacing: 0 10px; /* vertical gap 10px */
+    border-spacing: 0 10px;
     }
 
     .user-icon {
@@ -327,8 +327,8 @@
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    background-color: #198754;   /* Bootstrap Green */
-    color: #d1e7dd;              /* Light Green text */
+    background-color: #198754;   
+    color: #d1e7dd;              
     padding: 3px 8px;
     border-radius: 5px;
     font-weight: 500;
@@ -339,8 +339,8 @@
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    background-color: #dc3545;   /* Bootstrap Red */
-    color: #f8d7da;              /* Light Red text */
+    background-color: #dc3545;   
+    color: #f8d7da;              
     padding: 3px 8px;
     border-radius: 5px;
     font-weight: 500;
@@ -421,7 +421,7 @@
             padding: 10px;
             border-radius: 8px;
             margin-bottom: 8px;
-            /* background-color: #000000ff; */
+           
         }
         .recent-activity li i {
             font-size: 1.2rem;
@@ -556,9 +556,9 @@
         font-size: 0.95rem;
         border: none;
         border-radius: 5px;
-        background-color: #1f2937; /* dark button background */
+        background-color: #1f2937; 
         color: #fff;
-        width: 50%; /* buttons full width */
+        width: 50%; 
         text-align: left;
         cursor: pointer;
     }
@@ -579,11 +579,11 @@
     }
     .form-control::placeholder {
     color: #ffffff;
-    opacity: 1; /* Ensures full opacity in all browsers */
+    opacity: 1; 
 }
 /* Mobile adjustments */
 @media (max-width: 992px) {
-    /* Sidebar hidden by default */
+   
     .sidebar {
         transform: translateX(-100%);
         position: fixed;
@@ -1303,7 +1303,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     const modal = bootstrap.Modal.getInstance(addItemModal);
                     if (modal) modal.hide();
                     updateUserCount();
-                    fetchRecentActivities(); // Refresh activities
+                    fetchRecentActivities(); 
                     showSuccessMessage('User added successfully!');
                 } else {
                     alert('Error: ' + (data.message || 'Failed to add user'));
@@ -1395,7 +1395,7 @@ document.addEventListener('click', function(e) {
 // Edit user
         if (target.closest('.bi-pencil-square')) {
             const editUrl = target.closest('.bi-pencil-square').parentElement.href;
-            window.location.href = editUrl; // Redirect to edit page (/users/edit/{id})
+            window.location.href = editUrl; 
         }
 
   // Reset password
@@ -1416,7 +1416,7 @@ document.addEventListener('click', function(e) {
                 .then(data => {
                     if (data.success) {
                         alert(data.message);
-                        fetchRecentActivities(); // Refresh activities
+                        fetchRecentActivities(); 
                     } else {
                         alert('Error: ' + (data.message || 'Failed to reset password'));
                     }
@@ -1443,7 +1443,7 @@ document.addEventListener('click', function(e) {
                     if (data.success) {
                         row.remove();
                         updateUserCount();
-                        fetchRecentActivities(); // Refresh activities
+                        fetchRecentActivities();
                         alert(data.message);
                     } else {
                         alert('Error: ' + (data.message || 'Failed to delete user'));
@@ -1710,7 +1710,7 @@ document.addEventListener("DOMContentLoaded", function() {
                 body: JSON.stringify({ ids: [id] })
             });
 
-            e.target.remove(); // Remove button
+            e.target.remove(); 
             const currentCount = parseInt(badge.textContent) || 0;
             updateBadge(currentCount - 1);
 

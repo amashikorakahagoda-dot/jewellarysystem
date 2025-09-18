@@ -174,20 +174,20 @@
          
         /* Normal button style */
         .header-btn {
-            background-color: transparent; /* no background */
-            color: #545454ff; /* normal text color */
+            background-color: transparent; 
+            color: #545454ff; 
             border: none;
-            border-bottom: 2px solid transparent; /* bottom line initially hidden */
+            border-bottom: 2px solid transparent; 
             padding: 7px 15px;
             cursor: pointer;
             transition: color 0.3s, border-color 0.3s;
             font-size: 16px;
-            width: auto; /* normal width */
+            width: auto; 
         }
 
         .header-btn.active {
-            color: #f1c40f; /* text turns yellow */
-            border-bottom: 2px solid yellow; /* small line under text */
+            color: #f1c40f; 
+            border-bottom: 2px solid yellow;
         }
 
         .header-btn:hover {
@@ -244,14 +244,14 @@
         }
         
         td.contact-info i {
-            color: #424242ff !important; /* bright highlight color */
+            color: #424242ff !important; 
             margin-right: 5px;
         }
 
         /* Contact Info, Purchases, Last Purchase text color */
         td.contact-info,
-        td:nth-child(3),  /* Purchases column */
-        td:nth-child(5)   /* Last Purchase column */
+        td:nth-child(3),  
+        td:nth-child(5)   
         {
             color: #545454ff !important;
         }
@@ -267,8 +267,8 @@
             width: 40px;
             height: 40px;
             border-radius: 50%;
-            background-color: #fff; /* white background */
-            color: purple;          /* purple letters */
+            background-color: #fff; 
+            color: purple;          
             display: flex;
             justify-content: center;
             align-items: center;
@@ -276,12 +276,12 @@
         }
 
         .customer-name {
-            color: #fff; /* white text */
+            color: #fff; 
             font-weight: 500;
         }
 
         .customer-sub {
-            color: #888; /* gray text */
+            color: #888;
             font-size: 0.85rem;
         }
 
@@ -306,21 +306,21 @@
 
         /* Icon-only action buttons */
         .action-btn {
-            background: none !important; /* remove background */
-            border: none !important;     /* remove border */
-            padding: 0 !important;       /* remove extra padding */
+            background: none !important; 
+            border: none !important;     
+            padding: 0 !important;       
             cursor: pointer;
         }
 
         /* Edit icon → blue */
         .action-edit i {
-            color: #007bff !important; /* blue */
+            color: #007bff !important;
             font-size: 1.2rem;
         }
 
         /* Delete icon → red */
         .action-delete i {
-            color: #dc3545 !important; /* red */
+            color: #dc3545 !important; 
             font-size: 1.2rem;
         }
 
@@ -375,7 +375,7 @@
         }
 
         .item-with-icon {
-            /* display:flex; */
+           
             align-items: center;
         }
 
@@ -498,8 +498,8 @@
             margin-top: 15px;
         }
         input::placeholder {
-            color: #ffffff; /* really light / bright placeholder */
-            opacity: 1;     /* make fully visible */
+            color: #ffffff; 
+            opacity: 1;     
         }
         input::placeholder {
             color: #ffffff; 
@@ -507,14 +507,14 @@
         }
 
         .custom-input {
-            color: #ccc; /* Light text color inside the input */
-            background-color: #1a1a1a; /* Optional: dark background to contrast the light text */
-            border: 1px solid #444; /* Optional: subtle border */
+            color: #ccc; 
+            background-color: #1a1a1a; 
+            border: 1px solid #444; 
         }
 
         .custom-input::placeholder {
-            color: #888; /* Lighter color for placeholder text */
-            opacity: 1; /* Ensure placeholder color is applied consistently */
+            color: #888; 
+            opacity: 1; 
         }
 
         .custom-input {
@@ -533,32 +533,32 @@
         }
 
         .customer-avatar1 {
-            width: 50px;               /* size eka adjust karanna puluwan */
+            width: 50px;               
             height: 50px;
-            background-color: #d4f7d4; /* light green background */
-            color: #28a745;            /* letters green */
+            background-color: #d4f7d4; 
+            color: #28a745;            
             display: flex;
             align-items: center;
             justify-content: center;
-            border-radius: 50%;        /* round shape */
+            border-radius: 50%;        
             font-weight: bold;
             font-size: 18px;
             font-family: Arial, sans-serif;
         }
 
         .customer-avatar2 {
-            width: 50px;                /* size eka adjust karanna puluwan */
+            width: 50px;               
             height: 50px;
-            background-color: #ffffff;  /* white background */
-            color: #700139ff;          /* pink letters (#ff69b4 = hot pink) */
+            background-color: #ffffff;  
+            color: #700139ff;          
             display: flex;
             align-items: center;
             justify-content: center;
-            border-radius: 50%;         /* round shape */
+            border-radius: 50%;         
             font-weight: bold;
             font-size: 18px;
             font-family: Arial, sans-serif;
-            border: 1px solid #ff69b4; /* optional, pink border */
+            border: 1px solid #ff69b4; 
         }
 
         /* Mobile optimizations */
@@ -588,7 +588,7 @@
             }
             .main-content {
                 margin-left: 0;
-                padding-top: 120px; /* 60px mobile topbar + 50px search + 10px */
+                padding-top: 120px; 
             }
             .inventory-header {
                 padding: 10px;
@@ -630,11 +630,11 @@
 
             /* Hide specific columns on mobile */
             .table th:nth-child(3),
-            .table td:nth-child(3) { /* Contact Info */
+            .table td:nth-child(3) { 
                 display: none;
             }
             .table th:nth-child(4),
-            .table td:nth-child(4) { /* Store */
+            .table td:nth-child(4) { 
                 display: none;
             }
 
@@ -1058,6 +1058,21 @@
                                         <div class="text-danger" style="font-size: 0.85rem;">{{ $message }}</div>
                                     @enderror
                                 </div>
+                                <div class="mb-3">
+    <label for="add-store" class="form-label" style="color:#ccc;">Store</label>
+    <select class="form-select form-select-sm" id="add-store" name="store" style="background-color: #1a2332; color: #fff; border: 1px solid #333;">
+        <option value="" disabled {{ old('store') ? '' : 'selected' }}>Select Store</option>
+        <option value="Colombo" {{ old('store') == 'Colombo' ? 'selected' : '' }}>Colombo</option>
+        <option value="Kandy" {{ old('store') == 'Kandy' ? 'selected' : '' }}>Kandy</option>
+        <option value="Galle" {{ old('store') == 'Galle' ? 'selected' : '' }}>Galle</option>
+        <option value="Jaffna" {{ old('store') == 'Jaffna' ? 'selected' : '' }}>Jaffna</option>
+      
+    </select>
+    @error('store')
+        <div class="text-danger" style="font-size: 0.85rem;">{{ $message }}</div>
+    @enderror
+</div>
+
                                 <div class="modal-footer" style="border: none;">
                                     <button type="button" class="btn" data-bs-dismiss="modal" 
                                             style="background-color:#1a2035; color:white; border:1px solid #444;">Cancel</button>
@@ -1110,11 +1125,28 @@
                                         <option value="" disabled>Select Role</option>
                                         <option value="store_manager">Store Manager</option>
                                         <option value="sales_associate">Sales Associate</option>
+                                        
                                     </select>
                                     @error('role')
                                         <div class="text-danger" style="font-size: 0.85rem;">{{ $message }}</div>
                                     @enderror
                                 </div>
+                                <div class="mb-3">
+    <label for="edit-store" class="form-label" style="color:#ccc;">Store</label>
+    <select class="form-select form-select-sm" id="edit-store" name="store" 
+            style="background-color: #1a2332; color: #fff; border: 1px solid #333;">
+        <option value="" disabled>Select Store</option>
+        <option value="Colombo">Colombo</option>
+        <option value="Kandy">Kandy</option>
+        <option value="Galle">Galle</option>
+        <option value="Jaffna">Jaffna</option>
+        <!-- Add more stores as needed -->
+    </select>
+    @error('store')
+        <div class="text-danger" style="font-size: 0.85rem;">{{ $message }}</div>
+    @enderror
+</div>
+
                                 <div class="modal-footer" style="border: none;">
                                     <button type="button" class="btn" data-bs-dismiss="modal" 
                                             style="background-color:#1a2035; color:white; border:1px solid #444;">Cancel</button>
@@ -1257,37 +1289,37 @@ let selectedRole = '{{ request("role") }}';
 // Search functionality for topbar search box
 if (topbarSearch) {
     topbarSearch.addEventListener('input', function() {
-        searchInput.value = this.value; // Sync with inventory header search
-        mobileSearch.value = this.value; // Sync with mobile search
-        filterForm.submit(); // Submit the form to apply backend filtering
+        searchInput.value = this.value; 
+        mobileSearch.value = this.value; 
+        filterForm.submit(); 
     });
 }
 
 // Search functionality for inventory header search box
 if (searchInput) {
     searchInput.addEventListener('input', function() {
-        topbarSearch.value = this.value; // Sync with topbar search
-        mobileSearch.value = this.value; // Sync with mobile search
-        filterForm.submit(); // Submit the form to apply backend filtering
+        topbarSearch.value = this.value; 
+        mobileSearch.value = this.value; 
+        filterForm.submit(); 
     });
 }
 
 // Search functionality for mobile search box
 if (mobileSearch) {
     mobileSearch.addEventListener('input', function() {
-        searchInput.value = this.value; // Sync with inventory header search
-        topbarSearch.value = this.value; // Sync with topbar search
-        mobileSearch.form.submit(); // Submit the mobile search form
+        searchInput.value = this.value; 
+        topbarSearch.value = this.value; 
+        mobileSearch.form.submit(); 
     });
 }
 
 // Filter option click handler
 document.querySelectorAll('.filter-option').forEach(button => {
     button.addEventListener('click', function(e) {
-        e.preventDefault(); // Prevent default button behavior
+        e.preventDefault(); 
         selectedRole = this.getAttribute('value');
-        filterForm.querySelector('input[name="role"]').value = selectedRole; // Update hidden role input
-        filterForm.submit(); // Submit the form to apply backend filtering
+        filterForm.querySelector('input[name="role"]').value = selectedRole; 
+        filterForm.submit(); 
 
         // Update active class for visual feedback
         document.querySelectorAll('.filter-option').forEach(btn => btn.classList.remove('active'));
@@ -1318,14 +1350,14 @@ document.querySelectorAll('.action-edit').forEach(button => {
         const phone = this.getAttribute('data-phone');
         const role = this.getAttribute('data-role');
 
-        // Populate the edit form
+        
         document.getElementById('edit-id').value = id;
         document.getElementById('edit-fullname').value = name;
         document.getElementById('edit-email').value = email;
         document.getElementById('edit-phone').value = phone;
         document.getElementById('edit-role').value = role;
 
-        // Set the form action dynamically
+       
         document.getElementById('edit-staff-form').action = `/superadmin/staff/${id}`;
     });
 });
@@ -1335,7 +1367,6 @@ document.querySelectorAll('.action-delete').forEach(button => {
     button.addEventListener('click', function() {
         const id = this.getAttribute('data-id');
 
-        // Set the form action and hidden input dynamically
         document.getElementById('delete-id').value = id;
         document.getElementById('delete-staff-form').action = `/superadmin/staff/${id}`;
     });

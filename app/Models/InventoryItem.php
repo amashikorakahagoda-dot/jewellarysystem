@@ -16,13 +16,17 @@ class InventoryItem extends Model
         'stock',
         'price',
         'cost',
-        'supplier'
+        'supplier',
+        'discount',          
+        'discounted_price', 
     ];
 
     protected $casts = [
         'price' => 'decimal:2',
         'cost' => 'decimal:2',
         'stock' => 'integer',
+        'discount' => 'decimal:2',
+        'discounted_price' => 'decimal:2',
     ];
 
     // Relationship with StockMovement
@@ -31,19 +35,16 @@ class InventoryItem extends Model
         return $this->hasMany(StockMovement::class);
     }
 
-    // Get latest stock movements
     public function latestMovements($limit = 10)
     {
         return $this->stockMovements()->latest()->limit($limit)->get();
     }
 
-    // Check if item is low stock
     public function isLowStock($threshold = 5)
     {
         return $this->stock <= $threshold;
     }
 
-    // Get stock status
     public function getStockStatus()
     {
         if ($this->stock <= 2) {

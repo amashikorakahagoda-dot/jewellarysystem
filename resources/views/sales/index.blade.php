@@ -464,7 +464,7 @@
     right: 0;
     width: 20px;
     height: 20px;
-    background-color: #e7b21eff; /* green for sales */
+    background-color: #e7b21eff; 
     color: white;
     font-size: 0.75rem;
     display: flex;
@@ -480,7 +480,7 @@
     align-items: center;
     padding: 10px 12px;
     border-bottom: 1px solid #e9ecef;
-    background-color: #e2f0d9; /* light green */
+    background-color: #e2f0d9; 
     border-radius: 5px;
     margin: 5px 10px;
     transition: background 0.2s, transform 0.2s, opacity 0.2s;
@@ -1084,7 +1084,7 @@
                         </div>
                         <div>
                             <div class="stat-label">Total Sales</div>
-                            <div class="stat-value">$0</div>
+                            <div class="stat-value">LKR 0</div>
                         </div>
                     </div>
                 </div>
@@ -1110,7 +1110,7 @@
                         </div>
                         <div>
                             <div class="stat-label">Pending</div>
-                            <div class="stat-value">$0</div>
+                            <div class="stat-value">LKR 0</div>
                         </div>
                     </div>
                 </div>
@@ -1207,17 +1207,17 @@
                                         <td class="customer"><span class="customer-icon"><i class="bi bi-person-fill"></i></span>{{ $sale->customer }}</td>
                                         <td class="date">{{ $sale->date ? $sale->date->format('Y-m-d') : 'N/A' }}</td>
                                         <td class="item">{{ $sale->items }}</td>
-                                        <td class="text-success">${{ number_format($sale->total, 2) }}</td>
+                                        <td class="text-success">LKR {{ number_format($sale->total, 2) }}</td>
                                         <td class="payment">{{ $sale->payment }}</td>
                                         <td>
-                                            @if($sale->status === 'Completed')
-                                                <span class="badge bg-success bg-opacity-25 text-success"><i class="bi bi-check-circle me-1"></i> {{ $sale->status }}</span>
-                                            @elseif($sale->status === 'Pending')
-                                                <span class="badge bg-warning bg-opacity-25 text-warning"><i class="bi bi-clock me-1"></i> {{ $sale->status }}</span>
-                                            @else
-                                                <span class="badge bg-danger bg-opacity-25 text-danger"><i class="bi bi-x-circle me-1"></i> {{ $sale->status }}</span>
-                                            @endif
-                                        </td>
+                            @if($sale->status === 'Completed')
+                                <span class="badge bg-success bg-opacity-25 text-success"><i class="bi bi-check-circle me-1"></i>Completed</span>
+                            @elseif($sale->status === 'Pending')
+                                <span class="badge bg-warning bg-opacity-25 text-warning"><i class="bi bi-clock me-1"></i>Pending</span>
+                            @else
+                                <span class="badge bg-danger bg-opacity-25 text-danger"><i class="bi bi-x-circle me-1"></i>Cancelled</span>
+                            @endif
+                        </td>
                                         <td class="text-end">
                                            <i class="bi bi-eye text-info me-2" style="cursor: pointer;" title="View Details" onclick="viewSaleDetails({{ $sale->id }})"></i>
 
@@ -1584,7 +1584,7 @@ document.getElementById('newSaleForm').addEventListener('submit', function(e) {
                 <td class="customer"><span class="customer-icon"><i class="bi bi-person-fill"></i></span>${data.sale.customer}</td>
                 <td class="date">${data.sale.date}</td>
                 <td class="item">${data.sale.items}</td>
-                <td class="text-success">$${parseFloat(data.sale.total).toFixed(2)}</td>
+                <td class="text-success">LKR${parseFloat(data.sale.total).toFixed(2)}</td>
                 <td class="payment">${data.sale.payment}</td>
                 <td>${getStatusBadgeHtml(data.sale.status)}</td>
                 <td class="text-end">
@@ -1688,9 +1688,9 @@ function updateStatCards() {
             return response.json();
         })
         .then(data => {
-            document.querySelector('.stat-card-1 .stat-value').textContent = `$${data.total_sales}`;
+            document.querySelector('.stat-card-1 .stat-value').textContent = `LKR ${data.total_sales}`;
             document.querySelector('.stat-card-2 .stat-value').textContent = data.total_orders;
-            document.querySelector('.stat-card-3 .stat-value').textContent = `$${data.pending_sales}`;
+            document.querySelector('.stat-card-3 .stat-value').textContent = `LKR ${data.pending_sales}`;
         })
         .catch(error => console.error('Error updating stats:', error));
 }

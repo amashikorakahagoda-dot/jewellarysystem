@@ -336,15 +336,15 @@
       @media (max-width: 768px) {
     .sidebar {
         width: 0;
-        overflow-y: auto; /* allow vertical scroll */
+        overflow-y: auto; 
         overflow-x: hidden;
         transition: all 0.3s ease;
         transform: translateX(-100%);
         position: fixed;
-        top: 60px; /* below topbar */
+        top: 60px; 
         left: 0;
-        height: calc(100% - 60px); /* fill remaining height */
-        z-index: 1001; /* below topbar */
+        height: calc(100% - 60px); 
+        z-index: 1001; /
     }
 
     .sidebar.active {
@@ -391,14 +391,14 @@
         top: 0;
         left: 0;
         right: 0;
-        z-index: 1002; /* above sidebar */
+        z-index: 1002; 
         height: 60px;
     }
 
     /* Main content */
     .main-content {
         margin-left: 0;
-        padding-top: 70px; /* space for topbar */
+        padding-top: 70px; 
         padding-left: 10px;
         padding-right: 10px;
     }
@@ -849,10 +849,11 @@
                                     </div>
                                 </td>
                                 <td>{{ $vendor->contact_person }}</td>
-                                <td class="contact-info">
-                                    <div><i class="bi bi-envelope"></i> {{ $vendor->email }}</div>
-                                    <div><i class="bi bi-telephone"></i> {{ $vendor->phone ?? 'N/A' }}</div>
-                                </td>
+                        <td class="contact-info">
+                            <div><i class="bi bi-envelope"></i> {{ $vendor->email }}</div>
+                            <div><i class="bi bi-telephone"></i> {{ $vendor->phone ?? 'N/A' }}</div>
+                        </td>
+
                                 <td class="d-none d-md-table-cell">{{ $vendor->items_supplied ?? 0 }}</td>
                                 <td>{{ $vendor->last_order ? \Carbon\Carbon::parse($vendor->last_order)->format('Y-m-d') : 'N/A' }}</td>
                                 <td>
@@ -1089,7 +1090,7 @@
 
     document.getElementById('editVendorModal').addEventListener('show.bs.modal', function(event) {
         document.body.style.paddingRight = '0px';
-        const button = event.relatedTarget; // Button that triggered the modal
+        const button = event.relatedTarget; 
         const id = button.getAttribute('data-id');
         const name = button.getAttribute('data-name');
         const contact_person = button.getAttribute('data-contact_person');
@@ -1106,7 +1107,7 @@
         document.getElementById('edit_phone').value = phone;
     });
 
-    // Prevent dropdown from closing the sidebar on mobile
+    
     document.querySelectorAll('.dropdown-toggle').forEach(dropdown => {
         dropdown.addEventListener('click', function(e) {
             e.stopPropagation();

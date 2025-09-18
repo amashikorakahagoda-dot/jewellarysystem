@@ -167,8 +167,8 @@
 
         
 .main-content {
-    margin-left: var(--sidebar-width); /* leave space for sidebar */
-    margin-top: calc(var(--topbar-height) + 10px);  /* leave space for topbar */
+    margin-left: var(--sidebar-width);
+    margin-top: calc(var(--topbar-height) + 10px);  
     padding: 30px;
     min-height: calc(100vh - var(--topbar-height));
     transition: margin 0.3s ease;
@@ -220,8 +220,7 @@
     }
 .user-info-card {
     display: flex;
-    align-items: flex-start; /* aligns avatar with top of text */
-    gap: 15px;
+    align-items: flex-start; 
     padding: 10px 15px;
     border-radius: 10px;
     background-color: #000;
@@ -241,7 +240,7 @@
     border-radius: 50%;
     font-weight: bold;
     font-size: 16px;
-    flex-shrink: 0; /* keeps avatar size fixed */
+    flex-shrink: 0; 
 }
 
 .user-details {
@@ -293,7 +292,7 @@
 
 /* ------------------ MOBILE VIEW ADJUSTMENTS ------------------ */
 @media (max-width: 768px) {
-  /* Hide desktop topbar on mobile */
+ 
 .topbar {
     display: none !important;
 }
@@ -301,12 +300,12 @@
 /* Show mobile topbar */
 .mobile-topbar {
     display: flex !important;
-    position: fixed;       /* keep at top */
+    position: fixed;       
     top: 0;
     left: 0;
     right: 0;
-    height: 50px;          /* adjust as needed */
-    z-index: 1100;         /* above sidebar */
+    height: 50px;         
+    z-index: 1100;        
     padding: 0 10px;
     align-items: center;
     justify-content: space-between;
@@ -314,24 +313,24 @@
 
 /* Mobile search inside topbar (hidden by default) */
 .mobile-search {
-    display: none;         /* toggle with JS */
-    position: absolute;    /* optional for overlay */
-    top: 50px;             /* below topbar */
+    display: none;         
+    position: absolute;    
+    top: 50px;            
     left: 0;
     right: 0;
     padding: 5px 10px;
-    z-index: 1101;         /* above sidebar */
+    z-index: 1101;        
 }
 
 /* Sidebar positioning */
 .sidebar {
     position: fixed;
-    top: 50px;             /* below mobile topbar */
-    left: -240px;          /* hidden by default */
+    top: 50px;             
+    left: -240px;         
     width: 240px;
-    height: calc(100% - 50px); /* full height minus topbar */
+    height: calc(100% - 50px); 
     transition: left 0.3s ease;
-    z-index: 1050;         /* under topbar */
+    z-index: 1050;
 }
 
 .sidebar.mobile-active {
@@ -341,12 +340,12 @@
 /* Sidebar overlay */
 .sidebar-overlay {
     position: fixed;
-    top: 50px;              /* below topbar */
+    top: 50px;
     left: 0;
     width: 100%;
     height: calc(100% - 50px);
     display: none;
-    z-index: 1040;          /* under sidebar */
+    z-index: 1040;          
 }
 
 .sidebar-overlay.active {
@@ -355,23 +354,23 @@
 
  /* Define mobile topbar height as a variable for convenience */
 :root {
-    --mobile-topbar-height: 50px; /* adjust if your topbar height is different */
+    --mobile-topbar-height: 50px; 
 }
 
 /* Main content on mobile */
 .main-content {
     margin-left: 0 !important;  
-    margin-top: var(--mobile-topbar-height) !important; /* starts below topbar */
+    margin-top: var(--mobile-topbar-height) !important; 
     padding: 15px !important;
 }
 
     /* Form adjustments */
     .row {
-        gap: 20px 0 !important; /* Reduce gaps on mobile */
+        gap: 20px 0 !important; 
     }
 
     .row > div {
-        max-width: 100% !important; /* Full width on mobile */
+        max-width: 100% !important; 
     }
 
     .col-md-6 {
@@ -409,7 +408,7 @@
     }
 
     .form-control, .form-select {
-        font-size: 16px; /* Prevents zoom on iOS */
+        font-size: 16px;
     }
 
     /* Typography adjustments */
@@ -683,13 +682,13 @@
     // Toggle notification dropdown
     mobileBell.addEventListener('click', () => {
         mobileDropdown.style.display = mobileDropdown.style.display === 'none' ? 'block' : 'none';
-        mobileProfileDropdown.style.display = 'none'; // close profile if open
+        mobileProfileDropdown.style.display = 'none';
     });
 
     // Toggle profile dropdown
     mobileProfile.addEventListener('click', () => {
         mobileProfileDropdown.style.display = mobileProfileDropdown.style.display === 'none' ? 'block' : 'none';
-        mobileDropdown.style.display = 'none'; // close notifications if open
+        mobileDropdown.style.display = 'none'; 
     });
 
     // Initial fetch & auto-refresh
@@ -706,14 +705,14 @@ document.addEventListener('DOMContentLoaded', function() {
     function openSidebar() {
         sidebar.classList.add('mobile-active');
         overlay.classList.add('active');
-        document.body.style.overflow = 'hidden'; // Prevent background scroll
+        document.body.style.overflow = 'hidden'; 
     }
 
     // Function to close sidebar
     function closeSidebar() {
         sidebar.classList.remove('mobile-active');
         overlay.classList.remove('active');
-        document.body.style.overflow = ''; // Restore scroll
+        document.body.style.overflow = ''; 
     }
 
     // Toggle button click
@@ -781,7 +780,7 @@ const monthNames = ["January", "February", "March", "April", "May", "June",
         let seconds = now.getSeconds();
         const ampm = hours >= 12 ? 'PM' : 'AM';
         hours = hours % 12;
-        hours = hours ? hours : 12; // 0 => 12
+        hours = hours ? hours : 12; 
         minutes = minutes < 10 ? '0' + minutes : minutes;
         seconds = seconds < 10 ? '0' + seconds : seconds;
 
@@ -900,15 +899,15 @@ document.addEventListener('touchend', function(e) {
         }
     }
 
-    // Toggle dropdown
+   
     bell.addEventListener('click', () => {
         dropdown.style.display = dropdown.style.display === 'none' ? 'block' : 'none';
     });
 
-    // Fetch notifications initially
+   
     fetchNotifications();
 
-    // Optional: refresh every 30 seconds
+    
     setInterval(fetchNotifications, 30000);
 });
 
