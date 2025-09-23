@@ -74,6 +74,9 @@ Route::prefix('password')->name('password.')->group(function () {
     Route::post('/inventory/import', [InventoryController::class, 'import'])->name('inventory.import');
     Route::get('/admin/notifications', [InventoryController::class, 'getNotifications'])->name('admin.notifications');
     Route::post('/admin/notifications/mark-read', [InventoryController::class, 'markNotificationsRead'])->name('admin.notifications.mark_read');
+    Route::get('inventory/shop', [InventoryController::class, 'shop'])->name('inventory.shop');
+    Route::get('inventory/shop-data', [InventoryController::class, 'getShopData'])->name('inventory.shopData');
+    Route::post('inventory/process-sale', [InventoryController::class, 'processSale'])->name('inventory.processSale');
 
     // Sales Routes
     Route::get('/sales', [SalesController::class, 'index'])->name('sales.index');
@@ -178,6 +181,9 @@ Route::middleware(['auth', 'role:super_admin'])->prefix('superadmin')->name('sup
     Route::delete('/inventory/{id}', [superInventoryItemController::class, 'destroy'])->name('inventory.destroy');
     Route::post('/inventory/notifications/mark-read', [SuperInventoryItemController::class, 'markInventoryNotificationsRead'])
      ->name('inventory.notifications.markRead');
+    Route::get('inventory/shop', [SuperInventoryItemController::class, 'shop'])->name('inventory.shop');
+    Route::get('inventory/shop-data', [SuperInventoryItemController::class, 'getShopData'])->name('inventory.shopData');
+    Route::post('inventory/process-sale', [SuperInventoryItemController::class, 'processSale'])->name('inventory.processSale');
 
 
         // ADD THESE NEW ROUTES:

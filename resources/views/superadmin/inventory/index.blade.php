@@ -631,6 +631,9 @@
         style="background-color: #dc3545; color: #fff; border: none;">
     <i class="bi bi-box-arrow-down me-1"></i> Bulk Stock Out
 </button>
+<a href="http://127.0.0.1:8000/superadmin/inventory/shop" class="btn btn-sm btn-success ms-2">
+    <i class="bi bi-cart"></i> Shop Now
+</a>
                 </div>
             </div>
             @if($errors->any())
@@ -750,6 +753,7 @@
                     <button type="submit" class="btn btn-warning">Process Bulk Stock Out</button>
                 </div>
             </form>
+            
         </div>
     </div>
 </div>
@@ -940,7 +944,9 @@
                                     <button type="submit" class="btn bg-transparent border-0 p-0" onclick="return confirm('Are you sure you want to delete this item?')">
                                         <i class="bi bi-trash text-danger"></i>
                                     </button>
+
                                 </form>
+   
                             </td>
                         </tr>
                     @endforeach

@@ -305,5 +305,88 @@ public function markNotificationsRead(Request $request)
 
     return response()->json(['success' => true]);
 }
+public function shop()
+{
+  
+    $items = InventoryItem::orderBy('created_at', 'desc')->paginate(7);
+
+    return view('superadmin.inventory.shop', compact('items'));
+}
+
+// Process sale from shop
+public function processSale(Request $request)
+    {
+        try {
+            // Validate the request
+            $request->validate([
+                'items' => 'required|array',
+                'items.*.id' => 'required|integer',
+                'items.*.quantity' => 'required|integer|min:1'
+            ]);
+
+            $items = $request->input('items');
+            
+            // Start a database transaction
+            DB::beginTransaction();
+            
+            foreach ($items as $item) {
+                // Get the current stock
+                $product = DB::table('items')->where('id', $item['id'])->first();
+                
+                if (!$product) {
+                    throw new \Exception("Product with ID {$item['id']} not found.");
+                }
+                
+                // Check if we have enough stock
+                if ($product->stock < $item['quantity']) {
+                    throw new \Exception("Insufficient stock for {$product->item_name}. Available: {$product->stock}, Requested: {$item['quantity']}");
+                }
+                
+                // Update the stock
+                DB::table('items')
+                    ->where('id', $item['id'])
+                    ->decrement('stock', $item['quantity']);
+                
+                // Optional: Log the sale (you might want to create a sales table)
+                // DB::table('sales')->insert([
+                //     'item_id' => $item['id'],
+                //     'quantity_sold' => $item['quantity'],
+                //     'sale_date' => now(),
+                //     'created_at' => now(),
+                //     'updated_at' => now()
+                // ]);
+            }
+            
+            // Commit the transaction
+            DB::commit();
+            
+            return response()->json([
+                'success' => true,
+                'message' => 'Sale processed successfully!'
+            ]);
+            
+        } catch (\Exception $e) {
+            // Rollback the transaction on error
+            DB::rollback();
+            
+            // Log the error
+            Log::error('Sale processing error: ' . $e->getMessage());
+            
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage()
+            ], 400);
+        }
+    }
+
+public function shopData()
+{
+    $items = InventoryItem::all()->map(function($item) {
+        $item->discounted_price = $item->discounted_price ?? ($item->price - ($item->price * ($item->discount ?? 0)/100));
+        return $item;
+    });
+
+    return response()->json($items);
+}
 
 }
