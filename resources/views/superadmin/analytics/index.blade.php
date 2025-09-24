@@ -466,13 +466,19 @@
         
      <!-- Notifications Dropdown -->
 <div class="dropdown">
-    <div class="topbar-icon position-relative" id="notificationDropdown" data-bs-toggle="dropdown" aria-expanded="false" style="cursor:pointer;">
-        <i class="bi bi-bell fs-5 text-white"></i>
-        @if($notifications->where('is_read', false)->count() > 0)
-            <span class="notification-badge d-inline-block rounded-circle" 
-                  style="width: 10px; height: 10px; background-color: #ffc107; position: absolute; top: 0; right: 0;"></span>
-        @endif
-    </div>
+  <div class="topbar-icon position-relative" id="notificationDropdown" data-bs-toggle="dropdown" aria-expanded="false" style="cursor:pointer;">
+    <i class="bi bi-bell fs-5 text-white"></i>
+    @php
+        $unreadCount = $notifications->where('is_read', false)->count();
+    @endphp
+    @if($unreadCount > 0)
+        <span class="notification-badge d-inline-block rounded-circle text-white" 
+              style="position: absolute; top: 0; right: 0; background-color: #ffc107; font-size: 0.65rem; width: 18px; height: 18px; display: flex; align-items: center; justify-content: center;">
+            {{ $unreadCount }}
+        </span>
+    @endif
+</div>
+
 
     <ul class="dropdown-menu dropdown-menu-end dropdown-menu-dark shadow" 
         aria-labelledby="notificationDropdown" 
@@ -504,23 +510,33 @@
 </div>
 
 
-        <!-- User Dropdown -->
-        <div class="dropdown">
-            <a href="#" class="d-flex align-items-center text-white text-decoration-none dropdown-toggle" id="dropdownUser" data-bs-toggle="dropdown" aria-expanded="false">
-                <div class="d-flex justify-content-center align-items-center rounded-circle"
-                     style="width:35px; height:35px; background-color:#070c17ff; color: #ffc107; margin-right:8px;">
-                    <i class="bi bi-person-fill" style="font-size:20px;"></i>
-                </div>
-                <div class="d-flex flex-column">
-                    <span class="d-none d-md-inline">Yashy Silva</span>
-                    <small class="text-warning" style="font-size:0.75rem;">superadmin</small>
-                </div>
-            </a>
-            <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end" aria-labelledby="dropdownUser">
-                <li><a class="dropdown-item" href="#"><i class="bi bi-gear me-2"></i>Settings</a></li>
+ 
+       <!-- User Dropdown -->
+<div class="dropdown d-mobile-none">
+    <a href="#" class="d-flex align-items-center text-white text-decoration-none dropdown-toggle" id="dropdownUser" data-bs-toggle="dropdown" aria-expanded="false">
+        <div class="d-flex justify-content-center align-items-center rounded-circle" 
+             style="width:35px; height:35px; background-color:#070c17ff; color: #ffc107; margin-right:8px;">
+            <i class="bi bi-person-fill" style="font-size:20px;"></i>
+        </div>
+        <div class="d-flex flex-column">
+            <span class="d-none d-md-inline">{{ Auth::user()->name ?? 'User' }}</span>
+            <small class="text-warning" style="font-size:0.75rem;">{{ Auth::user()->role ?? 'role' }}</small>
+        </div>
+    </a>
+    <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end" aria-labelledby="dropdownUser">
+         <li><a class="dropdown-item" href="{{ route('superadmin.settings.index') }}"><i class="bi bi-gear me-2"></i>Settings</a></li>
                 <li><hr class="dropdown-divider"></li>
-                <li><a class="dropdown-item" href="#"><i class="bi bi-box-arrow-right me-2"></i>Sign out</a></li>
-            </ul>
+        <li>
+            <a class="dropdown-item" href="{{ route('logout') }}"
+               onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+                <i class="bi bi-box-arrow-right me-2"></i>Sign out
+            </a>
+        </li>
+    </ul>
+    
+    <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
+        @csrf
+    </form>
         </div>
     </div>
 </div>
@@ -839,134 +855,150 @@
         return new bootstrap.Tooltip(tooltipTriggerEl);
     });
 
-    // Store Performance Chart
-    const storePerformanceChart = new Chart(document.getElementById('storePerformanceChart').getContext('2d'), {
-        type: 'bar',
-        data: {
-            labels: @json($salesByStore->pluck('store')),
-            datasets: [{
-                label: 'Sales ($)',
-                data: @json($salesByStore->pluck('amount')),
-                backgroundColor: ['#6f42c1', 'green', 'blue', '#fd7e14', '#ffc107'],
-                borderRadius: 6
-            }]
-        },
-        options: {
-            responsive: true,
-            plugins: {
-                legend: { display: false },
-                tooltip: {
-                    callbacks: {
-                        label: function(context) {
-                            return `$${context.raw.toLocaleString()}`;
-                        }
-                    }
-                }
-            },
-            scales: {
-                y: {
-                    beginAtZero: true,
-                    ticks: { color: '#ccc' },
-                    grid: { color: '#444' }
-                },
-                x: {
-                    ticks: { color: '#ccc' },
-                    grid: { display: false }
-                }
-            }
-        }
-    });
-
-    // Sales Distribution Pie Chart
-    const productData = {
-        labels: @json($topSellingProducts->pluck('items')),
-        datasets: [{
-            label: 'Sales by Product',
-            data: @json($topSellingProducts->pluck('revenue')),
-            backgroundColor: ['#FFD700', '#0d6efd', '#a020f0', '#00c853', '#FF5733', '#33FF57', '#3357FF', '#F3FF33'],
-            borderColor: ['#FFD700', '#0d6efd', '#a020f0', '#00c853', '#FF5733', '#33FF57', '#3357FF', '#F3FF33'],
-            borderWidth: 1
-        }]
-    };
-
-    const storeData = {
+   // Store Performance Chart - Updated with actual store data
+const storePerformanceChart = new Chart(document.getElementById('storePerformanceChart').getContext('2d'), {
+    type: 'bar',
+    data: {
         labels: @json($salesByStore->pluck('store')),
         datasets: [{
-            label: 'Sales by Store',
+            label: 'Sales (LKR)',
             data: @json($salesByStore->pluck('amount')),
-            backgroundColor: ['#FF5733', '#33FF57', '#3357FF', '#F3FF33', '#FFD700', '#0d6efd', '#a020f0', '#00c853'],
-            borderColor: ['#FF5733', '#33FF57', '#3357FF', '#F3FF33', '#FFD700', '#0d6efd', '#a020f0', '#00c853'],
-            borderWidth: 1
+            backgroundColor: ['#6f42c1', 'green', 'blue', '#fd7e14', '#ffc107'],
+            borderRadius: 6
         }]
-    };
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: { display: false },
+            tooltip: {
+                callbacks: {
+                    label: function(context) {
+                        return `LKR ${context.raw.toLocaleString()}`;
+                    }
+                }
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                ticks: { 
+                    color: '#ccc',
+                    callback: function(value) {
+                        return 'LKR ' + value.toLocaleString();
+                    }
+                },
+                grid: { color: '#444' }
+            },
+            x: {
+                ticks: { color: '#ccc' },
+                grid: { display: false }
+            }
+        }
+    }
+});
+// Sales Distribution Pie Chart - Updated with actual store data
+const productData = {
+    labels: @json($topSellingProducts->pluck('items')),
+    datasets: [{
+        label: 'Sales by Product',
+        data: @json($topSellingProducts->pluck('revenue')),
+        backgroundColor: ['#FFD700', '#0d6efd', '#a020f0', '#00c853', '#FF5733', '#33FF57', '#3357FF', '#F3FF33'],
+        borderColor: ['#FFD700', '#0d6efd', '#a020f0', '#00c853', '#FF5733', '#33FF57', '#3357FF', '#F3FF33'],
+        borderWidth: 1
+    }]
+};
 
-    let pieChart = new Chart(document.getElementById('salesPieChart'), {
-        type: 'pie',
-        data: productData,
-        options: {
-            responsive: true,
-            plugins: {
-                legend: { position: 'bottom', labels: { color: '#fff' } },
-                tooltip: {
-                    callbacks: {
-                        label: function(context) {
-                            let total = context.dataset.data.reduce((a, b) => a + b, 0);
-                            let percentage = ((context.raw / total) * 100).toFixed(1);
-                            return `${context.label}: $${context.raw.toLocaleString()} (${percentage}%)`;
-                        }
+// Use actual store data from controller
+const storeData = {
+    labels: @json($salesByStore->pluck('store')),
+    datasets: [{
+        label: 'Sales by Store',
+        data: @json($salesByStore->pluck('amount')),
+        backgroundColor: ['#FF5733', '#33FF57', '#3357FF', '#F3FF33', '#FFD700', '#0d6efd', '#a020f0', '#00c853'],
+        borderColor: ['#FF5733', '#33FF57', '#3357FF', '#F3FF33', '#FFD700', '#0d6efd', '#a020f0', '#00c853'],
+        borderWidth: 1
+    }]
+};
+
+let pieChart = new Chart(document.getElementById('salesPieChart'), {
+    type: 'pie',
+    data: productData,
+    options: {
+        responsive: true,
+        plugins: {
+            legend: { position: 'bottom', labels: { color: '#fff' } },
+            tooltip: {
+                callbacks: {
+                    label: function(context) {
+                        let total = context.dataset.data.reduce((a, b) => a + b, 0);
+                        let percentage = ((context.raw / total) * 100).toFixed(1);
+                        return `${context.label}: LKR ${context.raw.toLocaleString()} (${percentage}%)`;
                     }
                 }
             }
         }
-    });
+    }
+});
 
-    const categoryBtn = document.querySelector('.category-btn');
-    const storeBtn = document.querySelector('.store-btn');
-    const salesLegend = document.getElementById('salesLegend');
+const categoryBtn = document.querySelector('.category-btn');
+const storeBtn = document.querySelector('.store-btn');
+const salesLegend = document.getElementById('salesLegend');
 
-    categoryBtn.addEventListener('click', () => {
-        categoryBtn.classList.add('active');
-        storeBtn.classList.remove('active');
-        pieChart.data = productData;
-        pieChart.update();
-        salesLegend.innerHTML = @json($topSellingProducts).length === 0 ? '<div style="color: #fff; text-align: center;">No product sales data available</div>' :
-            @json($topSellingProducts).map((item, index) => `
-                <div style="display: flex; gap: 20px;">
-                    <div style="color: #fff;">
-                        <p style="margin: 0; display: flex; align-items: center; gap: 10px; color: #fff;">
-                            <span style="width:12px; height:12px; background-color: ${['#FFD700', '#0d6efd', '#a020f0', '#00c853', '#FF5733', '#33FF57', '#3357FF', '#F3FF33'][index % 8]}; border-radius:50%; display:inline-block;"></span>
-                            <span style="margin-right: ${167 - (item.items.length * 5)}px;">${item.items}</span>
-                            <span>${((item.revenue / @json($topSellingProducts->sum('revenue')) * 100) || 0).toFixed(1)}%</span>
-                        </p>
-                        <div style="background-color:#333; width:275px; height:8px; border-radius:4px; overflow:hidden; margin-top:6px;">
-                            <div style="width:${(item.revenue / @json($topSellingProducts->sum('revenue')) * 100) || 0}%; height:100%; background-color: ${['#FFD700', '#0d6efd', '#a020f0', '#00c853', '#FF5733', '#33FF57', '#3357FF', '#F3FF33'][index % 8]};"></div>
-                        </div>
+categoryBtn.addEventListener('click', () => {
+    categoryBtn.classList.add('active');
+    storeBtn.classList.remove('active');
+    pieChart.data = productData;
+    pieChart.update();
+    updateSalesLegend(productData, 'product');
+});
+
+storeBtn.addEventListener('click', () => {
+    storeBtn.classList.add('active');
+    categoryBtn.classList.remove('active');
+    pieChart.data = storeData;
+    pieChart.update();
+    updateSalesLegend(storeData, 'store');
+});
+
+// Function to update sales legend dynamically
+function updateSalesLegend(chartData, type) {
+    if (chartData.labels.length === 0) {
+        salesLegend.innerHTML = '<div style="color: #fff; text-align: center;">No sales data available</div>';
+        return;
+    }
+
+    const total = chartData.datasets[0].data.reduce((a, b) => a + b, 0);
+    const colors = type === 'product' 
+        ? ['#FFD700', '#0d6efd', '#a020f0', '#00c853', '#FF5733', '#33FF57', '#3357FF', '#F3FF33']
+        : ['#FF5733', '#33FF57', '#3357FF', '#F3FF33', '#FFD700', '#0d6efd', '#a020f0', '#00c853'];
+
+    let legendHtml = '';
+    chartData.labels.forEach((label, index) => {
+        const value = chartData.datasets[0].data[index];
+        const percentage = total > 0 ? ((value / total) * 100).toFixed(1) : 0;
+        
+        legendHtml += `
+            <div style="display: flex; gap: 20px; margin-bottom: 10px;">
+                <div style="color: #fff;">
+                    <p style="margin: 0; display: flex; align-items: center; gap: 10px; color: #fff;">
+                        <span style="width:12px; height:12px; background-color: ${colors[index % colors.length]}; border-radius:50%; display:inline-block;"></span>
+                        <span style="margin-right: ${167 - (label.length * 5)}px;">${label}</span>
+                        <span>${percentage}%</span>
+                    </p>
+                    <div style="background-color:#333; width:275px; height:8px; border-radius:4px; overflow:hidden; margin-top:6px;">
+                        <div style="width:${percentage}%; height:100%; background-color: ${colors[index % colors.length]};"></div>
                     </div>
                 </div>
-            `).join('');
+            </div>
+        `;
     });
+    
+    salesLegend.innerHTML = legendHtml;
+}
 
-    storeBtn.addEventListener('click', () => {
-        storeBtn.classList.add('active');
-        categoryBtn.classList.remove('active');
-        pieChart.data = storeData;
-        pieChart.update();
-        salesLegend.innerHTML = @json($salesByStore).length === 0 ? '<div style="color: #fff; text-align: center;">No store sales data available</div>' :
-            @json($salesByStore).map((item, index) => `
-                <div style="display: flex; gap: 20px;">
-                    <div style="color: #fff;">
-                        <p style="margin: 0; display: flex; align-items: center; gap: 10px; color: #fff;">
-                            <span style="width:12px; height:12px; background-color: ${['#FF5733', '#33FF57', '#3357FF', '#F3FF33', '#FFD700', '#0d6efd', '#a020f0', '#00c853'][index % 8]}; border-radius:50%; display:inline-block;"></span>
-                            <span style="margin-right: ${167 - (item.store.length * 5)}px;">${item.store}</span>
-                            <span>${parseFloat(item.percentage).toFixed(1)}%</span>
-                        </p>
-                        <div style="background-color:#333; width:275px; height:8px; border-radius:4px; overflow:hidden; margin-top:6px;">
-                            <div style="width:${item.percentage}%; height:100%; background-color: ${['#FF5733', '#33FF57', '#3357FF', '#F3FF33', '#FFD700', '#0d6efd', '#a020f0', '#00c853'][index % 8]};"></div>
-                        </div>
-                    </div>
-                </div>
-            `).join('');
-    });
+// Initialize with product legend
+updateSalesLegend(productData, 'product');
 
     // Sales Trend Chart
     document.addEventListener('DOMContentLoaded', () => {
@@ -1080,10 +1112,10 @@
         doc.setTextColor(textColor);
         doc.setFontSize(10);
         const stats = [
-            { label: 'Total Revenue', value: `$${totalRevenue.toLocaleString()}` },
+            { label: 'Total Revenue', value: `LKR${totalRevenue.toLocaleString()}` },
             { label: 'Total Orders', value: Math.round(totalOrders).toLocaleString() },
             { label: 'Total Transactions', value: Math.round(totalTransactions).toLocaleString() },
-            { label: 'Avg Order Value', value: `$${Math.round(avgOrderValue).toLocaleString()}` }
+            { label: 'Avg Order Value', value: `LKR ${Math.round(avgOrderValue).toLocaleString()}` }
         ];
         let x = 20;
         stats.forEach(stat => {
@@ -1126,10 +1158,11 @@
             const growth = Math.random() > 0.5 ? `+${(Math.random() * 15).toFixed(1)}%` : `-${(Math.random() * 5).toFixed(1)}%`;
             const row = [
                 store.store,
-                `$${store.amount.toLocaleString()}`,
+                `LKR ${store.amount.toLocaleString()}`,
                 Math.round(orders).toLocaleString(),
                 Math.round(transactions).toLocaleString(),
-                `$${Math.round(avgOrder).toLocaleString()}`,
+                `
+                LKR ${Math.round(avgOrder).toLocaleString()}`,
                 growth
             ];
             doc.setFillColor('#000');

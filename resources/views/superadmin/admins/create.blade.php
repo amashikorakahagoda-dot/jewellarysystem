@@ -28,6 +28,10 @@
             display: flex;
             flex-direction: column;
             padding: 20px 0;
+            transition: transform 0.3s ease;
+        }
+        .sidebar.collapsed {
+            transform: translateX(-100%);
         }
         .sidebar-header {
             padding: 0 10px 10px;
@@ -59,17 +63,25 @@
             top: 0;
             right: 0;
             left: 240px;
-            background-color: #121212;
+            background-color: #000000ff;
             z-index: 999;
             box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
             display: flex;
             align-items: center;
             padding: 0 20px;
+            transition: left 0.3s ease;
+        }
+        .topbar.expanded {
+            left: 0;
         }
         .main-content {
             margin-left: 240px;
             padding: 90px 20px 20px;
             min-height: 100vh;
+            transition: margin-left 0.3s ease;
+        }
+        .main-content.expanded {
+            margin-left: 0;
         }
         .card {
             background-color: #000;
@@ -101,11 +113,105 @@
         .btn-cancel:hover {
             background-color: #5a6268;
         }
+        
+        /* Mobile-specific styles */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 70%;
+                transform: translateX(-100%);
+            }
+            .sidebar.show {
+                transform: translateX(0);
+            }
+            .topbar {
+                left: 0;
+            }
+            .main-content {
+                margin-left: 0;
+                padding: 80px 15px 15px;
+            }
+            .topbar .d-flex {
+                width: 100%;
+                justify-content: space-between;
+            }
+            .topbar h4 {
+                font-size: 1.2rem;
+            }
+            .topbar .dropdown {
+                margin-left: auto;
+            }
+            .mobile-search {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                background-color: #121212;
+                padding: 10px;
+                z-index: 1001;
+            }
+            .mobile-search.show {
+                display: block;
+            }
+            .mobile-search input {
+                width: 100%;
+            }
+            .mobile-menu-btn {
+                display: block !important;
+                margin-right: 15px;
+            }
+            .desktop-search {
+                display: none;
+            }
+            .d-mobile-none {
+                display: none !important;
+            }
+            .d-mobile-block {
+                display: block !important;
+            }
+            .sidebar-toggle {
+                display: none;
+            }
+            .btn-sm {
+                padding: 0.375rem 0.75rem;
+                font-size: 0.875rem;
+            }
+            .card {
+                margin: 0;
+            }
+        }
+        
+        @media (min-width: 769px) {
+            .mobile-menu-btn {
+                display: none !important;
+            }
+            .mobile-search {
+                display: none !important;
+            }
+        }
+        
+        /* Overlay for mobile sidebar */
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+        }
+        .sidebar-overlay.show {
+            display: block;
+        }
     </style>
 </head>
 <body>
+    <!-- Sidebar Overlay for Mobile -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
     <!-- Sidebar -->
-    <div class="sidebar">
+    <div class="sidebar" id="sidebar">
         <div class="sidebar-header px-3 mb-3">
             <div class="d-flex align-items-center">
                 <div class="rounded-circle overflow-hidden me-3" style="width: 45px; height: 45px;">
@@ -175,13 +281,17 @@
     </div>
 
     <!-- Topbar -->
-    <div class="topbar d-flex align-items-center justify-content-between px-5 px-lg-4">
-        <button class="sidebar-toggle" id="sidebarToggle"><i class="bi bi-list"></i></button>
+    <div class="topbar d-flex align-items-center justify-content-between px-5 px-lg-4" id="topbar">
+        <button class="mobile-menu-btn d-mobile-block" id="mobileMenuBtn"><i class="bi bi-list"></i></button>
+        <button class="sidebar-toggle d-none" id="sidebarToggle"><i class="bi bi-list"></i></button>
         <div class="d-flex align-items-center">
             <h4 class="mb-0 text-white">Add New Admin</h4>
         </div>
         <div class="d-flex align-items-center ms-auto gap-2 gap-lg-3">
-            <form class="d-flex w-100 w-md-auto d-mobile-none">
+            <button class="btn btn-sm d-mobile-block" id="mobileSearchBtn" style="color:#fff;">
+               
+            </button>
+            <form class="d-flex w-100 w-md-auto d-mobile-none desktop-search">
                 <input type="text" id="desktopSearch" class="form-control form-control-sm text-white border-0" placeholder="Search..." style="min-width: 150px; background-color: #070c17ff;">
             </form>
             <div class="dropdown d-mobile-none">
@@ -208,11 +318,38 @@
                     @csrf
                 </form>
             </div>
+            <div class="dropdown d-mobile-block d-none">
+                <a href="#" class="d-flex align-items-center text-white text-decoration-none dropdown-toggle" id="mobileDropdownUser" data-bs-toggle="dropdown" aria-expanded="false">
+                    <div class="d-flex justify-content-center align-items-center rounded-circle" style="width:35px; height:35px; background-color:#070c17ff; color: #f1c40f;">
+                        <i class="bi bi-person-fill" style="font-size:20px;"></i>
+                    </div>
+                </a>
+                <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end" aria-labelledby="mobileDropdownUser">
+                    <li><a class="dropdown-item" href="{{ route('superadmin.settings.index') }}"><i class="bi bi-gear me-2"></i>Settings</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li>
+                        <a class="dropdown-item" href="{{ route('logout') }}"
+                           onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+                            <i class="bi bi-box-arrow-right me-2"></i>Sign out
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile Search -->
+    <div class="mobile-search" id="mobileSearch">
+        <div class="d-flex">
+            <input type="text" class="form-control form-control-sm text-white border-0" placeholder="Search..." style="background-color: #070c17ff;">
+            <button class="btn btn-sm ms-2" id="closeMobileSearch" style="background-color:#17a2b8; color:#fff;">
+                <i class="bi bi-x"></i>
+            </button>
         </div>
     </div>
 
     <!-- Main Content -->
-    <main class="main-content">
+    <main class="main-content" id="mainContent">
         <div class="container-fluid">
             <div class="card card-dark mt-3 p-3" style="background-color:#000;">
                 <!-- Header -->
@@ -271,5 +408,53 @@
     </main>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+            const sidebar = document.getElementById('sidebar');
+            const sidebarOverlay = document.getElementById('sidebarOverlay');
+            const mainContent = document.getElementById('mainContent');
+            const topbar = document.getElementById('topbar');
+            const mobileSearchBtn = document.getElementById('mobileSearchBtn');
+            const mobileSearch = document.getElementById('mobileSearch');
+            const closeMobileSearch = document.getElementById('closeMobileSearch');
+            const mobileDropdownUser = document.querySelector('.d-mobile-block .dropdown-toggle');
+            
+            // Toggle sidebar on mobile
+            function toggleSidebar() {
+                sidebar.classList.toggle('show');
+                sidebarOverlay.classList.toggle('show');
+                document.body.style.overflow = sidebar.classList.contains('show') ? 'hidden' : '';
+            }
+            
+            // Toggle mobile search
+            function toggleMobileSearch() {
+                mobileSearch.classList.toggle('show');
+            }
+            
+            // Event listeners
+            mobileMenuBtn.addEventListener('click', toggleSidebar);
+            sidebarOverlay.addEventListener('click', toggleSidebar);
+            mobileSearchBtn.addEventListener('click', toggleMobileSearch);
+            closeMobileSearch.addEventListener('click', toggleMobileSearch);
+            
+            // Initialize Bootstrap dropdowns
+            if (mobileDropdownUser) {
+                new bootstrap.Dropdown(mobileDropdownUser);
+            }
+            
+            // Handle window resize
+            function handleResize() {
+                if (window.innerWidth > 768) {
+                    sidebar.classList.remove('show');
+                    sidebarOverlay.classList.remove('show');
+                    mobileSearch.classList.remove('show');
+                    document.body.style.overflow = '';
+                }
+            }
+            
+            window.addEventListener('resize', handleResize);
+        });
+    </script>
 </body>
 </html>

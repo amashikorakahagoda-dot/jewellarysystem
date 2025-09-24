@@ -9,7 +9,7 @@
     <!-- Stripe.js for card payments -->
     <script src="https://js.stripe.com/v3/"></script>
     <!-- PayPal SDK -->
-    <script src="https://www.paypal.com/sdk/js?client-id=test&currency=LKR"></script>
+    <!-- <script src="https://www.paypal.com/sdk/js?client-id=test&currency=LKR"></script> -->
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <style>
@@ -253,6 +253,10 @@
                     <li class="nav-item">
                         <a class="nav-link" href="#" data-category="Earrings">Earrings</a>
                     </li>
+                    <!-- In navbar, inside .navbar-nav -->
+<li class="nav-item">
+    <a class="nav-link" href="#" id="viewOrders">My Orders</a>
+</li>
                 </ul>
                 <div class="d-flex align-items-center">
                     <div class="input-group me-3" style="max-width: 300px;">
@@ -603,6 +607,20 @@
             </div>
         </div>
     </div>
+    <!-- Add at the end of body -->
+<div class="modal fade" id="ordersModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content bg-dark text-light">
+            <div class="modal-header border-secondary">
+                <h5 class="modal-title">My Orders</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="ordersList">
+                <!-- Orders will be populated here -->
+            </div>
+        </div>
+    </div>
+</div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
@@ -847,40 +865,27 @@
             cardElement.mount('#cardElement');
         }
 
-        // Initialize PayPal
         function initializePayPal() {
-            // Replace with your actual PayPal client ID
-            paypal.Buttons({
-                style: {
-                    color: 'gold',
-                    shape: 'rect',
-                    label: 'pay'
-                },
-                createOrder: function(data, actions) {
-                    const totalAmount = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-                    
-                    return actions.order.create({
-                        purchase_units: [{
-                            amount: {
-                                value: (totalAmount / 100).toFixed(2), // Convert to USD (approximate)
-                                currency_code: 'USD'
-                            }
-                        }]
-                    });
-                },
-                onApprove: function(data, actions) {
-                    return actions.order.capture().then(function(details) {
-                        // Handle successful payment
-                        showAlert('Payment successful! Thank you for your purchase.', 'success');
-                        completeOrder('paypal', details.id);
-                    });
-                },
-                onError: function(err) {
-                    showAlert('Payment failed. Please try again.', 'danger');
-                    console.error('PayPal error:', err);
-                }
-            }).render('#paypal-button-container');
-        }
+    const paypalContainer = document.getElementById('paypal-button-container');
+    paypalContainer.innerHTML = `
+        <button class="btn btn-warning w-100" id="mockPaypalButton">Pay with PayPal (Mock)</button>
+    `;
+    
+    document.getElementById('mockPaypalButton').addEventListener('click', () => {
+        // Simulate PayPal order creation
+        const totalAmount = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+        
+        // Simulate PayPal approval
+        setTimeout(() => {
+            const mockDetails = {
+                id: 'paypal_mock_' + Math.random().toString(36).substr(2, 9),
+                status: 'COMPLETED'
+            };
+            showAlert('Payment successful! Thank you for your purchase.', 'success');
+            completeOrder('paypal', mockDetails.id);
+        }, 1000); // Simulate network delay
+    });
+}
 
         // Show Payment Form Based on Selection
         function showPaymentForm(method) {
@@ -1086,64 +1091,53 @@
         }
 
         // Handle Stripe Payment
-        async function handleStripePayment(e) {
-            e.preventDefault();
-            
-            if (!currentPaymentMethod || currentPaymentMethod !== 'card') {
-                showAlert('Please select a payment method.', 'warning');
-                return;
-            }
-            
-            // Show loading state
-            cardSubmitText.textContent = 'Processing...';
-            cardSpinner.classList.remove('d-none');
-            cardSubmitBtn.disabled = true;
-            
-            try {
-                const { error, paymentMethod } = await stripe.createPaymentMethod({
-                    type: 'card',
-                    card: cardElement,
-                    billing_details: {
-                        name: document.getElementById('cardholderName').value
-                    }
-                });
-                
-                if (error) {
-                    showAlert(`Payment error: ${error.message}`, 'danger');
-                    resetCardButton();
-                    return;
-                }
-                
-                // Send payment method to your server
-                const response = await fetch('/process-payment', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
-                    },
-                    body: JSON.stringify({
-                        paymentMethodId: paymentMethod.id,
-                        amount: cart.reduce((sum, item) => sum + (item.price * item.quantity), 0),
-                        currency: 'lkr',
-                        items: cart
-                    })
-                });
-                
-                const result = await response.json();
-                
-                if (result.success) {
-                    showAlert('Payment successful! Thank you for your purchase.', 'success');
-                    completeOrder('card', result.paymentIntentId);
-                } else {
-                    showAlert(`Payment failed: ${result.error}`, 'danger');
-                }
-            } catch (error) {
-                console.error('Payment error:', error);
-                showAlert('Payment failed. Please try again.', 'danger');
-            } finally {
-                resetCardButton();
-            }
+       async function handleStripePayment(e) {
+    e.preventDefault();
+
+    if (!currentPaymentMethod || currentPaymentMethod !== 'card') {
+        showAlert('Please select a payment method.', 'warning');
+        return;
+    }
+
+    // Show loading state
+    cardSubmitText.textContent = 'Processing...';
+    cardSpinner.classList.remove('d-none');
+    cardSubmitBtn.disabled = true;
+
+    try {
+        // Simulate card validation (mocking Stripe's createPaymentMethod)
+        const cardholderName = document.getElementById('cardholderName').value;
+        if (!cardholderName) {
+            throw new Error('Please enter cardholder name');
         }
+
+        // Simulate successful payment response
+        const mockPaymentMethod = {
+            id: 'pm_mock_' + Math.random().toString(36).substr(2, 9),
+            card: { last4: '4242' }
+        };
+
+        // Simulate server response (replace fetch to /process-payment)
+        setTimeout(() => {
+            const mockResponse = {
+                success: true,
+                paymentIntentId: 'pi_mock_' + Math.random().toString(36).substr(2, 9)
+            };
+
+            if (mockResponse.success) {
+                showAlert('Payment successful! Thank you for your purchase.', 'success');
+                completeOrder('card', mockResponse.paymentIntentId);
+            } else {
+                showAlert('Payment failed: Mock server error', 'danger');
+            }
+            resetCardButton();
+        }, 1000); // Simulate network delay
+    } catch (error) {
+        console.error('Payment error:', error);
+        showAlert(`Payment failed: ${error.message}`, 'danger');
+        resetCardButton();
+    }
+}
 
         // Reset Card Button State
         function resetCardButton() {
@@ -1172,37 +1166,31 @@
 
         // Complete Order
         function completeOrder(paymentMethod, transactionId) {
-            // Here you would typically send the order to your backend
-            const orderData = {
-                items: cart,
-                total: cart.reduce((sum, item) => sum + (item.price * item.quantity), 0),
-                paymentMethod: paymentMethod,
-                transactionId: transactionId,
-                orderId: generateOrderId(),
-                timestamp: new Date().toISOString()
-            };
-            
-            // Send to backend (you would implement this)
-            // fetch('/api/orders', {
-            //     method: 'POST',
-            //     headers: {
-            //         'Content-Type': 'application/json',
-            //         'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
-            //     },
-            //     body: JSON.stringify(orderData)
-            // });
-            
-            // Clear cart and close modals
-            cart = [];
-            updateCartUI();
-            paymentModal.hide();
-            closeCartSidebar();
-            
-            // Show confirmation
-            setTimeout(() => {
-                showAlert(`Order placed successfully! Your order ID is ${orderData.orderId}`, 'success');
-            }, 500);
-        }
+    const orderData = {
+        items: cart,
+        total: cart.reduce((sum, item) => sum + (item.price * item.quantity), 0),
+        paymentMethod: paymentMethod,
+        transactionId: transactionId,
+        orderId: generateOrderId(),
+        timestamp: new Date().toISOString()
+    };
+
+    // Save to localStorage
+    let orders = JSON.parse(localStorage.getItem('orders') || '[]');
+    orders.push(orderData);
+    localStorage.setItem('orders', JSON.stringify(orders));
+
+    // Clear cart and close modals
+    cart = [];
+    updateCartUI();
+    paymentModal.hide();
+    closeCartSidebar();
+
+    // Show confirmation
+    setTimeout(() => {
+        showAlert(`Order placed successfully! Your order ID is ${orderData.orderId}`, 'success');
+    }, 500);
+}
 
         // Filters & Sorting
         function applyFilters() {
@@ -1272,6 +1260,29 @@
                 }
             }, 4000);
         }
+
+        // Add to script
+document.getElementById('viewOrders').addEventListener('click', () => {
+    const ordersModal = new bootstrap.Modal(document.getElementById('ordersModal'));
+    const ordersList = document.getElementById('ordersList');
+    const orders = JSON.parse(localStorage.getItem('orders') || '[]');
+
+    if (orders.length === 0) {
+        ordersList.innerHTML = '<p class="text-muted">No orders found.</p>';
+    } else {
+        ordersList.innerHTML = orders.map(order => `
+            <div class="border-bottom mb-3 pb-3">
+                <strong>Order ID:</strong> ${order.orderId}<br>
+                <strong>Date:</strong> ${new Date(order.timestamp).toLocaleString()}<br>
+                <strong>Payment Method:</strong> ${order.paymentMethod}<br>
+                <strong>Total:</strong> LKR ${order.total.toFixed(2)}<br>
+                <strong>Items:</strong> ${order.items.map(item => `${item.item_name} x${item.quantity}`).join(', ')}
+            </div>
+        `).join('');
+    }
+
+    ordersModal.show();
+});
     </script>
 </body>
 </html>
