@@ -200,11 +200,15 @@ Route::middleware(['auth', 'role:super_admin'])->prefix('superadmin')->name('sup
     Route::get('/sales/{id}', [superSalesController::class, 'show'])->name('sales.show');
     Route::get('/sales/export', [superSalesController::class, 'export'])->name('sales.export');
     Route::get('/superadmin/sales/export', [SuperSalesController::class, 'export'])->name('superadmin.sales.export');
+    Route::post('/process-payment', [superSalesController::class, 'processPayment'])->name('process-payment');
     Route::get('/notifications/sales', [superSalesController::class, 'getSalesNotifications']) ->name('superadmin.notifications.sales');
     Route::post('/notifications/sales/{id}/read', [superSalesController::class, 'markSaleAsRead'])->name('superadmin.notifications.sales.markAsRead');
     Route::get('/search', [SearchController::class, 'index'])->name('search');
     Route::get('/super/sales/monthly-revenue', [superSalesController::class, 'monthlyRevenue'])
      ->name('super.sales.monthlyRevenue');
+     Route::get('/sales/performance', [SuperSalesController::class, 'getPerformance'])
+        ->name('sales.performance');
+     
     
 
     
