@@ -185,13 +185,247 @@
             border-radius: 4px;
         }
         
+        /* Mobile-specific styles */
         @media (max-width: 768px) {
             .cart-sidebar {
                 width: 100%;
                 right: -100%;
             }
+            
+            .hero-section {
+                padding: 40px 0;
+                margin-bottom: 20px;
+            }
+            
+            .hero-section h1 {
+                font-size: 1.8rem;
+            }
+            
+            .hero-section p {
+                font-size: 1rem;
+            }
+            
+            .filter-section {
+                padding: 15px;
+            }
+            
+            .filter-section .row > div {
+                margin-bottom: 15px;
+            }
+            
+            .product-card {
+                margin-bottom: 15px;
+            }
+            
+            .product-image {
+                height: 150px;
+            }
+            
+            .navbar-brand span {
+                font-size: 1rem;
+            }
+            
+            .input-group {
+                max-width: 100% !important;
+                margin-bottom: 10px;
+            }
+            
+            .navbar-nav {
+                margin-top: 10px;
+                text-align: center;
+            }
+            
+            .navbar-nav .nav-link {
+                padding: 8px 0;
+            }
+            
+            .modal-dialog {
+                margin: 10px;
+            }
+            
+            .modal-content {
+                border-radius: 10px;
+            }
+            
+            .payment-option {
+                padding: 12px;
+            }
+            
+            .bank-details {
+                font-size: 0.8rem;
+                padding: 8px;
+            }
+            
+            .cart-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .cart-item .d-flex {
+                width: 100%;
+                justify-content: space-between;
+                margin-top: 10px;
+            }
+            
+            .quantity-control {
+                margin: 10px 0;
+            }
+            
+            /* Mobile navigation improvements */
+            .navbar-collapse {
+                max-height: 80vh;
+                overflow-y: auto;
+            }
+            
+            /* Product grid adjustments */
+            .col-md-6, .col-lg-4 {
+                padding-left: 8px;
+                padding-right: 8px;
+            }
+            
+            /* Button sizing for mobile */
+            .btn-lg, .btn-sm {
+                padding: 8px 16px;
+                font-size: 0.9rem;
+            }
+            
+            /* Text sizing adjustments */
+            h2 {
+                font-size: 1.5rem;
+            }
+            
+            .card-title {
+                font-size: 1.1rem;
+            }
+            
+            .card-text {
+                font-size: 0.9rem;
+            }
+            
+            /* Payment modal adjustments */
+            #paymentModal .modal-body {
+                padding: 15px;
+            }
+            
+            /* Product detail modal adjustments */
+            #productDetailModal .modal-body .row {
+                flex-direction: column;
+            }
+            
+            #productDetailModal .col-md-6 {
+                margin-bottom: 15px;
+            }
         }
         
+        @media (max-width: 576px) {
+            .container {
+                padding-left: 10px;
+                padding-right: 10px;
+            }
+            
+            .hero-section {
+                padding: 30px 0;
+            }
+            
+            .hero-section h1 {
+                font-size: 1.5rem;
+            }
+            
+            .filter-section {
+                padding: 10px;
+            }
+            
+            .product-image {
+                height: 120px;
+            }
+            
+            .cart-sidebar {
+                padding: 15px;
+            }
+            
+            .modal-dialog {
+                margin: 5px;
+            }
+            
+            .payment-option {
+                padding: 10px;
+            }
+            
+            /* Smaller text on very small screens */
+            body {
+                font-size: 0.9rem;
+            }
+            
+            h2 {
+                font-size: 1.3rem;
+            }
+            
+            .btn {
+                font-size: 0.85rem;
+            }
+        }
+        
+        /* Additional mobile optimizations */
+        .mobile-bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: #000;
+            z-index: 1000;
+            display: none;
+            padding: 10px 0;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        .mobile-bottom-nav .nav-item {
+            flex: 1;
+            text-align: center;
+        }
+        
+        .mobile-bottom-nav .nav-link {
+            color: #fff;
+            font-size: 0.8rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .mobile-bottom-nav .nav-link i {
+            font-size: 1.2rem;
+            margin-bottom: 4px;
+        }
+        
+        .mobile-bottom-nav .nav-link.active {
+            color: var(--primary);
+        }
+        
+        @media (max-width: 768px) {
+            .mobile-bottom-nav {
+                display: flex;
+            }
+            
+            /* Add padding to body to account for fixed bottom nav */
+            body {
+                padding-bottom: 70px;
+            }
+        }
+        
+        /* Touch-friendly elements */
+        .btn, .payment-option, .nav-link {
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        /* Improve touch targets */
+        .quantity-btn, .btn-sm {
+            min-height: 44px;
+            min-width: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        /* Loading spinner for mobile */
         .loading-spinner {
             display: flex;
             justify-content: center;
@@ -218,6 +452,24 @@
         .navbar-nav .nav-link.active {
             color: var(--primary) !important;
             font-weight: bold;
+        }
+        
+        /* Mobile search enhancement */
+        .mobile-search-container {
+            display: none;
+            padding: 10px;
+            background-color: var(--dark-bg);
+            border-bottom: 1px solid #444;
+        }
+        
+        @media (max-width: 768px) {
+            .navbar .input-group {
+                display: none;
+            }
+            
+            .mobile-search-container {
+                display: block;
+            }
         }
     </style>
 </head>
@@ -268,6 +520,14 @@
             </div>
         </div>
     </nav>
+
+    <!-- Mobile Search Bar -->
+    <div class="mobile-search-container">
+        <div class="input-group">
+            <input type="text" class="form-control bg-dark text-light border-dark" placeholder="Search products..." id="mobileSearchInput">
+            <button class="btn btn-outline-warning" type="button" id="mobileSearchButton"><i class="bi bi-search"></i></button>
+        </div>
+    </div>
 
     <!-- Hero Section -->
     <section class="hero-section text-center">
@@ -604,6 +864,39 @@
         </div>
     </div>
 
+    <!-- Mobile Bottom Navigation -->
+    <nav class="mobile-bottom-nav">
+        <div class="container">
+            <ul class="nav w-100">
+                <li class="nav-item">
+                    <a class="nav-link active" href="#" data-category="all">
+                        <i class="bi bi-house"></i>
+                        <span>Home</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" data-category="Rings">
+                        <i class="bi bi-gem"></i>
+                        <span>Rings</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" data-category="Necklaces">
+                        <i class="bi bi-heart"></i>
+                        <span>Necklaces</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" id="mobileCartButton">
+                        <i class="bi bi-cart3"></i>
+                        <span>Cart</span>
+                        <span class="badge bg-danger position-absolute top-0 start-100 translate-middle" id="mobileCartCount">0</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
         // Initialize Stripe with your publishable key
@@ -619,17 +912,21 @@
 
         // DOM Elements
         const cartButton = document.getElementById('cartButton');
+        const mobileCartButton = document.getElementById('mobileCartButton');
         const cartOverlay = document.getElementById('cartOverlay');
         const cartSidebar = document.getElementById('cartSidebar');
         const closeCart = document.getElementById('closeCart');
         const cartItems = document.getElementById('cartItems');
         const emptyCartMessage = document.getElementById('emptyCartMessage');
         const cartCount = document.getElementById('cartCount');
+        const mobileCartCount = document.getElementById('mobileCartCount');
         const cartSubtotal = document.getElementById('cartSubtotal');
         const checkoutButton = document.getElementById('checkoutButton');
         const productsGrid = document.getElementById('productsGrid');
         const searchInput = document.getElementById('searchInput');
         const searchButton = document.getElementById('searchButton');
+        const mobileSearchInput = document.getElementById('mobileSearchInput');
+        const mobileSearchButton = document.getElementById('mobileSearchButton');
 
         // Product Modal Elements
         const productDetailModal = new bootstrap.Modal(document.getElementById('productDetailModal'));
@@ -665,6 +962,7 @@
 
             // Event Listeners
             cartButton.addEventListener('click', openCart);
+            mobileCartButton.addEventListener('click', openCart);
             closeCart.addEventListener('click', closeCartSidebar);
             cartOverlay.addEventListener('click', closeCartSidebar);
             checkoutButton.addEventListener('click', proceedToCheckout);
@@ -675,12 +973,12 @@
             });
 
             // Navbar category links
-            document.querySelectorAll('.navbar-nav .nav-link').forEach(link => {
+            document.querySelectorAll('.navbar-nav .nav-link, .mobile-bottom-nav .nav-link').forEach(link => {
                 link.addEventListener('click', function(e) {
                     e.preventDefault();
                     
                     // Remove active class from all links
-                    document.querySelectorAll('.navbar-nav .nav-link').forEach(l => {
+                    document.querySelectorAll('.navbar-nav .nav-link, .mobile-bottom-nav .nav-link').forEach(l => {
                         l.classList.remove('active');
                     });
                     
@@ -690,6 +988,11 @@
                     // Filter products by category
                     const category = this.getAttribute('data-category');
                     filterProductsByCategory(category);
+                    
+                    // Scroll to products section on mobile
+                    if (window.innerWidth <= 768) {
+                        document.getElementById('products').scrollIntoView({ behavior: 'smooth' });
+                    }
                 });
             });
 
@@ -698,6 +1001,14 @@
             searchInput.addEventListener('keypress', function(e) {
                 if (e.key === 'Enter') {
                     performSearch();
+                }
+            });
+            
+            // Mobile search functionality
+            mobileSearchButton.addEventListener('click', performMobileSearch);
+            mobileSearchInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    performMobileSearch();
                 }
             });
 
@@ -750,7 +1061,38 @@
             
             // Initialize PayPal
             initializePayPal();
+            
+            // Mobile-specific optimizations
+            if (window.innerWidth <= 768) {
+                optimizeForMobile();
+            }
+            
+            // Handle window resize
+            window.addEventListener('resize', function() {
+                if (window.innerWidth <= 768) {
+                    optimizeForMobile();
+                } else {
+                    // Reset any mobile-specific changes if needed
+                }
+            });
         });
+
+        // Mobile optimizations
+        function optimizeForMobile() {
+            // Make touch targets larger for better usability
+            document.querySelectorAll('.btn, .payment-option, .nav-link').forEach(element => {
+                element.style.minHeight = '44px';
+                element.style.minWidth = '44px';
+                element.style.display = 'flex';
+                element.style.alignItems = 'center';
+                element.style.justifyContent = 'center';
+            });
+            
+            // Adjust modal padding for mobile
+            document.querySelectorAll('.modal-content').forEach(modal => {
+                modal.style.padding = '10px';
+            });
+        }
 
         // Filter products by category
         function filterProductsByCategory(category) {
@@ -778,6 +1120,17 @@
         // Search products
         function performSearch() {
             const searchTerm = searchInput.value.toLowerCase().trim();
+            searchProducts(searchTerm);
+        }
+        
+        // Mobile search
+        function performMobileSearch() {
+            const searchTerm = mobileSearchInput.value.toLowerCase().trim();
+            searchProducts(searchTerm);
+        }
+        
+        // Common search function
+        function searchProducts(searchTerm) {
             const productItems = document.querySelectorAll('.product-item');
             
             if (searchTerm === '') {
@@ -854,7 +1207,8 @@
                 style: {
                     color: 'gold',
                     shape: 'rect',
-                    label: 'pay'
+                    label: 'pay',
+                    height: 40 // Smaller button for mobile
                 },
                 createOrder: function(data, actions) {
                     const totalAmount = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
@@ -959,6 +1313,7 @@
         function updateCartUI() {
             const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
             cartCount.textContent = totalItems;
+            mobileCartCount.textContent = totalItems;
 
             if (cart.length === 0) {
                 emptyCartMessage.style.display = 'block';
@@ -1272,6 +1627,8 @@
                 }
             }, 4000);
         }
+
+        
     </script>
 </body>
 </html>
