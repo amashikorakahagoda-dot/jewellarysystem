@@ -219,6 +219,16 @@
             color: var(--primary) !important;
             font-weight: bold;
         }
+        
+        /* Customer badge */
+        .customer-badge {
+            background-color: var(--primary);
+            color: #000;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
     </style>
 </head>
 <body>
@@ -253,12 +263,17 @@
                     <li class="nav-item">
                         <a class="nav-link" href="#" data-category="Earrings">Earrings</a>
                     </li>
-                    <!-- In navbar, inside .navbar-nav -->
-<li class="nav-item">
-    <a class="nav-link" href="#" id="viewOrders">My Orders</a>
-</li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" id="viewOrders">My Orders</a>
+                    </li>
+                    <li class="nav-item" id="logoutItem" style="display: none;">
+                        <a class="nav-link" href="#" id="logoutLink">Logout</a>
+                    </li>
                 </ul>
                 <div class="d-flex align-items-center">
+                    <div id="customerWelcome" class="me-3" style="display: none;">
+                        <span class="customer-badge">Welcome, <span id="customerName">Customer</span></span>
+                    </div>
                     <div class="input-group me-3" style="max-width: 300px;">
                         <input type="text" class="form-control bg-dark text-light border-dark" placeholder="Search products..." id="searchInput">
                         <button class="btn btn-outline-warning" type="button" id="searchButton"><i class="bi bi-search"></i></button>
@@ -607,20 +622,104 @@
             </div>
         </div>
     </div>
-    <!-- Add at the end of body -->
-<div class="modal fade" id="ordersModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-lg">
-        <div class="modal-content bg-dark text-light">
-            <div class="modal-header border-secondary">
-                <h5 class="modal-title">My Orders</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body" id="ordersList">
-                <!-- Orders will be populated here -->
+
+    <!-- Orders Modal -->
+    <div class="modal fade" id="ordersModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content bg-dark text-light">
+                <div class="modal-header border-secondary">
+                    <h5 class="modal-title">My Orders</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" id="ordersList">
+                    <!-- Orders will be populated here -->
+                </div>
             </div>
         </div>
     </div>
-</div>
+
+    <!-- Login Modal -->
+    <div class="modal fade" id="loginModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-md">
+            <div class="modal-content bg-dark text-light">
+                <div class="modal-header border-secondary">
+                    <h5 class="modal-title">Customer Login</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="mb-4">Please login to view your orders</p>
+                    
+                    <form id="loginForm">
+                        <div class="mb-3">
+                            <label for="loginEmail" class="form-label">Email Address</label>
+                            <input type="email" class="form-control bg-dark text-light border-dark" id="loginEmail" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="loginPassword" class="form-label">Password</label>
+                            <input type="password" class="form-control bg-dark text-light border-dark" id="loginPassword" required>
+                        </div>
+                        <div class="mb-3 form-check">
+                            <input type="checkbox" class="form-check-input" id="rememberMe">
+                            <label class="form-check-label" for="rememberMe">Remember me</label>
+                        </div>
+                        <button type="submit" class="btn btn-warning w-100 mb-3">Login</button>
+                    </form>
+                    
+                    <div class="text-center">
+                        <p class="mb-2">Don't have an account?</p>
+                        <button class="btn btn-outline-warning btn-sm" id="showRegister">Register Now</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Registration Modal -->
+    <div class="modal fade" id="registerModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-md">
+            <div class="modal-content bg-dark text-light">
+                <div class="modal-header border-secondary">
+                    <h5 class="modal-title">Create Account</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="registerForm">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="firstName" class="form-label">First Name</label>
+                                <input type="text" class="form-control bg-dark text-light border-dark" id="firstName" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="lastName" class="form-label">Last Name</label>
+                                <input type="text" class="form-control bg-dark text-light border-dark" id="lastName" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="registerEmail" class="form-label">Email Address</label>
+                            <input type="email" class="form-control bg-dark text-light border-dark" id="registerEmail" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="registerPassword" class="form-label">Password</label>
+                            <input type="password" class="form-control bg-dark text-light border-dark" id="registerPassword" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="confirmPassword" class="form-label">Confirm Password</label>
+                            <input type="password" class="form-control bg-dark text-light border-dark" id="confirmPassword" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="phone" class="form-label">Phone Number</label>
+                            <input type="tel" class="form-control bg-dark text-light border-dark" id="phone">
+                        </div>
+                        <button type="submit" class="btn btn-warning w-100">Create Account</button>
+                    </form>
+                    
+                    <div class="text-center mt-3">
+                        <p class="mb-0">Already have an account? <a href="#" class="text-warning" id="showLogin">Login here</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
@@ -634,6 +733,13 @@
         let currentProduct = null;
         let currentPaymentMethod = null;
         let cardElement = null;
+        let currentCustomer = null;
+
+        // Modal Instances
+        const loginModal = new bootstrap.Modal(document.getElementById('loginModal'));
+        const registerModal = new bootstrap.Modal(document.getElementById('registerModal'));
+        const productDetailModal = new bootstrap.Modal(document.getElementById('productDetailModal'));
+        const paymentModal = new bootstrap.Modal(document.getElementById('paymentModal'));
 
         // DOM Elements
         const cartButton = document.getElementById('cartButton');
@@ -650,7 +756,6 @@
         const searchButton = document.getElementById('searchButton');
 
         // Product Modal Elements
-        const productDetailModal = new bootstrap.Modal(document.getElementById('productDetailModal'));
         const productDetailTitle = document.getElementById('productDetailTitle');
         const productDetailImage = document.getElementById('productDetailImage');
         const productDetailName = document.getElementById('productDetailName');
@@ -667,7 +772,6 @@
         const addToCartDetail = document.getElementById('addToCartDetail');
 
         // Payment Modal Elements
-        const paymentModal = new bootstrap.Modal(document.getElementById('paymentModal'));
         const orderSummary = document.getElementById('orderSummary');
         const paymentTotal = document.getElementById('paymentTotal');
         const paymentOptions = document.querySelectorAll('.payment-option');
@@ -680,6 +784,7 @@
         // Initialize
         document.addEventListener('DOMContentLoaded', () => {
             updateCartUI();
+            checkCustomerLogin();
 
             // Event Listeners
             cartButton.addEventListener('click', openCart);
@@ -694,21 +799,23 @@
 
             // Navbar category links
             document.querySelectorAll('.navbar-nav .nav-link').forEach(link => {
-                link.addEventListener('click', function(e) {
-                    e.preventDefault();
-                    
-                    // Remove active class from all links
-                    document.querySelectorAll('.navbar-nav .nav-link').forEach(l => {
-                        l.classList.remove('active');
+                if (link.id !== 'viewOrders' && link.id !== 'logoutLink') {
+                    link.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        
+                        // Remove active class from all links
+                        document.querySelectorAll('.navbar-nav .nav-link').forEach(l => {
+                            l.classList.remove('active');
+                        });
+                        
+                        // Add active class to clicked link
+                        this.classList.add('active');
+                        
+                        // Filter products by category
+                        const category = this.getAttribute('data-category');
+                        filterProductsByCategory(category);
                     });
-                    
-                    // Add active class to clicked link
-                    this.classList.add('active');
-                    
-                    // Filter products by category
-                    const category = this.getAttribute('data-category');
-                    filterProductsByCategory(category);
-                });
+                }
             });
 
             // Search functionality
@@ -768,7 +875,227 @@
             
             // Initialize PayPal
             initializePayPal();
+            
+            // Customer authentication
+            document.getElementById('viewOrders').addEventListener('click', handleViewOrders);
+            document.getElementById('showRegister').addEventListener('click', showRegisterForm);
+            document.getElementById('showLogin').addEventListener('click', showLoginForm);
+            document.getElementById('loginForm').addEventListener('submit', handleLogin);
+            document.getElementById('registerForm').addEventListener('submit', handleRegistration);
+            document.getElementById('logoutLink').addEventListener('click', function(e) {
+                e.preventDefault();
+                logoutCustomer();
+            });
         });
+
+        // Check if customer is logged in
+        function checkCustomerLogin() {
+            const savedCustomer = localStorage.getItem('currentCustomer');
+            if (savedCustomer) {
+                currentCustomer = JSON.parse(savedCustomer);
+                updateNavForLoggedInUser();
+            }
+        }
+
+        // Update navigation for logged-in user
+        function updateNavForLoggedInUser() {
+            if (currentCustomer) {
+                const viewOrdersLink = document.getElementById('viewOrders');
+                viewOrdersLink.innerHTML = `<i class="bi bi-person-circle me-1"></i> ${currentCustomer.firstName}'s Orders`;
+                
+                // Show customer welcome and logout
+                document.getElementById('customerWelcome').style.display = 'block';
+                document.getElementById('customerName').textContent = currentCustomer.firstName;
+                document.getElementById('logoutItem').style.display = 'block';
+            } else {
+                // Hide customer elements
+                document.getElementById('customerWelcome').style.display = 'none';
+                document.getElementById('logoutItem').style.display = 'none';
+            }
+        }
+
+        // Handle "My Orders" click
+        function handleViewOrders(e) {
+            e.preventDefault();
+            
+            if (currentCustomer) {
+                // Customer is logged in, show orders
+                showOrdersModal();
+            } else {
+                // Customer not logged in, show login modal
+                loginModal.show();
+            }
+        }
+
+        // Show registration form
+        function showRegisterForm() {
+            loginModal.hide();
+            registerModal.show();
+        }
+
+        // Show login form
+        function showLoginForm() {
+            registerModal.hide();
+            loginModal.show();
+        }
+
+        // Handle login
+        function handleLogin(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            // Simple validation
+            if (!email || !password) {
+                showAlert('Please enter both email and password', 'warning');
+                return;
+            }
+            
+            // Get customers from localStorage
+            const customers = JSON.parse(localStorage.getItem('customers') || '[]');
+            
+            // Find customer with matching credentials
+            const customer = customers.find(c => c.email === email && c.password === password);
+            
+            if (customer) {
+                // Login successful
+                currentCustomer = customer;
+                localStorage.setItem('currentCustomer', JSON.stringify(currentCustomer));
+                updateNavForLoggedInUser();
+                loginModal.hide();
+                showAlert(`Welcome back, ${customer.firstName}!`, 'success');
+                
+                // Show orders after successful login
+                setTimeout(() => {
+                    showOrdersModal();
+                }, 1000);
+            } else {
+                // Login failed
+                showAlert('Invalid email or password', 'danger');
+            }
+        }
+
+        // Handle registration
+        function handleRegistration(e) {
+            e.preventDefault();
+            
+            const firstName = document.getElementById('firstName').value;
+            const lastName = document.getElementById('lastName').value;
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const phone = document.getElementById('phone').value;
+            
+            // Validation
+            if (!firstName || !lastName || !email || !password) {
+                showAlert('Please fill in all required fields', 'warning');
+                return;
+            }
+            
+            if (password !== confirmPassword) {
+                showAlert('Passwords do not match', 'warning');
+                return;
+            }
+            
+            // Check if email already exists
+            const customers = JSON.parse(localStorage.getItem('customers') || '[]');
+            const existingCustomer = customers.find(c => c.email === email);
+            
+            if (existingCustomer) {
+                showAlert('An account with this email already exists', 'warning');
+                return;
+            }
+            
+            // Create new customer
+            const newCustomer = {
+                id: 'cust_' + Date.now(),
+                firstName,
+                lastName,
+                email,
+                password, // In a real app, this would be hashed
+                phone,
+                createdAt: new Date().toISOString()
+            };
+            
+            // Save customer
+            customers.push(newCustomer);
+            localStorage.setItem('customers', JSON.stringify(customers));
+            
+            // Auto-login the new customer
+            currentCustomer = newCustomer;
+            localStorage.setItem('currentCustomer', JSON.stringify(currentCustomer));
+            updateNavForLoggedInUser();
+            
+            // Close modal and show success message
+            registerModal.hide();
+            showAlert(`Account created successfully! Welcome, ${firstName}!`, 'success');
+            
+            // Show orders after registration
+            setTimeout(() => {
+                showOrdersModal();
+            }, 1000);
+        }
+
+        // Show orders modal
+        function showOrdersModal() {
+            const ordersModal = new bootstrap.Modal(document.getElementById('ordersModal'));
+            const ordersList = document.getElementById('ordersList');
+            
+            // Get all orders from localStorage
+            const allOrders = JSON.parse(localStorage.getItem('orders') || '[]');
+            
+            // Filter orders for current customer
+            const customerOrders = allOrders.filter(order => 
+                order.customerId === currentCustomer.id
+            );
+            
+            if (customerOrders.length === 0) {
+                ordersList.innerHTML = `
+                    <div class="text-center py-4">
+                        <i class="bi bi-box-seam display-4 text-muted"></i>
+                        <p class="mt-3 text-muted">You haven't placed any orders yet.</p>
+                        <button class="btn btn-warning mt-2" data-bs-dismiss="modal">Start Shopping</button>
+                    </div>
+                `;
+            } else {
+                ordersList.innerHTML = customerOrders.map(order => `
+                    <div class="border-bottom mb-3 pb-3">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <strong>Order ID:</strong> ${order.orderId}<br>
+                                <strong>Date:</strong> ${new Date(order.timestamp).toLocaleString()}<br>
+                                <strong>Payment Method:</strong> ${order.paymentMethod}<br>
+                                <strong>Status:</strong> <span class="badge bg-warning">Processing</span>
+                            </div>
+                            <div class="text-end">
+                                <strong>Total: LKR ${order.total.toFixed(2)}</strong>
+                            </div>
+                        </div>
+                        <div class="mt-2">
+                            <strong>Items:</strong>
+                            <ul class="mt-1">
+                                ${order.items.map(item => `
+                                    <li>${item.item_name} x${item.quantity} - LKR ${(item.price * item.quantity).toFixed(2)}</li>
+                                `).join('')}
+                            </ul>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            
+            ordersModal.show();
+        }
+
+        // Logout customer
+        function logoutCustomer() {
+            currentCustomer = null;
+            localStorage.removeItem('currentCustomer');
+            const viewOrdersLink = document.getElementById('viewOrders');
+            viewOrdersLink.innerHTML = 'My Orders';
+            updateNavForLoggedInUser();
+            showAlert('You have been logged out', 'info');
+        }
 
         // Filter products by category
         function filterProductsByCategory(category) {
@@ -866,26 +1193,26 @@
         }
 
         function initializePayPal() {
-    const paypalContainer = document.getElementById('paypal-button-container');
-    paypalContainer.innerHTML = `
-        <button class="btn btn-warning w-100" id="mockPaypalButton">Pay with PayPal (Mock)</button>
-    `;
-    
-    document.getElementById('mockPaypalButton').addEventListener('click', () => {
-        // Simulate PayPal order creation
-        const totalAmount = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-        
-        // Simulate PayPal approval
-        setTimeout(() => {
-            const mockDetails = {
-                id: 'paypal_mock_' + Math.random().toString(36).substr(2, 9),
-                status: 'COMPLETED'
-            };
-            showAlert('Payment successful! Thank you for your purchase.', 'success');
-            completeOrder('paypal', mockDetails.id);
-        }, 1000); // Simulate network delay
-    });
-}
+            const paypalContainer = document.getElementById('paypal-button-container');
+            paypalContainer.innerHTML = `
+                <button class="btn btn-warning w-100" id="mockPaypalButton">Pay with PayPal (Mock)</button>
+            `;
+            
+            document.getElementById('mockPaypalButton').addEventListener('click', () => {
+                // Simulate PayPal order creation
+                const totalAmount = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+                
+                // Simulate PayPal approval
+                setTimeout(() => {
+                    const mockDetails = {
+                        id: 'paypal_mock_' + Math.random().toString(36).substr(2, 9),
+                        status: 'COMPLETED'
+                    };
+                    showAlert('Payment successful! Thank you for your purchase.', 'success');
+                    completeOrder('paypal', mockDetails.id);
+                }, 1000); // Simulate network delay
+            });
+        }
 
         // Show Payment Form Based on Selection
         function showPaymentForm(method) {
@@ -1091,53 +1418,53 @@
         }
 
         // Handle Stripe Payment
-       async function handleStripePayment(e) {
-    e.preventDefault();
+        async function handleStripePayment(e) {
+            e.preventDefault();
 
-    if (!currentPaymentMethod || currentPaymentMethod !== 'card') {
-        showAlert('Please select a payment method.', 'warning');
-        return;
-    }
-
-    // Show loading state
-    cardSubmitText.textContent = 'Processing...';
-    cardSpinner.classList.remove('d-none');
-    cardSubmitBtn.disabled = true;
-
-    try {
-        // Simulate card validation (mocking Stripe's createPaymentMethod)
-        const cardholderName = document.getElementById('cardholderName').value;
-        if (!cardholderName) {
-            throw new Error('Please enter cardholder name');
-        }
-
-        // Simulate successful payment response
-        const mockPaymentMethod = {
-            id: 'pm_mock_' + Math.random().toString(36).substr(2, 9),
-            card: { last4: '4242' }
-        };
-
-        // Simulate server response (replace fetch to /process-payment)
-        setTimeout(() => {
-            const mockResponse = {
-                success: true,
-                paymentIntentId: 'pi_mock_' + Math.random().toString(36).substr(2, 9)
-            };
-
-            if (mockResponse.success) {
-                showAlert('Payment successful! Thank you for your purchase.', 'success');
-                completeOrder('card', mockResponse.paymentIntentId);
-            } else {
-                showAlert('Payment failed: Mock server error', 'danger');
+            if (!currentPaymentMethod || currentPaymentMethod !== 'card') {
+                showAlert('Please select a payment method.', 'warning');
+                return;
             }
-            resetCardButton();
-        }, 1000); // Simulate network delay
-    } catch (error) {
-        console.error('Payment error:', error);
-        showAlert(`Payment failed: ${error.message}`, 'danger');
-        resetCardButton();
-    }
-}
+
+            // Show loading state
+            cardSubmitText.textContent = 'Processing...';
+            cardSpinner.classList.remove('d-none');
+            cardSubmitBtn.disabled = true;
+
+            try {
+                // Simulate card validation (mocking Stripe's createPaymentMethod)
+                const cardholderName = document.getElementById('cardholderName').value;
+                if (!cardholderName) {
+                    throw new Error('Please enter cardholder name');
+                }
+
+                // Simulate successful payment response
+                const mockPaymentMethod = {
+                    id: 'pm_mock_' + Math.random().toString(36).substr(2, 9),
+                    card: { last4: '4242' }
+                };
+
+                // Simulate server response (replace fetch to /process-payment)
+                setTimeout(() => {
+                    const mockResponse = {
+                        success: true,
+                        paymentIntentId: 'pi_mock_' + Math.random().toString(36).substr(2, 9)
+                    };
+
+                    if (mockResponse.success) {
+                        showAlert('Payment successful! Thank you for your purchase.', 'success');
+                        completeOrder('card', mockResponse.paymentIntentId);
+                    } else {
+                        showAlert('Payment failed: Mock server error', 'danger');
+                    }
+                    resetCardButton();
+                }, 1000); // Simulate network delay
+            } catch (error) {
+                console.error('Payment error:', error);
+                showAlert(`Payment failed: ${error.message}`, 'danger');
+                resetCardButton();
+            }
+        }
 
         // Reset Card Button State
         function resetCardButton() {
@@ -1166,31 +1493,32 @@
 
         // Complete Order
         function completeOrder(paymentMethod, transactionId) {
-    const orderData = {
-        items: cart,
-        total: cart.reduce((sum, item) => sum + (item.price * item.quantity), 0),
-        paymentMethod: paymentMethod,
-        transactionId: transactionId,
-        orderId: generateOrderId(),
-        timestamp: new Date().toISOString()
-    };
+            const orderData = {
+                items: cart,
+                total: cart.reduce((sum, item) => sum + (item.price * item.quantity), 0),
+                paymentMethod: paymentMethod,
+                transactionId: transactionId,
+                orderId: generateOrderId(),
+                timestamp: new Date().toISOString(),
+                customerId: currentCustomer ? currentCustomer.id : null // Add customer ID if logged in
+            };
 
-    // Save to localStorage
-    let orders = JSON.parse(localStorage.getItem('orders') || '[]');
-    orders.push(orderData);
-    localStorage.setItem('orders', JSON.stringify(orders));
+            // Save to localStorage
+            let orders = JSON.parse(localStorage.getItem('orders') || '[]');
+            orders.push(orderData);
+            localStorage.setItem('orders', JSON.stringify(orders));
 
-    // Clear cart and close modals
-    cart = [];
-    updateCartUI();
-    paymentModal.hide();
-    closeCartSidebar();
+            // Clear cart and close modals
+            cart = [];
+            updateCartUI();
+            paymentModal.hide();
+            closeCartSidebar();
 
-    // Show confirmation
-    setTimeout(() => {
-        showAlert(`Order placed successfully! Your order ID is ${orderData.orderId}`, 'success');
-    }, 500);
-}
+            // Show confirmation
+            setTimeout(() => {
+                showAlert(`Order placed successfully! Your order ID is ${orderData.orderId}`, 'success');
+            }, 500);
+        }
 
         // Filters & Sorting
         function applyFilters() {
@@ -1260,29 +1588,6 @@
                 }
             }, 4000);
         }
-
-        // Add to script
-document.getElementById('viewOrders').addEventListener('click', () => {
-    const ordersModal = new bootstrap.Modal(document.getElementById('ordersModal'));
-    const ordersList = document.getElementById('ordersList');
-    const orders = JSON.parse(localStorage.getItem('orders') || '[]');
-
-    if (orders.length === 0) {
-        ordersList.innerHTML = '<p class="text-muted">No orders found.</p>';
-    } else {
-        ordersList.innerHTML = orders.map(order => `
-            <div class="border-bottom mb-3 pb-3">
-                <strong>Order ID:</strong> ${order.orderId}<br>
-                <strong>Date:</strong> ${new Date(order.timestamp).toLocaleString()}<br>
-                <strong>Payment Method:</strong> ${order.paymentMethod}<br>
-                <strong>Total:</strong> LKR ${order.total.toFixed(2)}<br>
-                <strong>Items:</strong> ${order.items.map(item => `${item.item_name} x${item.quantity}`).join(', ')}
-            </div>
-        `).join('');
-    }
-
-    ordersModal.show();
-});
     </script>
 </body>
 </html>
