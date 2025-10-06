@@ -6,229 +6,428 @@
     <title>Luxury Gems - Shop</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+
     <!-- Stripe.js for card payments -->
     <script src="https://js.stripe.com/v3/"></script>
-    <!-- PayPal SDK -->
-    <!-- <script src="https://www.paypal.com/sdk/js?client-id=test&currency=LKR"></script> -->
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <style>
-        :root {
-            --primary: #f1c40f;
-            --dark-bg: #0d1117;
-            --card-bg: #1a2035;
-            --text-light: #e6e6e6;
-        }
-        
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: var(--dark-bg);
-            color: var(--text-light);
-            min-height: 100vh;
-        }
-        
-        .payment-option {
-            border: 1px solid #444;
-            border-radius: 8px;
-            padding: 15px;
-            margin-bottom: 10px;
-            cursor: pointer;
-            transition: all 0.3s;
-        }
-        
-        .payment-option:hover {
-            border-color: var(--primary);
-            background-color: rgba(241, 196, 15, 0.1);
-        }
-        
-        .payment-option.selected {
-            border-color: var(--primary);
-            background-color: rgba(241, 196, 15, 0.2);
-        }
-        
-        .payment-form {
-            display: none;
-        }
-        
-        .payment-form.active {
-            display: block;
-        }
-        
-        /* Existing styles remain the same */
-        .navbar {
-            background-color: #000;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
-        }
-        
-        .hero-section {
-            background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), 
-                        url('https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80');
-            background-size: cover;
-            background-position: center;
-            padding: 80px 0;
-            margin-bottom: 40px;
-        }
-        
-        .product-card {
-            background-color: var(--card-bg);
-            border-radius: 10px;
-            overflow: hidden;
-            transition: transform 0.3s, box-shadow 0.3s;
-            height: 100%;
-        }
-        
-        .product-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
-        }
-        
-        .product-image {
-            height: 200px;
-            object-fit: cover;
-            width: 100%;
-        }
-        
-        .product-price {
-            color: var(--primary);
-            font-weight: bold;
-            font-size: 1.2rem;
-        }
-        
-        .discounted-price {
-            color: #28a745;
-            font-weight: bold;
-        }
-        
-        .original-price {
-            text-decoration: line-through;
-            color: #ccc;
-            font-size: 0.9rem;
-        }
-        
-        .stock-badge {
-            position: absolute;
-            top: 10px;
-            right: 10px;
-            z-index: 1;
-        }
-        
-        .filter-section {
-            background-color: var(--card-bg);
-            border-radius: 10px;
-            padding: 20px;
-            margin-bottom: 20px;
-        }
-        
-        .cart-sidebar {
-            position: fixed;
-            top: 0;
-            right: -400px;
-            width: 400px;
-            height: 100vh;
-            background-color: var(--card-bg);
-            z-index: 1050;
-            padding: 20px;
-            overflow-y: auto;
-            transition: right 0.3s ease;
-            box-shadow: -5px 0 15px rgba(0, 0, 0, 0.2);
-        }
-        
-        .cart-sidebar.open {
-            right: 0;
-        }
-        
-        .cart-overlay {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background-color: rgba(0, 0, 0, 0.5);
-            z-index: 1040;
-        }
-        
-        .cart-overlay.open {
-            display: block;
-        }
-        
-        .cart-item {
-            border-bottom: 1px solid #444;
-            padding-bottom: 15px;
-            margin-bottom: 15px;
-        }
-        
-        .quantity-control {
-            display: flex;
-            align-items: center;
-        }
-        
-        .quantity-btn {
-            width: 30px;
-            height: 30px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background-color: #333;
-            border: none;
-            color: white;
-            border-radius: 4px;
-        }
-        
-        .quantity-input {
-            width: 40px;
-            text-align: center;
-            margin: 0 5px;
-            background-color: #333;
-            border: 1px solid #555;
-            color: white;
-            border-radius: 4px;
-        }
-        
-        @media (max-width: 768px) {
-            .cart-sidebar {
-                width: 100%;
-                right: -100%;
-            }
-        }
-        
-        .loading-spinner {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 200px;
-        }
-        
-        .local-payment-option {
-            background-color: #1a2035;
-            border-radius: 8px;
-            padding: 15px;
-            margin-bottom: 10px;
-        }
-        
-        .bank-details {
-            background-color: #0d1117;
-            border-radius: 5px;
-            padding: 10px;
-            margin-top: 10px;
-            font-size: 0.9rem;
-        }
-        
-        /* Navbar active state */
-        .navbar-nav .nav-link.active {
-            color: var(--primary) !important;
-            font-weight: bold;
-        }
-        
-        /* Customer badge */
-        .customer-badge {
-            background-color: var(--primary);
-            color: #000;
-            padding: 2px 8px;
-            border-radius: 12px;
-            font-size: 0.8rem;
-            font-weight: bold;
-        }
+      :root {
+    --primary: #f1c40f;       /* Rich gold color */
+    --secondary: #b8860b;     /* Darker gold */
+    --dark-bg: #0d0d0d;       /* Pure black background */
+    --card-bg: #030917ff;     /* Dark card background */
+    --text-light: #f5f5f5;    /* Light text */
+    --text-muted: #a0a0a0;    /* Muted text */
+}
+
+body {
+    font-family: 'Times New Roman', Times, serif;
+    background-color: #000;
+    color: var(--text-light);
+    min-height: 100vh;
+    margin: 0;    /* remove default body margin */
+    padding: 0;   /* remove default body padding */
+}
+
+
+/* Navbar */
+.navbar {
+    background-color: #000;
+    box-shadow: 0 2px 10px rgba(230, 230, 230, 0.5);
+}
+
+.navbar-nav .nav-link.active {
+    color: var(--primary) !important;
+    font-weight: bold;
+}
+
+/* Hero Section */
+.hero-section {
+    background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('{{ asset("images/img3.jpg") }}');
+    background-size: cover;
+    background-position: center;
+    padding: 100px 0;
+    margin-bottom: 40px;
+    text-align: center;
+    position: relative;
+    transition: background 0.5s ease;
+}
+.hero-divider {
+    width: 400px;          /* Longer line */
+    height: 6px;           /* Thickness */
+    background-color: #fff; /* White color */
+    margin: 0 auto 20px;   /* Centered and space below */
+    border: none;          /* Remove default border */
+    border-radius: 5px;    /* Rounded edges */
+}
+
+.dots-container {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 10px;
+}
+
+.dot {
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: #fff;
+    cursor: pointer;
+    opacity: 0.7;
+    transition: opacity 0.3s;
+}
+
+.dot.active,
+.dot:hover {
+    opacity: 1;
+}
+
+
+/* Product Cards */
+.product-card {
+    background-color: var(--card-bg);
+    border-radius: 10px;
+    overflow: hidden;
+    transition: transform 0.3s, box-shadow 0.3s;
+    height: 100%;
+    border: 1px solid #333;
+    cursor: pointer;
+}
+
+.product-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(212, 175, 55, 0.2);
+    border-color: var(--primary);
+}
+
+.product-image {
+    height: 250px;
+    object-fit: cover;
+    width: 100%;
+}
+
+.product-price {
+    color: var(--primary);
+    font-weight: bold;
+    font-size: 1.2rem;
+}
+
+.discounted-price {
+    color: #28a745;
+    font-weight: bold;
+}
+
+.original-price {
+    text-decoration: line-through;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+.stock-badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 1;
+}
+
+/* Filter Section */
+.filter-section {
+    background-color: #7f756aff;
+    border-radius: 12px;
+    padding: 20px;
+    margin: 0;
+    border: 1px solid #7f756aff;
+    width: 100%;
+    box-shadow: 0 4px 15px #7f756aff;
+}
+
+/* Products Grid Container */
+.products-container {
+    margin-left: 0;
+    padding-left: 5px;
+}
+
+/* Cart Sidebar */
+.cart-sidebar {
+    position: fixed;
+    top: 0;
+    right: -400px;
+    width: 400px;
+    height: 100vh;
+    background-color: var(--card-bg);
+    z-index: 1050;
+    padding: 20px;
+    overflow-y: auto;
+    transition: right 0.3s ease;
+    box-shadow: -5px 0 15px rgba(0, 0, 0, 0.5);
+}
+
+.cart-sidebar.open {
+    right: 0;
+}
+
+.cart-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.7);
+    z-index: 1040;
+}
+
+.cart-overlay.open {
+    display: block;
+}
+
+.cart-item {
+    border-bottom: 1px solid #444;
+    padding-bottom: 15px;
+    margin-bottom: 15px;
+}
+
+.quantity-control {
+    display: flex;
+    align-items: center;
+}
+
+.quantity-btn {
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #333;
+    border: none;
+    color: white;
+    border-radius: 4px;
+}
+
+.quantity-input {
+    width: 40px;
+    text-align: center;
+    margin: 0 5px;
+    background-color: #333;
+    border: 1px solid #555;
+    color: white;
+    border-radius: 4px;
+}
+
+/* Payment Options */
+.payment-option, .local-payment-option {
+    border: 1px solid #444;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.payment-option:hover {
+    border-color: var(--primary);
+    background-color: rgba(212, 175, 55, 0.1);
+}
+
+.payment-option.selected {
+    border-color: var(--primary);
+    background-color: rgba(212, 175, 55, 0.2);
+}
+
+.payment-form {
+    display: none;
+}
+
+.payment-form.active {
+    display: block;
+}
+
+/* Form Controls */
+.form-control, .form-select {
+    background-color: #1a1a1a;
+    border: 1px solid #333;
+    color: var(--text-light);
+}
+
+.form-control:focus, .form-select:focus {
+    background-color: #1a1a1a;
+    border-color: var(--primary);
+    color: var(--text-light);
+    box-shadow: 0 0 0 0.25rem rgba(212, 175, 55, 0.25);
+}
+
+/* Footer */
+.footer-section {
+    background-color: #030917ff;
+    padding: 40px 0;
+    margin-top: 0;
+    border-top: 1px solid #333;
+}
+
+.footer-heading {
+    color: #fff;
+    margin-bottom: 15px;
+    font-size: 1.2rem;
+}
+
+.footer-links a {
+    color: var(--text-muted);
+    text-decoration: none;
+    display: block;
+    margin-bottom: 8px;
+    transition: color 0.3s;
+}
+
+.footer-links a:hover {
+    color: var(--primary);
+}
+/* Services Section Styles */
+.service-link {
+    display: flex;
+    align-items: center;
+    padding: 8px 12px;
+    margin-bottom: 6px;
+    border-radius: 6px;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    border: 1px solid transparent;
+}
+
+.service-link:hover {
+    background-color: rgba(241, 196, 15, 0.1);
+    border-color: #f1c40f;
+    color: #f1c40f !important;
+    transform: translateX(5px);
+}
+
+.service-link i {
+    font-size: 1.1rem;
+    width: 20px;
+    text-align: center;
+}
+
+/* Service Modal Styles */
+.service-modal-content {
+    background: linear-gradient(135deg, #0d0d0d 0%, #1a1a1a 100%);
+    border: 1px solid #f1c40f;
+    border-radius: 15px;
+}
+
+.service-modal-header {
+    border-bottom: 1px solid #333;
+    background: rgba(241, 196, 15, 0.1);
+}
+
+.service-icon {
+    font-size: 3rem;
+    color: #f1c40f;
+    margin-bottom: 1rem;
+}
+
+.service-feature {
+    display: flex;
+    align-items: center;
+    margin-bottom: 0.5rem;
+    padding: 8px 0;
+}
+
+.service-feature i {
+    color: #f1c40f;
+    margin-right: 10px;
+    font-size: 1.1rem;
+}
+
+.service-cta {
+    background: linear-gradient(45deg, #f1c40f, #b8860b);
+    border: none;
+    color: #000;
+    font-weight: bold;
+    padding: 12px 30px;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+}
+
+.service-cta:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(241, 196, 15, 0.4);
+}
+/* Pagination */
+.py-5 {
+    padding-top: 3rem !important;
+    padding-bottom: 0 !important;
+}
+
+.custom-pagination {
+    gap: 8px; 
+}
+
+.custom-pagination .page-link {
+    background-color: #fff;
+    color: #000;
+    border: 1px solid #ddd;
+    transition: 0.3s;
+    border-radius: 8px;
+    padding: 8px 14px;
+}
+
+.custom-pagination .page-link:hover,
+.custom-pagination .page-item.active .page-link,
+.custom-pagination .page-link:focus {
+    background-color: #f1c40f;
+    color: #000;
+    border-color: #f1c40f;
+}
+
+/* Reduced gap between filter and products */
+.container.mb-5 .row {
+    --bs-gutter-x: 5px;
+    margin-left: 0;
+    margin-right: 0;
+}
+
+.container.mb-5 .row > [class*="col-"] {
+    padding-left: 5px;
+    padding-right: 5px;
+}
+
+/* Products grid spacing */
+#productsGrid {
+    margin-left: -5px;
+    margin-right: -5px;
+}
+
+#productsGrid > .col-md-6 {
+    padding-left: 5px;
+    padding-right: 5px;
+}
+
+/* Responsive adjustments */
+@media (max-width: 991px) {
+    .container.mb-5 .row {
+        --bs-gutter-x: 15px;
+    }
+    
+    .container.mb-5 .row > [class*="col-"] {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+    
+    #productsGrid {
+        margin-left: -8px;
+        margin-right: -8px;
+    }
+    
+    #productsGrid > .col-md-6 {
+        padding-left: 8px;
+        padding-right: 8px;
+    }
+}
     </style>
 </head>
 <body>
@@ -247,202 +446,372 @@
             </button>
             
             <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav me-auto">
-                    <li class="nav-item">
-                        <a class="nav-link active" href="#" data-category="all">Home</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="#" data-category="Rings">Rings</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="#" data-category="Necklaces">Necklaces</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="#" data-category="Bracelets">Bracelets</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="#" data-category="Earrings">Earrings</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="#" id="viewOrders">My Orders</a>
-                    </li>
-                    <li class="nav-item" id="logoutItem" style="display: none;">
-                        <a class="nav-link" href="#" id="logoutLink">Logout</a>
-                    </li>
-                </ul>
-                <div class="d-flex align-items-center">
-                    <div id="customerWelcome" class="me-3" style="display: none;">
-                        <span class="customer-badge">Welcome, <span id="customerName">Customer</span></span>
-                    </div>
+              <ul class="navbar-nav me-auto">
+    <li class="nav-item">
+        <a class="nav-link active" href="#" data-category="all" style="color: #fff;">Home</a>
+    </li>
+   <li class="nav-item">
+    <a class="nav-link" href="{{ route('superadmin.inventory.aboutus') }}" style="color: #fff;">About Us</a>
+</li>
+<li class="nav-item">
+    <a class="nav-link" href="{{ route('superadmin.inventory.ourcollecttion') }}" style="color: #fff;">Our Collection</a>
+</li>
+    <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle" href="#" id="jewelryDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false" style="color: #fff;">
+            Gems and Jewelry
+        </a>
+     <!-- Dropdown -->
+<ul class="dropdown-menu" aria-labelledby="jewelryDropdown">
+    <li><a class="dropdown-item" href="#" data-category="bracelet">Bracelets</a></li>
+    <li><a class="dropdown-item" href="#" data-category="necklace">Necklaces</a></li>
+    <li><a class="dropdown-item" href="#" data-category="ring">Rings</a></li>
+    <li><a class="dropdown-item" href="#" data-category="earring">Earrings</a></li>
+</ul>
+
+
+
+    </li>
+   <li class="nav-item">
+    <a class="nav-link" href="{{ route('superadmin.inventory.contactus') }}" style="color: #fff;">Contact Us</a>
+</li>
+    <li class="nav-item" id="logoutItem" style="display: none;">
+        <a class="nav-link" href="#" id="logoutLink" style="color: #fff;">Logout</a>
+    </li>
+</ul>
+
+<div class="d-flex align-items-center">
+    <div id="customerWelcome" class="me-3" style="display: none; color: #fff;">
+        <span class="customer-badge">Welcome, <span id="customerName">Customer</span></span>
+    </div>
+
+
+
                     <div class="input-group me-3" style="max-width: 300px;">
                         <input type="text" class="form-control bg-dark text-light border-dark" placeholder="Search products..." id="searchInput">
-                        <button class="btn btn-outline-warning" type="button" id="searchButton"><i class="bi bi-search"></i></button>
+                        <button class="btn btn-outline-warning" type="button" id="searchButton">
+                            <i class="bi bi-search"></i>
+                        </button>
                     </div>
-                    
-                    <button class="btn btn-outline-warning position-relative" id="cartButton">
-                        <i class="bi bi-cart3"></i>
-                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="cartCount">0</span>
-                    </button>
+                  <!-- User Button -->
+<button class="btn btn-outline-warning me-2" id="userButton">
+    <i class="bi bi-person"></i>
+</button>
+
+<!-- Cart Button -->
+<button class="btn btn-outline-warning position-relative" id="cartButton">
+    <i class="bi bi-cart3"></i>
+    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="cartCount">0</span>
+</button>
+
                 </div>
             </div>
         </div>
     </nav>
 
-    <!-- Hero Section -->
-    <section class="hero-section text-center">
-        <div class="container">
-            <h1 class="display-4 fw-bold mb-3">Exquisite Jewelry Collection</h1>
-            <p class="lead mb-4">Discover our premium selection of luxury gems and jewelry</p>
-            <a href="#products" class="btn btn-warning btn-lg">Shop Now</a>
-        </div>
-    </section>
+<!-- Hero Section -->
+<section class="hero-section text-center" id="heroSection">
+    <div class="container">
+        <h1 class="display-4 fw-bold mb-3">
+            Timeless Elegance, Inspired <br> by Heritage
+        </h1>
+        <hr class="hero-divider">
+        <p class="lead mb-4">
+            Explore timeless jewelry that blends heritage design with modern elegance
+        </p>
+        <a href="#products" class="btn btn-lg bg-white text-dark">
+            VIEW JEWELLERY
+        </a>
+    </div>
 
-    <!-- Main Content -->
-    <div class="container mb-5" id="products">
+
+    <!-- Dots for background selection -->
+    <div class="dots-container">
+        <span class="dot active" data-img="{{ asset('images/img3.jpg') }}"></span>
+        <span class="dot" data-img="{{ asset('images/img.jpg') }}"></span>
+        <span class="dot" data-img="{{ asset('images/img2.jpg') }}"></span>
+         <span class="dot" data-img="{{ asset('images/img5.jpg') }}"></span>
+          <span class="dot" data-img="{{ asset('images/img6.jpg') }}"></span>
+    </div>
+</section>
+
+<!-- Products Section -->
+<section class="products-section py-5">
+    <div class="container">
+        <!-- Section Header -->
+        <div class="row mb-4">
+            <div class="col-12">
+              <h3 class="section-title text-center mb-4" style="border-bottom: none; color: white;">Our Products</h3>
+            </div>
+        </div>
+
+        <div class="container mb-5">
+    <div class="row">
         <!-- Filter Section -->
-        <div class="filter-section">
-            <div class="row">
-                <div class="col-md-3 mb-3">
-                    <label for="categoryFilter" class="form-label">Category</label>
-                    <select class="form-select bg-dark text-light border-dark" id="categoryFilter">
-                        <option value="all">All Categories</option>
-                        <option value="Rings">Rings</option>
-                        <option value="Necklaces">Necklaces</option>
-                        <option value="Bracelets">Bracelets</option>
-                        <option value="Earrings">Earrings</option>
-                        <option value="Pendant">Pendant</option>
-                        <option value="Chain">Chain</option>
-                    </select>
-                </div>
-                <div class="col-md-3 mb-3">
-                    <label for="sortFilter" class="form-label">Sort By</label>
-                    <select class="form-select bg-dark text-light border-dark" id="sortFilter">
-                        <option value="name">Name</option>
-                        <option value="price_low">Price: Low to High</option>
-                        <option value="price_high">Price: High to Low</option>
-                    </select>
-                </div>
-                <div class="col-md-3 mb-3">
-                    <label for="priceRange" class="form-label">Price Range</label>
-                    <input type="range" class="form-range" id="priceRange" min="0" max="10000" step="100">
-                    <div class="d-flex justify-content-between">
-                        <small>LKR 0</small>
-                        <small id="priceRangeValue">LKR 10000</small>
+        <div class="col-lg-3 order-1 order-lg-1 mb-4">
+            <div class="filter-section">
+                <div class="row g-3 align-items-end">
+                    <div class="col-12">
+                        <label for="categoryFilter" class="form-label">Filter by Category</label>
+                        <select class="form-select bg-dark text-light border-dark" id="categoryFilter">
+                            <option value="all">All Categories</option>
+                            <option value="necklace">Necklace</option>
+                            <option value="ring">Ring</option>
+                            <option value="earring">Earring</option>
+                            <option value="bracelet">Bracelet</option>
+                        </select>
                     </div>
-                </div>
-                <div class="col-md-3 mb-3 d-flex align-items-end">
-                    <button class="btn btn-outline-warning w-100" id="applyFilters">Apply Filters</button>
+                    <div class="col-12">
+                        <label for="goldStandardFilter" class="form-label">Filter by Gold Standard</label>
+                        <select class="form-select bg-dark text-light border-dark" id="goldStandardFilter">
+                            <option value="all">All Standards</option>
+                            <option value="18KT Gold">18KT Gold</option>
+                            <option value="18KT Gold | White Gold">18KT Gold | White Gold</option>
+                            <option value="18KT White Gold">18KT White Gold</option>
+                            <option value="22KT Gold">22KT Gold</option>
+                            <option value="Platinum">Platinum</option>
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <label for="priceRange" class="form-label">Price Range</label>
+                        <input type="range" class="form-range" id="priceRange" min="5000" max="200000" step="5000" value="200000">
+                        <div class="d-flex justify-content-between">
+                            <small>Rs 5,000</small>
+                            <small id="priceRangeValue">Rs 200,000</small>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <button class="btn btn-outline-warning w-100" id="applyFilters">Apply Filters</button>
+                    </div>
                 </div>
             </div>
         </div>
 
         <!-- Products Grid -->
-        <h2 class="mb-4">Our Products</h2>
-        <div class="row g-4" id="productsGrid">
-            <!-- Products will be loaded here dynamically from the database -->
-            @foreach($items as $item)
-                @php
-                    $discountedPrice = $item->discounted_price ?? ($item->price - ($item->price * ($item->discount ?? 0) / 100));
-                    
-                    // Function to get appropriate image based on category
-                    $getCategoryImage = function($category) {
-                        $categoryImages = [
-                            'Rings' => 'https://images.unsplash.com/photo-1605100804763-247f67b3557e?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80',
-                            'Necklaces' => 'https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80',
-                            'Bracelets' => 'https://images.unsplash.com/photo-1611591437281-460bfbe1220a?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80',
-                            'Earrings' => 'https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80',
-                            'Pendant' => 'https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80',
-                            'Chain' => 'https://images.unsplash.com/photo-1506629905607-84d42d26a5b0?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80'
-                        ];
-                        
-                        return $categoryImages[$category] ?? 'https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80';
-                    };
-                    
-                    $productImage = $item->image ?? $getCategoryImage($item->category);
-                @endphp
-                <div class="col-md-6 col-lg-4 mb-4 product-item" data-category="{{ strtolower($item->category) }}" data-name="{{ strtolower($item->item_name) }}" data-price="{{ $discountedPrice }}">
-                    <div class="product-card">
-                        <div class="position-relative">
-                            <img src="{{ $productImage }}" 
-                                 class="product-image" alt="{{ $item->item_name }}">
-                            @if($item->stock <= 2)
-                                <span class="stock-badge badge bg-danger">Low Stock</span>
-                            @endif
-                            @if($item->discount > 0)
-                                <span class="stock-badge badge bg-warning text-dark">{{ $item->discount }}% Off</span>
-                            @endif
-                        </div>
-                        <div class="card-body">
-                            <h5 class="card-title">{{ $item->item_name }}</h5>
-                            <p class="card-text text-truncate">{{ $item->description ?? 'No description available' }}</p>
-                            <div class="d-flex align-items-center mb-2">
-                                <span class="product-price">LKR {{ number_format($discountedPrice, 2) }}</span>
-                                @if($item->discount > 0)
-                                    <span class="original-price ms-2">LKR {{ number_format($item->price, 2) }}</span>
+        <div class="col-lg-9 order-2 order-lg-2 products-container">
+            <div class="row g-3" id="productsGrid">
+                @foreach($items as $item)
+                    @php
+                        $discountedPrice = $item->discounted_price ?? ($item->price - ($item->price * ($item->discount ?? 0) / 100));
+                        $getCategoryImage = function($category) {
+                            $categoryImages = [
+                                'Rings' => asset('images/rings.jpg'),
+                                'Necklaces'  => asset('images/necklaces.jpg'),
+                                'Bracelets'=> asset('images/bracelet.jpg'),
+                                'Earrings' => asset('images/earrings.jpg'),
+                                'Pendant'=> asset('images/pendant.jpg'),
+                                'Chain'=> asset('images/chain.jpg'),
+                                'Gemstone' => 'https://images.unsplash.com/photo-1599643478551-1e56a5df5e4a?ixlib=rb-4.0.3&auto=format&fit=crop&w=3840&q=80'
+                            ];
+                            return $categoryImages[$category] ?? 'https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80';
+                        };
+                        $productImage = $item->image ? asset('storage/' . $item->image) : $getCategoryImage($item->category);
+                    @endphp
+                    <div class="col-md-6 col-lg-4 mb-4 product-item" data-category="{{ strtolower($item->category) }}" data-name="{{ strtolower($item->item_name) }}" data-price="{{ $discountedPrice }}">
+                        <div class="product-card" data-id="{{ $item->id }}" 
+                            data-name="{{ $item->item_name }}"  
+                            data-price="{{ $discountedPrice }}" 
+                            data-original-price="{{ $item->price }}" 
+                            data-discount="{{ $item->discount }}" 
+                            data-description="{{ $item->description }}" 
+                            data-sku="{{ $item->sku }}" 
+                            data-category="{{ $item->category }}" 
+                            data-stock="{{ $item->stock }}" 
+                            data-image="{{ $productImage }}"
+                            data-gold-standard="{{ $item->gold_standard ?? '' }}">
+                            <div class="position-relative">
+                                <img src="{{ $productImage }}" class="product-image" alt="{{ $item->item_name }}">
+                                @if($item->stock <= 2)
+                                    <span class="stock-badge badge bg-danger">Low Stock</span>
                                 @endif
+                               @if($item->discount > 0)
+    <span class="stock-badge badge" style="background-color: #000; color: #f1c40f;">
+        {{ $item->discount }}% Off
+    </span>
+@endif
+
                             </div>
-                            <div class="d-flex justify-content-between align-items-center">
-                                <span class="badge bg-secondary">{{ $item->category }}</span>
-                                <button class="btn btn-sm btn-outline-warning view-details" 
-                                        data-id="{{ $item->id }}"
-                                        data-name="{{ $item->item_name }}"
-                                        data-price="{{ $discountedPrice }}"
-                                        data-original-price="{{ $item->price }}"
-                                        data-discount="{{ $item->discount }}"
-                                        data-description="{{ $item->description }}"
-                                        data-sku="{{ $item->sku }}"
-                                        data-category="{{ $item->category }}"
-                                        data-stock="{{ $item->stock }}"
-                                        data-image="{{ $productImage }}">
-                                    View Details
-                                </button>
+                            <div class="card-body">
+                                <h5 class="card-title">{{ $item->item_name }}</h5>
+                                <p class="card-text text-truncate">{{ $item->description ?? 'Sri Lankan Traditional Gold Jewelry' }}</p>
+                                <div class="d-flex align-items-center mb-2">
+                                    <span class="product-price">Rs {{ number_format($discountedPrice, 2) }}</span>
+                                    @if($item->discount > 0)
+                                        <span class="original-price ms-2">Rs {{ number_format($item->price, 2) }}</span>
+                                    @endif
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="badge bg-secondary">{{ $item->category }}</span>
+                                  <button class="btn btn-sm view-details"  style="color: #fff; background-color: #333; border-color: #333;" data-id="{{ $item->id }}" 
+        data-name="{{ $item->item_name }}"  data-price="{{ $discountedPrice }}" 
+        data-original-price="{{ $item->price }}" 
+        data-discount="{{ $item->discount }}" 
+        data-description="{{ $item->description }}" 
+        data-sku="{{ $item->sku }}" 
+        data-category="{{ $item->category }}" 
+        data-stock="{{ $item->stock }}" 
+        data-image="{{ $productImage }}"
+        data-gold-standard="{{ $item->gold_standard ?? '' }}">
+    View Details
+</button>
+
+                                </div>
                             </div>
                         </div>
                     </div>
+                @endforeach
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Custom Pagination -->
+<nav class="mt-4">
+    <ul class="pagination justify-content-end custom-pagination">
+        {{-- Previous Page Link --}}
+        @if ($items->onFirstPage())
+            <li class="page-item disabled">
+                <span class="page-link">&laquo;</span>
+            </li>
+        @else
+            <li class="page-item">
+                <a class="page-link" href="{{ $items->previousPageUrl() }}">&laquo;</a>
+            </li>
+        @endif
+
+        {{-- Page Numbers --}}
+        @foreach ($items->links()->elements[0] ?? [] as $page => $url)
+            @if ($page == $items->currentPage())
+                <li class="page-item active">
+                    <span class="page-link">{{ $page }}</span>
+                </li>
+            @else
+                <li class="page-item">
+                    <a class="page-link" href="{{ $url }}">{{ $page }}</a>
+                </li>
+            @endif
+        @endforeach
+
+        {{-- Next Page Link --}}
+        @if ($items->hasMorePages())
+            <li class="page-item">
+                <a class="page-link" href="{{ $items->nextPageUrl() }}">&raquo;</a>
+            </li>
+        @else
+            <li class="page-item disabled">
+                <span class="page-link">&raquo;</span>
+            </li>
+        @endif
+    </ul>
+</nav>
+  </div>
+
+<!-- Footer -->
+<footer class="footer-section" style="background-color: #030917ff; color: #ffffff;">
+    <div class="container">
+        <div class="row">
+            <!-- About Us -->
+            <div class="col-md-3 mb-4">
+                <h5 class="footer-heading">About Us</h5>
+                <p>
+                    Luxury Gems offers timeless jewelry that blends heritage design with modern elegance. Our collection features exquisite pieces crafted with precision and passion.
+                </p>
+               
+               <!-- Social Media Icons -->
+<div class="social-icons mt-2 d-flex gap-2">
+    <a href="https://www.facebook.com" target="_blank" class="bg-dark text-white rounded-circle d-flex align-items-center justify-content-center" style="width:40px; height:40px;">
+        <i class="bi bi-facebook"></i>
+    </a>
+    <a href="https://www.instagram.com" target="_blank" class="bg-dark text-white rounded-circle d-flex align-items-center justify-content-center" style="width:40px; height:40px;">
+        <i class="bi bi-instagram"></i>
+    </a>
+    <a href="https://www.twitter.com" target="_blank" class="bg-dark text-white rounded-circle d-flex align-items-center justify-content-center" style="width:40px; height:40px;">
+        <i class="bi bi-twitter"></i>
+    </a>
+    <a href="https://www.youtube.com" target="_blank" class="bg-dark text-white rounded-circle d-flex align-items-center justify-content-center" style="width:40px; height:40px;">
+        <i class="bi bi-youtube"></i>
+    </a>
+</div>
+
+            </div>
+
+            <!-- Jewellery -->
+            <div class="col-md-3 mb-4">
+                <h5 class="footer-heading">Jewellery</h5>
+                <div class="footer-links">
+                    <a href="#" class="text-white" data-category="ring">Rings</a>
+                    <a href="#" class="text-white" data-category="necklace">Necklaces</a>
+                    <a href="#" class="text-white" data-category="earring">Earrings</a>
+                    <a href="#" class="text-white" data-category="bracelet">Bracelets</a>
+                    <a href="#" class="text-white" data-category="chain">Chains</a>
                 </div>
-            @endforeach
+            </div>
+
+           <!-- Services -->
+<div class="col-md-3 mb-4">
+    <h5 class="footer-heading">
+        <i class="bi bi-star-fill me-2 text-warning"></i>Our Services
+    </h5>
+    <div class="footer-links">
+        <a href="#" class="text-white service-link" data-service="custom-designs">
+            <i class="bi bi-palette me-2"></i>Custom Designs
+            <small class="ms-auto text-warning">New</small>
+        </a>
+        <a href="#" class="text-white service-link" data-service="repair">
+            <i class="bi bi-tools me-2"></i>Jewelry Repair
+            <small class="ms-auto text-warning">Fast</small>
+        </a>
+        <a href="#" class="text-white service-link" data-service="export">
+            <i class="bi bi-globe me-2"></i>Export Support
+            <small class="ms-auto text-warning">Global</small>
+        </a>
+        <a href="#" class="text-white service-link" data-service="engraving">
+            <i class="bi bi-pencil me-2"></i>Engraving
+            <small class="ms-auto text-warning">Precise</small>
+        </a>
+    </div>
+    
+    <!-- Service Badge -->
+    <div class="mt-3 p-3 bg-dark rounded border border-warning">
+        <div class="d-flex align-items-center">
+            <i class="bi bi-award text-warning me-2 fs-4"></i>
+            <div>
+                <small class="text-warning fw-bold">Premium Services</small>
+                <br>
+                <small class="text-muted">Expert craftsmanship guaranteed</small>
+            </div>
+        </div>
+    </div>
+</div>
+            <!-- Contact Information -->
+            <div class="col-md-3 mb-4">
+                <h5 class="footer-heading">Contact Information</h5>
+                <div class="footer-links">
+    <!-- Google Maps link to Kandy -->
+    <a href="https://www.google.com/maps/place/Kandy,+Sri+Lanka" target="_blank" class="text-white">
+        <i class="bi bi-geo-alt me-2"></i> Kandy, Sri Lanka
+    </a>
+
+    <!-- Phone link -->
+    <a href="tel:+94771234567" class="text-white">
+        <i class="bi bi-telephone me-2"></i> +94 77 123 4567
+    </a>
+
+    <!-- Email link -->
+    <a href="mailto:info@luxurygems.lk" class="text-white">
+        <i class="bi bi-envelope me-2"></i> info@luxurygems.lk
+    </a>
+</div>
+            </div>
         </div>
 
-        <!-- Custom Pagination -->
-        <nav class="mt-4">
-            <ul class="pagination justify-content-center">
-                {{-- Previous Page Link --}}
-                @if ($items->onFirstPage())
-                    <li class="page-item disabled">
-                        <span class="page-link bg-dark text-warning border-dark">Previous</span>
-                    </li>
-                @else
-                    <li class="page-item">
-                        <a class="page-link bg-dark text-warning border-dark" href="{{ $items->previousPageUrl() }}">Previous</a>
-                    </li>
-                @endif
-
-                {{-- Page Numbers --}}
-                @foreach ($items->links()->elements[0] ?? [] as $page => $url)
-                    @if ($page == $items->currentPage())
-                        <li class="page-item active">
-                            <span class="page-link bg-warning text-dark border-warning">{{ $page }}</span>
-                        </li>
-                    @else
-                        <li class="page-item">
-                            <a class="page-link bg-dark text-warning border-dark" href="{{ $url }}">{{ $page }}</a>
-                        </li>
-                    @endif
-                @endforeach
-
-                {{-- Next Page Link --}}
-                @if ($items->hasMorePages())
-                    <li class="page-item">
-                        <a class="page-link bg-dark text-warning border-dark" href="{{ $items->nextPageUrl() }}">Next</a>
-                    </li>
-                @else
-                    <li class="page-item disabled">
-                        <span class="page-link bg-dark text-warning border-dark">Next</span>
-                    </li>
-                @endif
-            </ul>
-        </nav>
+         <!-- Footer Bottom -->
+        <div class="text-center pt-3 border-top border-secondary">
+            <p class="text-muted mb-0">&copy; 2025 Luxury Gems. All rights reserved.</p>
+        </div>
     </div>
+</footer>
+
+
 
     <!-- Cart Sidebar -->
     <div class="cart-overlay" id="cartOverlay"></div>
@@ -465,7 +834,7 @@
         <div class="mt-auto pt-3">
             <div class="d-flex justify-content-between mb-3">
                 <strong>Subtotal:</strong>
-                <strong id="cartSubtotal">LKR 0.00</strong>
+                <strong id="cartSubtotal">Rs 0.00</strong>
             </div>
             <button class="btn btn-warning w-100" id="checkoutButton" disabled>Proceed to Checkout</button>
         </div>
@@ -536,7 +905,7 @@
                         </div>
                         <div class="d-flex justify-content-between mt-3">
                             <strong>Total:</strong>
-                            <strong id="paymentTotal">LKR 0.00</strong>
+                            <strong id="paymentTotal">Rs 0.00</strong>
                         </div>
                     </div>
                     
@@ -551,7 +920,6 @@
                             </label>
                         </div>
                     </div>
-                    
                     
                     <div class="payment-option" data-method="local">
                         <div class="form-check">
@@ -582,11 +950,6 @@
                                 </div>
                             </button>
                         </form>
-                    </div>
-                    
-                    <!-- PayPal Payment Form -->
-                    <div id="paypalForm" class="payment-form mt-3">
-                        <div id="paypal-button-container"></div>
                     </div>
                     
                     <!-- Local Payment Options -->
@@ -722,7 +1085,21 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script>
+   <script>
+    const hero = document.getElementById('heroSection');
+const dots = document.querySelectorAll('.dot');
+
+dots.forEach(dot => {
+    dot.addEventListener('click', () => {
+        // Change hero background to the clicked image
+        hero.style.backgroundImage = `linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('${dot.dataset.img}')`;
+
+        // Update active dot
+        dots.forEach(d => d.classList.remove('active'));
+        dot.classList.add('active');
+    });
+});
+
         // Initialize Stripe with your publishable key
         // Replace with your actual Stripe publishable key
         const stripe = Stripe('pk_test_your_publishable_key_here');
@@ -755,6 +1132,13 @@
         const searchInput = document.getElementById('searchInput');
         const searchButton = document.getElementById('searchButton');
 
+        // Filter Elements
+        const categoryFilter = document.getElementById('categoryFilter');
+        const goldStandardFilter = document.getElementById('goldStandardFilter');
+        const priceRange = document.getElementById('priceRange');
+        const priceRangeValue = document.getElementById('priceRangeValue');
+        const applyFiltersBtn = document.getElementById('applyFilters');
+
         // Product Modal Elements
         const productDetailTitle = document.getElementById('productDetailTitle');
         const productDetailImage = document.getElementById('productDetailImage');
@@ -781,10 +1165,22 @@
         const cardSubmitText = document.getElementById('cardSubmitText');
         const cardSpinner = document.getElementById('cardSpinner');
 
+        // Filter State Management
+        let currentFilters = {
+            category: 'all',
+            goldStandard: 'all',
+            maxPrice: 200000,
+            searchTerm: ''
+        };
+
         // Initialize
         document.addEventListener('DOMContentLoaded', () => {
             updateCartUI();
             checkCustomerLogin();
+
+            // Initialize filter values
+            priceRangeValue.textContent = `Rs ${parseInt(priceRange.value).toLocaleString()}`;
+            currentFilters.maxPrice = parseFloat(priceRange.value);
 
             // Event Listeners
             cartButton.addEventListener('click', openCart);
@@ -792,30 +1188,90 @@
             cartOverlay.addEventListener('click', closeCartSidebar);
             checkoutButton.addEventListener('click', proceedToCheckout);
 
-            document.getElementById('applyFilters').addEventListener('click', applyFilters);
-            document.getElementById('priceRange').addEventListener('input', function() {
-                document.getElementById('priceRangeValue').textContent = `LKR ${this.value}`;
+            // Filter event listeners
+            categoryFilter.addEventListener('change', function() {
+                currentFilters.category = this.value;
+                applyAllFilters();
             });
 
+            goldStandardFilter.addEventListener('change', function() {
+                currentFilters.goldStandard = this.value;
+                applyAllFilters();
+            });
+
+            priceRange.addEventListener('input', function() {
+                currentFilters.maxPrice = parseFloat(this.value);
+                priceRangeValue.textContent = `Rs ${parseInt(this.value).toLocaleString()}`;
+                applyAllFilters();
+            });
+
+            applyFiltersBtn.addEventListener('click', applyAllFilters);
+
             // Navbar category links
-            document.querySelectorAll('.navbar-nav .nav-link').forEach(link => {
-                if (link.id !== 'viewOrders' && link.id !== 'logoutLink') {
-                    link.addEventListener('click', function(e) {
-                        e.preventDefault();
-                        
-                        // Remove active class from all links
-                        document.querySelectorAll('.navbar-nav .nav-link').forEach(l => {
-                            l.classList.remove('active');
-                        });
-                        
-                        // Add active class to clicked link
-                        this.classList.add('active');
-                        
-                        // Filter products by category
-                        const category = this.getAttribute('data-category');
-                        filterProductsByCategory(category);
+            document.querySelectorAll('.navbar-nav .nav-link[data-category], .dropdown-item[data-category]').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    // Remove active class from all navbar links
+                    document.querySelectorAll('.navbar-nav .nav-link').forEach(l => {
+                        l.classList.remove('active');
                     });
-                }
+                    
+                    // Add active class to clicked link or parent
+                    if (this.classList.contains('dropdown-item')) {
+                        const parentNavItem = this.closest('.nav-item');
+                        if (parentNavItem) {
+                            parentNavItem.querySelector('.nav-link').classList.add('active');
+                        }
+                    } else {
+                        this.classList.add('active');
+                    }
+                    
+                    // Update category filter
+                    const category = this.getAttribute('data-category');
+                    currentFilters.category = category === 'all' ? 'all' : category.toLowerCase();
+                    updateFilterDropdowns();
+                    applyAllFilters();
+                });
+            });
+
+            // Footer jewelry links
+            document.querySelectorAll('.footer-links a[data-category]').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const category = this.getAttribute('data-category');
+                    currentFilters.category = category.toLowerCase();
+                    updateFilterDropdowns();
+                    applyAllFilters();
+                    
+                    // Scroll to products section
+                    document.querySelector('.products-section').scrollIntoView({ 
+                        behavior: 'smooth' 
+                    });
+                });
+            });
+
+            // Product card click events
+            document.querySelectorAll('.product-card').forEach(card => {
+                card.addEventListener('click', function(e) {
+                    // Don't trigger if the click was on the view details button
+                    if (!e.target.closest('.view-details')) {
+                        const productData = {
+                            id: this.dataset.id,
+                            item_name: this.dataset.name,
+                            price: parseFloat(this.dataset.price),
+                            originalPrice: parseFloat(this.dataset.originalPrice),
+                            discount: parseFloat(this.dataset.discount),
+                            description: this.dataset.description,
+                            sku: this.dataset.sku,
+                            category: this.dataset.category,
+                            stock: parseInt(this.dataset.stock),
+                            image: this.dataset.image,
+                            goldStandard: this.dataset.goldStandard || ''
+                        };
+                        showProductDetails(productData);
+                    }
+                });
             });
 
             // Search functionality
@@ -828,7 +1284,8 @@
 
             // Product detail modal events
             document.querySelectorAll('.view-details').forEach(button => {
-                button.addEventListener('click', function() {
+                button.addEventListener('click', function(e) {
+                    e.stopPropagation(); // Prevent triggering the card click event
                     const productData = {
                         id: this.dataset.id,
                         item_name: this.dataset.name,
@@ -839,7 +1296,8 @@
                         sku: this.dataset.sku,
                         category: this.dataset.category,
                         stock: parseInt(this.dataset.stock),
-                        image: this.dataset.image
+                        image: this.dataset.image,
+                        goldStandard: this.dataset.goldStandard || ''
                     };
                     showProductDetails(productData);
                 });
@@ -873,11 +1331,8 @@
             // Initialize Stripe card element
             initializeStripe();
             
-            // Initialize PayPal
-            initializePayPal();
-            
             // Customer authentication
-            document.getElementById('viewOrders').addEventListener('click', handleViewOrders);
+            document.getElementById('userButton').addEventListener('click', handleUserButton);
             document.getElementById('showRegister').addEventListener('click', showRegisterForm);
             document.getElementById('showLogin').addEventListener('click', showLoginForm);
             document.getElementById('loginForm').addEventListener('submit', handleLogin);
@@ -886,7 +1341,69 @@
                 e.preventDefault();
                 logoutCustomer();
             });
+
+            // Apply initial filters
+            applyAllFilters();
         });
+
+        // Update filter dropdowns to match current state
+        function updateFilterDropdowns() {
+            categoryFilter.value = currentFilters.category;
+            goldStandardFilter.value = currentFilters.goldStandard;
+            priceRange.value = currentFilters.maxPrice;
+            priceRangeValue.textContent = `Rs ${parseInt(currentFilters.maxPrice).toLocaleString()}`;
+            searchInput.value = currentFilters.searchTerm;
+        }
+
+        // Apply all filters
+        function applyAllFilters() {
+            const productItems = document.querySelectorAll('.product-item');
+            let visibleCount = 0;
+            
+            productItems.forEach(item => {
+                const price = parseFloat(item.getAttribute('data-price'));
+                const category = item.getAttribute('data-category');
+                const name = item.getAttribute('data-name');
+                
+                // Get gold standard from product card data
+                const productCard = item.querySelector('.product-card');
+                const goldStandard = productCard ? productCard.dataset.goldStandard || '' : '';
+                
+                // Check if product matches all current filters
+                const matchesCategory = currentFilters.category === 'all' || 
+                                      category === currentFilters.category.toLowerCase();
+                const matchesGoldStandard = currentFilters.goldStandard === 'all' || 
+                                          (goldStandard && goldStandard.toLowerCase().includes(currentFilters.goldStandard.toLowerCase()));
+                const matchesPrice = price <= currentFilters.maxPrice;
+                const matchesSearch = currentFilters.searchTerm === '' || 
+                                    name.includes(currentFilters.searchTerm.toLowerCase()) ||
+                                    category.includes(currentFilters.searchTerm.toLowerCase());
+                
+                if (matchesCategory && matchesGoldStandard && matchesPrice && matchesSearch) {
+                    item.style.display = 'block';
+                    visibleCount++;
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+            
+            showNoProductsMessage(visibleCount === 0);
+        }
+
+        // Search products
+        function performSearch() {
+            currentFilters.searchTerm = searchInput.value.toLowerCase().trim();
+            applyAllFilters();
+        }
+
+        // Handle user button click
+        function handleUserButton() {
+            if (currentCustomer) {
+                showOrdersModal();
+            } else {
+                loginModal.show();
+            }
+        }
 
         // Check if customer is logged in
         function checkCustomerLogin() {
@@ -900,9 +1417,6 @@
         // Update navigation for logged-in user
         function updateNavForLoggedInUser() {
             if (currentCustomer) {
-                const viewOrdersLink = document.getElementById('viewOrders');
-                viewOrdersLink.innerHTML = `<i class="bi bi-person-circle me-1"></i> ${currentCustomer.firstName}'s Orders`;
-                
                 // Show customer welcome and logout
                 document.getElementById('customerWelcome').style.display = 'block';
                 document.getElementById('customerName').textContent = currentCustomer.firstName;
@@ -911,19 +1425,6 @@
                 // Hide customer elements
                 document.getElementById('customerWelcome').style.display = 'none';
                 document.getElementById('logoutItem').style.display = 'none';
-            }
-        }
-
-        // Handle "My Orders" click
-        function handleViewOrders(e) {
-            e.preventDefault();
-            
-            if (currentCustomer) {
-                // Customer is logged in, show orders
-                showOrdersModal();
-            } else {
-                // Customer not logged in, show login modal
-                loginModal.show();
             }
         }
 
@@ -1069,14 +1570,14 @@
                                 <strong>Status:</strong> <span class="badge bg-warning">Processing</span>
                             </div>
                             <div class="text-end">
-                                <strong>Total: LKR ${order.total.toFixed(2)}</strong>
+                                <strong>Total: Rs ${order.total.toFixed(2)}</strong>
                             </div>
                         </div>
                         <div class="mt-2">
                             <strong>Items:</strong>
                             <ul class="mt-1">
                                 ${order.items.map(item => `
-                                    <li>${item.item_name} x${item.quantity} - LKR ${(item.price * item.quantity).toFixed(2)}</li>
+                                    <li>${item.item_name} x${item.quantity} - Rs ${(item.price * item.quantity).toFixed(2)}</li>
                                 `).join('')}
                             </ul>
                         </div>
@@ -1091,64 +1592,8 @@
         function logoutCustomer() {
             currentCustomer = null;
             localStorage.removeItem('currentCustomer');
-            const viewOrdersLink = document.getElementById('viewOrders');
-            viewOrdersLink.innerHTML = 'My Orders';
             updateNavForLoggedInUser();
             showAlert('You have been logged out', 'info');
-        }
-
-        // Filter products by category
-        function filterProductsByCategory(category) {
-            const productItems = document.querySelectorAll('.product-item');
-            const categoryFilter = document.getElementById('categoryFilter');
-            
-            // Update category filter dropdown
-            categoryFilter.value = category;
-            
-            productItems.forEach(item => {
-                const itemCategory = item.getAttribute('data-category');
-                
-                if (category === 'all' || itemCategory === category.toLowerCase()) {
-                    item.style.display = 'block';
-                } else {
-                    item.style.display = 'none';
-                }
-            });
-            
-            // Show message if no products found
-            const visibleProducts = Array.from(productItems).filter(item => item.style.display !== 'none');
-            showNoProductsMessage(visibleProducts.length === 0);
-        }
-
-        // Search products
-        function performSearch() {
-            const searchTerm = searchInput.value.toLowerCase().trim();
-            const productItems = document.querySelectorAll('.product-item');
-            
-            if (searchTerm === '') {
-                // If search is empty, show all products
-                productItems.forEach(item => {
-                    item.style.display = 'block';
-                });
-                showNoProductsMessage(false);
-                return;
-            }
-            
-            let foundProducts = 0;
-            
-            productItems.forEach(item => {
-                const productName = item.getAttribute('data-name');
-                const productCategory = item.getAttribute('data-category');
-                
-                if (productName.includes(searchTerm) || productCategory.includes(searchTerm)) {
-                    item.style.display = 'block';
-                    foundProducts++;
-                } else {
-                    item.style.display = 'none';
-                }
-            });
-            
-            showNoProductsMessage(foundProducts === 0);
         }
 
         // Show/hide no products message
@@ -1159,9 +1604,16 @@
                 if (!messageElement) {
                     messageElement = document.createElement('div');
                     messageElement.id = 'noProductsMessage';
-                    messageElement.className = 'alert alert-warning mt-3';
-                    messageElement.textContent = 'No products found matching your criteria.';
-                    productsGrid.appendChild(messageElement);
+                    messageElement.className = 'alert alert-warning text-center mt-3';
+                    messageElement.innerHTML = `
+                        <i class="bi bi-search display-4 d-block mb-2"></i>
+                        <h5>No products found</h5>
+                        <p class="mb-0">Try adjusting your filters to see more results.</p>
+                    `;
+                    
+                    // Insert after the products grid
+                    const productsGrid = document.getElementById('productsGrid');
+                    productsGrid.parentNode.insertBefore(messageElement, productsGrid.nextSibling);
                 }
             } else {
                 if (messageElement) {
@@ -1192,28 +1644,6 @@
             cardElement.mount('#cardElement');
         }
 
-        function initializePayPal() {
-            const paypalContainer = document.getElementById('paypal-button-container');
-            paypalContainer.innerHTML = `
-                <button class="btn btn-warning w-100" id="mockPaypalButton">Pay with PayPal (Mock)</button>
-            `;
-            
-            document.getElementById('mockPaypalButton').addEventListener('click', () => {
-                // Simulate PayPal order creation
-                const totalAmount = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-                
-                // Simulate PayPal approval
-                setTimeout(() => {
-                    const mockDetails = {
-                        id: 'paypal_mock_' + Math.random().toString(36).substr(2, 9),
-                        status: 'COMPLETED'
-                    };
-                    showAlert('Payment successful! Thank you for your purchase.', 'success');
-                    completeOrder('paypal', mockDetails.id);
-                }, 1000); // Simulate network delay
-            });
-        }
-
         // Show Payment Form Based on Selection
         function showPaymentForm(method) {
             currentPaymentMethod = method;
@@ -1231,10 +1661,10 @@
             productDetailTitle.textContent = product.item_name;
             productDetailImage.src = product.image;
             productDetailName.textContent = product.item_name;
-            productDetailPrice.textContent = `LKR ${product.price.toFixed(2)}`;
-            productDetailOriginalPrice.textContent = product.discount > 0 ? `LKR ${product.originalPrice.toFixed(2)}` : '';
+            productDetailPrice.textContent = `Rs ${product.price.toFixed(2)}`;
+            productDetailOriginalPrice.textContent = product.discount > 0 ? `Rs ${product.originalPrice.toFixed(2)}` : '';
             productDetailDiscount.textContent = product.discount > 0 ? `${product.discount}% OFF` : '';
-            productDetailDescription.textContent = product.description || 'No description available';
+            productDetailDescription.textContent = product.description || 'Sri Lankan Traditional Gold Jewelry';
             productDetailSKU.textContent = product.sku;
             productDetailCategory.textContent = product.category;
             productDetailStock.textContent = `${product.stock} available`;
@@ -1314,7 +1744,7 @@
                             <div class="ms-3 flex-grow-1">
                                 <h6 class="mb-0">${item.item_name}</h6>
                                 <small class="text-muted">SKU: ${item.sku}</small>
-                                <div class="product-price">LKR ${item.price.toFixed(2)}</div>
+                                <div class="product-price">Rs ${item.price.toFixed(2)}</div>
                             </div>
                         </div>
                         <div class="d-flex justify-content-between align-items-center mt-2">
@@ -1323,7 +1753,7 @@
                                 <input type="number" class="quantity-input" value="${item.quantity}" min="1" max="${item.stock}" onchange="updateCartQuantity('${item.id}', this.value)">
                                 <button class="quantity-btn" onclick="changeCartQuantity('${item.id}', 1)">+</button>
                             </div>
-                            <div class="product-price">LKR ${itemTotal.toFixed(2)}</div>
+                            <div class="product-price">Rs ${itemTotal.toFixed(2)}</div>
                             <button class="btn btn-sm btn-outline-danger" onclick="removeFromCart('${item.id}')">
                                 <i class="bi bi-trash"></i>
                             </button>
@@ -1332,7 +1762,7 @@
                     cartItems.appendChild(cartItem);
                 });
 
-                cartSubtotal.textContent = `LKR ${subtotal.toFixed(2)}`;
+                cartSubtotal.textContent = `Rs ${subtotal.toFixed(2)}`;
                 checkoutButton.disabled = false;
             }
         }
@@ -1409,12 +1839,12 @@
                 itemElement.className = 'd-flex justify-content-between';
                 itemElement.innerHTML = `
                     <span>${item.item_name} x${item.quantity}</span>
-                    <span>LKR ${itemTotal.toFixed(2)}</span>
+                    <span>Rs ${itemTotal.toFixed(2)}</span>
                 `;
                 orderSummary.appendChild(itemElement);
             });
             
-            paymentTotal.textContent = `LKR ${total.toFixed(2)}`;
+            paymentTotal.textContent = `Rs ${total.toFixed(2)}`;
         }
 
         // Handle Stripe Payment
@@ -1520,51 +1950,6 @@
             }, 500);
         }
 
-        // Filters & Sorting
-        function applyFilters() {
-            const categoryFilter = document.getElementById('categoryFilter').value;
-            const maxPrice = parseFloat(document.getElementById('priceRange').value);
-            const sortBy = document.getElementById('sortFilter').value;
-
-            const productItems = document.querySelectorAll('.product-item');
-
-            productItems.forEach(item => {
-                const price = parseFloat(item.getAttribute('data-price'));
-                const category = item.getAttribute('data-category');
-                const matchesCategory = categoryFilter === 'all' || category === categoryFilter.toLowerCase();
-                const matchesPrice = price <= maxPrice;
-                item.style.display = matchesCategory && matchesPrice ? 'block' : 'none';
-            });
-
-            applySorting(sortBy);
-
-            const visibleProducts = Array.from(productItems).filter(item => item.style.display !== 'none');
-            showNoProductsMessage(visibleProducts.length === 0);
-        }
-
-        // Sorting
-        function applySorting(sortBy) {
-            const productItems = Array.from(document.querySelectorAll('.product-item'));
-            const visibleProducts = productItems.filter(item => item.style.display !== 'none');
-
-            visibleProducts.sort((a, b) => {
-                const priceA = parseFloat(a.getAttribute('data-price'));
-                const priceB = parseFloat(b.getAttribute('data-price'));
-                const nameA = a.getAttribute('data-name').toLowerCase();
-                const nameB = b.getAttribute('data-name').toLowerCase();
-                
-                if (sortBy === 'price_low') return priceA - priceB;
-                if (sortBy === 'price_high') return priceB - priceA;
-                if (sortBy === 'name') return nameA.localeCompare(nameB);
-                return 0;
-            });
-
-            // Reorder products in the grid
-            const productsGrid = document.getElementById('productsGrid');
-            productsGrid.innerHTML = '';
-            visibleProducts.forEach(product => productsGrid.appendChild(product));
-        }
-
         // Alerts
         function showAlert(message, type = 'info') {
             // Remove existing alerts
@@ -1588,6 +1973,216 @@
                 }
             }, 4000);
         }
+        // Service Modal Functionality
+function initializeServices() {
+    const serviceLinks = document.querySelectorAll('.service-link');
+    
+    serviceLinks.forEach(link => {
+        link.addEventListener('click', function(e) {
+            e.preventDefault();
+            const serviceType = this.getAttribute('data-service');
+            showServiceModal(serviceType);
+        });
+    });
+}
+
+function showServiceModal(serviceType) {
+    const serviceData = {
+        'custom-designs': {
+            title: 'Custom Jewelry Designs',
+            icon: 'bi-palette',
+            description: 'Bring your unique vision to life with our bespoke jewelry design service. Our expert craftsmen will work with you to create one-of-a-kind pieces that reflect your personal style.',
+            features: [
+                'Free initial consultation',
+                '3D design visualization',
+                'Expert craftsmanship',
+                'Multiple revision rounds',
+                'Premium materials selection'
+            ],
+            process: [
+                'Consultation & Concept',
+                'Design & Visualization',
+                'Material Selection',
+                'Crafting & Production',
+                'Final Fitting & Delivery'
+            ]
+        },
+        'repair': {
+            title: 'Jewelry Repair & Restoration',
+            icon: 'bi-tools',
+            description: 'Restore your precious jewelry to its original beauty. Our skilled artisans specialize in repairing and restoring all types of jewelry with precision and care.',
+            features: [
+                'Ring resizing',
+                'Stone replacement',
+                'Chain repair',
+                'Clasp replacement',
+                'Antique restoration',
+                'Deep cleaning & polishing'
+            ],
+            timeline: 'Most repairs completed within 3-7 business days'
+        },
+        'export': {
+            title: 'International Export Support',
+            icon: 'bi-globe',
+            description: 'We make international jewelry purchases seamless with our comprehensive export services, handling all documentation and logistics for worldwide delivery.',
+            features: [
+                'Worldwide shipping',
+                'Customs documentation',
+                'Insurance coverage',
+                'Real-time tracking',
+                'Tax & duty assistance',
+                'Secure packaging'
+            ],
+            countries: 'Serving 50+ countries worldwide'
+        },
+        'engraving': {
+            title: 'Professional Engraving Services',
+            icon: 'bi-pencil',
+            description: 'Add a personal touch to your jewelry with our precision engraving services. From simple initials to intricate designs, we bring your messages to life.',
+            features: [
+                'Laser & hand engraving',
+                'Font style selection',
+                'Multiple languages',
+                'Design customization',
+                'Discreet placement',
+                'Quick turnaround'
+            ],
+            options: 'Names, dates, messages, and custom designs available'
+        }
+    };
+
+    const service = serviceData[serviceType];
+    if (!service) return;
+
+    const modalHtml = `
+        <div class="modal fade" id="serviceModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content service-modal-content text-light">
+                    <div class="modal-header service-modal-header">
+                        <div class="d-flex align-items-center">
+                            <i class="bi ${service.icon} service-icon me-3"></i>
+                            <div>
+                                <h4 class="modal-title mb-0">${service.title}</h4>
+                                <p class="text-muted mb-0 mt-1">Luxury Gems Exclusive Service</p>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body p-4">
+                        <div class="row">
+                            <div class="col-md-8">
+                                <p class="lead mb-4">${service.description}</p>
+                                
+                                <h6 class="text-warning mb-3">Key Features:</h6>
+                                <div class="mb-4">
+                                    ${service.features.map(feature => `
+                                        <div class="service-feature">
+                                            <i class="bi bi-check-circle"></i>
+                                            <span>${feature}</span>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                                
+                                ${service.process ? `
+                                    <h6 class="text-warning mb-3">Our Process:</h6>
+                                    <div class="mb-4">
+                                        ${service.process.map((step, index) => `
+                                            <div class="service-feature">
+                                                <span class="badge bg-warning text-dark me-2">${index + 1}</span>
+                                                <span>${step}</span>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                ` : ''}
+                                
+                                ${service.timeline ? `
+                                    <div class="alert alert-dark border-warning">
+                                        <i class="bi bi-clock me-2"></i>
+                                        <strong>Timeline:</strong> ${service.timeline}
+                                    </div>
+                                ` : ''}
+                                
+                                ${service.countries ? `
+                                    <div class="alert alert-dark border-warning">
+                                        <i class="bi bi-geo-alt me-2"></i>
+                                        <strong>Coverage:</strong> ${service.countries}
+                                    </div>
+                                ` : ''}
+                                
+                                ${service.options ? `
+                                    <div class="alert alert-dark border-warning">
+                                        <i class="bi bi-star me-2"></i>
+                                        <strong>Options:</strong> ${service.options}
+                                    </div>
+                                ` : ''}
+                            </div>
+                            
+                            <div class="col-md-4">
+                                <div class="bg-dark p-4 rounded border border-warning">
+                                    <h6 class="text-warning mb-3">Get Started</h6>
+                                    <p class="small text-muted mb-3">Contact us to discuss your requirements and get a personalized quote.</p>
+                                    
+                                    <div class="mb-3">
+                                        <a href="tel:+94771234567" class="btn btn-outline-warning w-100 mb-2">
+                                            <i class="bi bi-telephone me-2"></i>Call Now
+                                        </a>
+                                        <a href="https://wa.me/94771234567" class="btn btn-outline-warning w-100 mb-2">
+                                            <i class="bi bi-whatsapp me-2"></i>WhatsApp
+                                        </a>
+                                        <a href="mailto:services@luxurygems.lk" class="btn btn-outline-warning w-100">
+                                            <i class="bi bi-envelope me-2"></i>Email Us
+                                        </a>
+                                    </div>
+                                    
+                                    <div class="text-center">
+                                        <small class="text-muted">
+                                            <i class="bi bi-info-circle me-1"></i>
+                                            Free consultation available
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-top border-secondary">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        <button type="button" class="btn service-cta" onclick="scheduleConsultation('${serviceType}')">
+                            <i class="bi bi-calendar-check me-2"></i>Schedule Consultation
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+
+    // Remove existing modal if any
+    const existingModal = document.getElementById('serviceModal');
+    if (existingModal) {
+        existingModal.remove();
+    }
+
+    // Add new modal to body
+    document.body.insertAdjacentHTML('beforeend', modalHtml);
+
+    // Show the modal
+    const serviceModal = new bootstrap.Modal(document.getElementById('serviceModal'));
+    serviceModal.show();
+}
+
+function scheduleConsultation(serviceType) {
+    // Here you can integrate with your booking system
+    // For now, we'll show a success message
+    showAlert(`Consultation request received for ${serviceType.replace('-', ' ')}! We'll contact you within 24 hours.`, 'success');
+    
+    // Close the modal
+    const serviceModal = bootstrap.Modal.getInstance(document.getElementById('serviceModal'));
+    serviceModal.hide();
+}
+
+// Initialize services when DOM is loaded
+document.addEventListener('DOMContentLoaded', function() {
+    initializeServices();
+});
     </script>
 </body>
 </html>
