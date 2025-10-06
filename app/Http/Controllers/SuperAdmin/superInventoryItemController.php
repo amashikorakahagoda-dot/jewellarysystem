@@ -323,7 +323,7 @@ public function store(Request $request)
 public function shop()
 {
   
-    $items = InventoryItem::orderBy('created_at', 'desc')->paginate(7);
+    $items = InventoryItem::orderBy('created_at', 'desc')->paginate(9);
 
     return view('superadmin.inventory.shop', compact('items'));
 }
@@ -402,6 +402,24 @@ public function shopData()
     });
 
     return response()->json($items);
+}
+
+public function aboutus()
+{
+  
+
+    return view('superadmin.inventory.aboutus');
+}
+public function ourcollecttion()
+{
+
+    return view('superadmin.inventory.ourcollecttion');
+}
+
+public function contactus()
+{
+
+    return view('superadmin.inventory.contactus');
 }
 
 

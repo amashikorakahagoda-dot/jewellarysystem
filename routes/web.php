@@ -174,7 +174,7 @@ Route::middleware(['auth', 'role:super_admin'])->prefix('superadmin')->name('sup
     Route::post('/inventory/store', [superInventoryItemController::class, 'store'])->name('inventory.store');
     
 
-     Route::get('/inventory', [superInventoryItemController::class, 'index'])->name('inventory.index');
+    Route::get('/inventory', [superInventoryItemController::class, 'index'])->name('inventory.index');
     Route::post('/inventory', [superInventoryItemController::class, 'store'])->name('inventory.store');
     Route::get('/inventory/{id}/edit', [superInventoryItemController::class, 'edit'])->name('inventory.edit');
     Route::put('/inventory/{id}', [superInventoryItemController::class, 'update'])->name('inventory.update');
@@ -184,6 +184,9 @@ Route::middleware(['auth', 'role:super_admin'])->prefix('superadmin')->name('sup
     Route::get('inventory/shop', [SuperInventoryItemController::class, 'shop'])->name('inventory.shop');
     Route::get('inventory/shop-data', [SuperInventoryItemController::class, 'getShopData'])->name('inventory.shopData');
     Route::post('inventory/process-sale', [SuperInventoryItemController::class, 'processSale'])->name('inventory.processSale');
+    Route::get('inventory/aboutus', [SuperInventoryItemController::class, 'aboutus'])->name('inventory.aboutus');
+    Route::get('inventory/ourcollecttion', [SuperInventoryItemController::class, 'ourcollecttion'])->name('inventory.ourcollecttion');
+    Route::get('inventory/contactus', [SuperInventoryItemController::class, 'contactus'])->name('inventory.contactus');
 
 
         // ADD THESE NEW ROUTES:
