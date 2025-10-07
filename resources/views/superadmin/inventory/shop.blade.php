@@ -44,6 +44,12 @@ body {
     font-weight: bold;
 }
 
+/* Dropdown active items */
+.dropdown-item.active {
+    background-color: #f1c40f !important;
+    color: #000 !important;
+}
+
 /* Hero Section */
 .hero-section {
     background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('{{ asset("images/img3.jpg") }}');
@@ -462,10 +468,13 @@ body {
         </a>
      <!-- Dropdown -->
 <ul class="dropdown-menu" aria-labelledby="jewelryDropdown">
-    <li><a class="dropdown-item" href="#" data-category="bracelet">Bracelets</a></li>
-    <li><a class="dropdown-item" href="#" data-category="necklace">Necklaces</a></li>
-    <li><a class="dropdown-item" href="#" data-category="ring">Rings</a></li>
-    <li><a class="dropdown-item" href="#" data-category="earring">Earrings</a></li>
+    <select class="form-select bg-dark text-light border-dark" id="categoryFilter">
+    <option value="all">All Categories</option>
+    <option value="necklaces">Necklaces</option>
+    <option value="rings">Rings</option>
+    <option value="earrings">Earrings</option>
+    <option value="bracelets">Bracelets</option>
+</select>
 </ul>
 
 
@@ -553,11 +562,11 @@ body {
                     <div class="col-12">
                         <label for="categoryFilter" class="form-label">Filter by Category</label>
                         <select class="form-select bg-dark text-light border-dark" id="categoryFilter">
-                            <option value="all">All Categories</option>
-                            <option value="necklace">Necklace</option>
-                            <option value="ring">Ring</option>
-                            <option value="earring">Earring</option>
-                            <option value="bracelet">Bracelet</option>
+                            <option value="">All Categories</option>
+                            <option value="">Necklace</option>
+                            <option value="">Ring</option>
+                            <option value="">Earring</option>
+                            <option value="">Bracelet</option>
                         </select>
                     </div>
                     <div class="col-12">
@@ -606,13 +615,13 @@ body {
                         };
                         $productImage = $item->image ? asset('storage/' . $item->image) : $getCategoryImage($item->category);
                     @endphp
-                    <div class="col-md-6 col-lg-4 mb-4 product-item" data-category="{{ strtolower($item->category) }}" data-name="{{ strtolower($item->item_name) }}" data-price="{{ $discountedPrice }}">
+                    <div class="col-md-6 col-lg-4 mb-4 product-item" data-category="{{ $item->category }}" data-name="{{ strtolower($item->item_name) }}" data-price="{{ $discountedPrice }}">
                         <div class="product-card" data-id="{{ $item->id }}" 
-                            data-name="{{ $item->item_name }}"  
+                            data-name="{{ strtolower($item->item_name) }}"  
                             data-price="{{ $discountedPrice }}" 
                             data-original-price="{{ $item->price }}" 
                             data-discount="{{ $item->discount }}" 
-                            data-description="{{ $item->description }}" 
+                            data-description="{{ strtolower($item->description ?? '') }}" 
                             data-sku="{{ $item->sku }}" 
                             data-category="{{ $item->category }}" 
                             data-stock="{{ $item->stock }}" 
@@ -642,10 +651,10 @@ body {
                                 <div class="d-flex justify-content-between align-items-center">
                                     <span class="badge bg-secondary">{{ $item->category }}</span>
                                   <button class="btn btn-sm view-details"  style="color: #fff; background-color: #333; border-color: #333;" data-id="{{ $item->id }}" 
-        data-name="{{ $item->item_name }}"  data-price="{{ $discountedPrice }}" 
+        data-name="{{ strtolower($item->item_name) }}"  data-price="{{ $discountedPrice }}" 
         data-original-price="{{ $item->price }}" 
         data-discount="{{ $item->discount }}" 
-        data-description="{{ $item->description }}" 
+        data-description="{{ strtolower($item->description ?? '') }}" 
         data-sku="{{ $item->sku }}" 
         data-category="{{ $item->category }}" 
         data-stock="{{ $item->stock }}" 
@@ -738,12 +747,12 @@ body {
             <div class="col-md-3 mb-4">
                 <h5 class="footer-heading">Jewellery</h5>
                 <div class="footer-links">
-                    <a href="#" class="text-white" data-category="ring">Rings</a>
-                    <a href="#" class="text-white" data-category="necklace">Necklaces</a>
-                    <a href="#" class="text-white" data-category="earring">Earrings</a>
-                    <a href="#" class="text-white" data-category="bracelet">Bracelets</a>
-                    <a href="#" class="text-white" data-category="chain">Chains</a>
-                </div>
+    <a href="#" class="text-white" data-category="rings">Rings</a>
+    <a href="#" class="text-white" data-category="necklaces">Necklaces</a>
+    <a href="#" class="text-white" data-category="earrings">Earrings</a>
+    <a href="#" class="text-white" data-category="bracelets">Bracelets</a>
+    <a href="#" class="text-white" data-category="chains">Chains</a>
+</div>
             </div>
 
            <!-- Services -->
@@ -1173,10 +1182,15 @@ dots.forEach(dot => {
             searchTerm: ''
         };
 
+        // Search timeout for debouncing
+        let searchTimeout;
+
         // Initialize
         document.addEventListener('DOMContentLoaded', () => {
             updateCartUI();
             checkCustomerLogin();
+            initializeDropdownFiltering();
+            initializeServices();
 
             // Initialize filter values
             priceRangeValue.textContent = `Rs ${parseInt(priceRange.value).toLocaleString()}`;
@@ -1217,19 +1231,26 @@ dots.forEach(dot => {
                         l.classList.remove('active');
                     });
                     
+                    // Remove active class from all dropdown items
+                    document.querySelectorAll('.dropdown-item').forEach(item => {
+                        item.classList.remove('active');
+                    });
+                    
                     // Add active class to clicked link or parent
                     if (this.classList.contains('dropdown-item')) {
                         const parentNavItem = this.closest('.nav-item');
                         if (parentNavItem) {
                             parentNavItem.querySelector('.nav-link').classList.add('active');
                         }
+                        // Also add active class to the dropdown item itself
+                        this.classList.add('active');
                     } else {
                         this.classList.add('active');
                     }
                     
                     // Update category filter
                     const category = this.getAttribute('data-category');
-                    currentFilters.category = category === 'all' ? 'all' : category.toLowerCase();
+                    currentFilters.category = category === 'all' ? 'all' : category;
                     updateFilterDropdowns();
                     applyAllFilters();
                 });
@@ -1240,7 +1261,7 @@ dots.forEach(dot => {
                 link.addEventListener('click', function(e) {
                     e.preventDefault();
                     const category = this.getAttribute('data-category');
-                    currentFilters.category = category.toLowerCase();
+                    currentFilters.category = category;
                     updateFilterDropdowns();
                     applyAllFilters();
                     
@@ -1280,6 +1301,14 @@ dots.forEach(dot => {
                 if (e.key === 'Enter') {
                     performSearch();
                 }
+            });
+
+            // Real-time search with debouncing
+            searchInput.addEventListener('input', function() {
+                clearTimeout(searchTimeout);
+                searchTimeout = setTimeout(() => {
+                    performSearch();
+                }, 300); // 300ms delay
             });
 
             // Product detail modal events
@@ -1346,6 +1375,36 @@ dots.forEach(dot => {
             applyAllFilters();
         });
 
+        // Initialize dropdown filtering
+        function initializeDropdownFiltering() {
+            document.querySelectorAll('.dropdown-item[data-category]').forEach(item => {
+                item.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const category = this.getAttribute('data-category');
+                    
+                    // Update current filters
+                    currentFilters.category = category;
+                    
+                    // Update the category filter dropdown
+                    categoryFilter.value = category;
+                    
+                    // Apply filters
+                    applyAllFilters();
+                    
+                    // Close the dropdown
+                    const dropdown = bootstrap.Dropdown.getInstance(document.getElementById('jewelryDropdown'));
+                    if (dropdown) {
+                        dropdown.hide();
+                    }
+                    
+                    // Scroll to products section
+                    document.querySelector('.products-section').scrollIntoView({ 
+                        behavior: 'smooth' 
+                    });
+                });
+            });
+        }
+
         // Update filter dropdowns to match current state
         function updateFilterDropdowns() {
             categoryFilter.value = currentFilters.category;
@@ -1353,6 +1412,13 @@ dots.forEach(dot => {
             priceRange.value = currentFilters.maxPrice;
             priceRangeValue.textContent = `Rs ${parseInt(currentFilters.maxPrice).toLocaleString()}`;
             searchInput.value = currentFilters.searchTerm;
+        }
+
+        // Search products
+        function performSearch() {
+            currentFilters.searchTerm = searchInput.value.trim().toLowerCase();
+            console.log('Searching for:', currentFilters.searchTerm);
+            applyAllFilters();
         }
 
         // Apply all filters
@@ -1365,21 +1431,39 @@ dots.forEach(dot => {
                 const category = item.getAttribute('data-category');
                 const name = item.getAttribute('data-name');
                 
-                // Get gold standard from product card data
+                // Get product card for additional data
                 const productCard = item.querySelector('.product-card');
+                const productName = productCard ? productCard.dataset.name || name : name;
+                const productDescription = productCard ? productCard.dataset.description || '' : '';
                 const goldStandard = productCard ? productCard.dataset.goldStandard || '' : '';
                 
-                // Check if product matches all current filters
-                const matchesCategory = currentFilters.category === 'all' || 
-                                      category === currentFilters.category.toLowerCase();
-                const matchesGoldStandard = currentFilters.goldStandard === 'all' || 
-                                          (goldStandard && goldStandard.toLowerCase().includes(currentFilters.goldStandard.toLowerCase()));
-                const matchesPrice = price <= currentFilters.maxPrice;
-                const matchesSearch = currentFilters.searchTerm === '' || 
-                                    name.includes(currentFilters.searchTerm.toLowerCase()) ||
-                                    category.includes(currentFilters.searchTerm.toLowerCase());
+                // Normalize for comparison
+                const normalize = (str) => str ? str.toLowerCase().trim() : '';
                 
-                if (matchesCategory && matchesGoldStandard && matchesPrice && matchesSearch) {
+                // Check category filter
+                const matchesCategory = currentFilters.category === 'all' || 
+                                      normalize(category) === normalize(currentFilters.category);
+                
+                // Check gold standard filter
+                const matchesGoldStandard = currentFilters.goldStandard === 'all' || 
+                                          (goldStandard && normalize(goldStandard).includes(normalize(currentFilters.goldStandard)));
+                
+                // Check price filter
+                const matchesPrice = price <= currentFilters.maxPrice;
+                
+                // Check search filter - search in name, category, and description
+                let matchesSearch = true;
+                if (currentFilters.searchTerm !== '') {
+                    const searchTerm = currentFilters.searchTerm;
+                    matchesSearch = 
+                        normalize(productName).includes(searchTerm) ||
+                        normalize(category).includes(searchTerm) ||
+                        normalize(productDescription).includes(searchTerm);
+                }
+                
+                const shouldShow = matchesCategory && matchesGoldStandard && matchesPrice && matchesSearch;
+                
+                if (shouldShow) {
                     item.style.display = 'block';
                     visibleCount++;
                 } else {
@@ -1388,12 +1472,6 @@ dots.forEach(dot => {
             });
             
             showNoProductsMessage(visibleCount === 0);
-        }
-
-        // Search products
-        function performSearch() {
-            currentFilters.searchTerm = searchInput.value.toLowerCase().trim();
-            applyAllFilters();
         }
 
         // Handle user button click
@@ -1973,216 +2051,212 @@ dots.forEach(dot => {
                 }
             }, 4000);
         }
+
         // Service Modal Functionality
-function initializeServices() {
-    const serviceLinks = document.querySelectorAll('.service-link');
-    
-    serviceLinks.forEach(link => {
-        link.addEventListener('click', function(e) {
-            e.preventDefault();
-            const serviceType = this.getAttribute('data-service');
-            showServiceModal(serviceType);
-        });
-    });
-}
-
-function showServiceModal(serviceType) {
-    const serviceData = {
-        'custom-designs': {
-            title: 'Custom Jewelry Designs',
-            icon: 'bi-palette',
-            description: 'Bring your unique vision to life with our bespoke jewelry design service. Our expert craftsmen will work with you to create one-of-a-kind pieces that reflect your personal style.',
-            features: [
-                'Free initial consultation',
-                '3D design visualization',
-                'Expert craftsmanship',
-                'Multiple revision rounds',
-                'Premium materials selection'
-            ],
-            process: [
-                'Consultation & Concept',
-                'Design & Visualization',
-                'Material Selection',
-                'Crafting & Production',
-                'Final Fitting & Delivery'
-            ]
-        },
-        'repair': {
-            title: 'Jewelry Repair & Restoration',
-            icon: 'bi-tools',
-            description: 'Restore your precious jewelry to its original beauty. Our skilled artisans specialize in repairing and restoring all types of jewelry with precision and care.',
-            features: [
-                'Ring resizing',
-                'Stone replacement',
-                'Chain repair',
-                'Clasp replacement',
-                'Antique restoration',
-                'Deep cleaning & polishing'
-            ],
-            timeline: 'Most repairs completed within 3-7 business days'
-        },
-        'export': {
-            title: 'International Export Support',
-            icon: 'bi-globe',
-            description: 'We make international jewelry purchases seamless with our comprehensive export services, handling all documentation and logistics for worldwide delivery.',
-            features: [
-                'Worldwide shipping',
-                'Customs documentation',
-                'Insurance coverage',
-                'Real-time tracking',
-                'Tax & duty assistance',
-                'Secure packaging'
-            ],
-            countries: 'Serving 50+ countries worldwide'
-        },
-        'engraving': {
-            title: 'Professional Engraving Services',
-            icon: 'bi-pencil',
-            description: 'Add a personal touch to your jewelry with our precision engraving services. From simple initials to intricate designs, we bring your messages to life.',
-            features: [
-                'Laser & hand engraving',
-                'Font style selection',
-                'Multiple languages',
-                'Design customization',
-                'Discreet placement',
-                'Quick turnaround'
-            ],
-            options: 'Names, dates, messages, and custom designs available'
+        function initializeServices() {
+            const serviceLinks = document.querySelectorAll('.service-link');
+            
+            serviceLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const serviceType = this.getAttribute('data-service');
+                    showServiceModal(serviceType);
+                });
+            });
         }
-    };
 
-    const service = serviceData[serviceType];
-    if (!service) return;
+        function showServiceModal(serviceType) {
+            const serviceData = {
+                'custom-designs': {
+                    title: 'Custom Jewelry Designs',
+                    icon: 'bi-palette',
+                    description: 'Bring your unique vision to life with our bespoke jewelry design service. Our expert craftsmen will work with you to create one-of-a-kind pieces that reflect your personal style.',
+                    features: [
+                        'Free initial consultation',
+                        '3D design visualization',
+                        'Expert craftsmanship',
+                        'Multiple revision rounds',
+                        'Premium materials selection'
+                    ],
+                    process: [
+                        'Consultation & Concept',
+                        'Design & Visualization',
+                        'Material Selection',
+                        'Crafting & Production',
+                        'Final Fitting & Delivery'
+                    ]
+                },
+                'repair': {
+                    title: 'Jewelry Repair & Restoration',
+                    icon: 'bi-tools',
+                    description: 'Restore your precious jewelry to its original beauty. Our skilled artisans specialize in repairing and restoring all types of jewelry with precision and care.',
+                    features: [
+                        'Ring resizing',
+                        'Stone replacement',
+                        'Chain repair',
+                        'Clasp replacement',
+                        'Antique restoration',
+                        'Deep cleaning & polishing'
+                    ],
+                    timeline: 'Most repairs completed within 3-7 business days'
+                },
+                'export': {
+                    title: 'International Export Support',
+                    icon: 'bi-globe',
+                    description: 'We make international jewelry purchases seamless with our comprehensive export services, handling all documentation and logistics for worldwide delivery.',
+                    features: [
+                        'Worldwide shipping',
+                        'Customs documentation',
+                        'Insurance coverage',
+                        'Real-time tracking',
+                        'Tax & duty assistance',
+                        'Secure packaging'
+                    ],
+                    countries: 'Serving 50+ countries worldwide'
+                },
+                'engraving': {
+                    title: 'Professional Engraving Services',
+                    icon: 'bi-pencil',
+                    description: 'Add a personal touch to your jewelry with our precision engraving services. From simple initials to intricate designs, we bring your messages to life.',
+                    features: [
+                        'Laser & hand engraving',
+                        'Font style selection',
+                        'Multiple languages',
+                        'Design customization',
+                        'Discreet placement',
+                        'Quick turnaround'
+                    ],
+                    options: 'Names, dates, messages, and custom designs available'
+                }
+            };
 
-    const modalHtml = `
-        <div class="modal fade" id="serviceModal" tabindex="-1" aria-hidden="true">
-            <div class="modal-dialog modal-lg">
-                <div class="modal-content service-modal-content text-light">
-                    <div class="modal-header service-modal-header">
-                        <div class="d-flex align-items-center">
-                            <i class="bi ${service.icon} service-icon me-3"></i>
-                            <div>
-                                <h4 class="modal-title mb-0">${service.title}</h4>
-                                <p class="text-muted mb-0 mt-1">Luxury Gems Exclusive Service</p>
+            const service = serviceData[serviceType];
+            if (!service) return;
+
+            const modalHtml = `
+                <div class="modal fade" id="serviceModal" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-lg">
+                        <div class="modal-content service-modal-content text-light">
+                            <div class="modal-header service-modal-header">
+                                <div class="d-flex align-items-center">
+                                    <i class="bi ${service.icon} service-icon me-3"></i>
+                                    <div>
+                                        <h4 class="modal-title mb-0">${service.title}</h4>
+                                        <p class="text-muted mb-0 mt-1">Luxury Gems Exclusive Service</p>
+                                    </div>
+                                </div>
+                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                             </div>
-                        </div>
-                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-                    </div>
-                    <div class="modal-body p-4">
-                        <div class="row">
-                            <div class="col-md-8">
-                                <p class="lead mb-4">${service.description}</p>
-                                
-                                <h6 class="text-warning mb-3">Key Features:</h6>
-                                <div class="mb-4">
-                                    ${service.features.map(feature => `
-                                        <div class="service-feature">
-                                            <i class="bi bi-check-circle"></i>
-                                            <span>${feature}</span>
+                            <div class="modal-body p-4">
+                                <div class="row">
+                                    <div class="col-md-8">
+                                        <p class="lead mb-4">${service.description}</p>
+                                        
+                                        <h6 class="text-warning mb-3">Key Features:</h6>
+                                        <div class="mb-4">
+                                            ${service.features.map(feature => `
+                                                <div class="service-feature">
+                                                    <i class="bi bi-check-circle"></i>
+                                                    <span>${feature}</span>
+                                                </div>
+                                            `).join('')}
                                         </div>
-                                    `).join('')}
-                                </div>
-                                
-                                ${service.process ? `
-                                    <h6 class="text-warning mb-3">Our Process:</h6>
-                                    <div class="mb-4">
-                                        ${service.process.map((step, index) => `
-                                            <div class="service-feature">
-                                                <span class="badge bg-warning text-dark me-2">${index + 1}</span>
-                                                <span>${step}</span>
+                                        
+                                        ${service.process ? `
+                                            <h6 class="text-warning mb-3">Our Process:</h6>
+                                            <div class="mb-4">
+                                                ${service.process.map((step, index) => `
+                                                    <div class="service-feature">
+                                                        <span class="badge bg-warning text-dark me-2">${index + 1}</span>
+                                                        <span>${step}</span>
+                                                    </div>
+                                                `).join('')}
                                             </div>
-                                        `).join('')}
-                                    </div>
-                                ` : ''}
-                                
-                                ${service.timeline ? `
-                                    <div class="alert alert-dark border-warning">
-                                        <i class="bi bi-clock me-2"></i>
-                                        <strong>Timeline:</strong> ${service.timeline}
-                                    </div>
-                                ` : ''}
-                                
-                                ${service.countries ? `
-                                    <div class="alert alert-dark border-warning">
-                                        <i class="bi bi-geo-alt me-2"></i>
-                                        <strong>Coverage:</strong> ${service.countries}
-                                    </div>
-                                ` : ''}
-                                
-                                ${service.options ? `
-                                    <div class="alert alert-dark border-warning">
-                                        <i class="bi bi-star me-2"></i>
-                                        <strong>Options:</strong> ${service.options}
-                                    </div>
-                                ` : ''}
-                            </div>
-                            
-                            <div class="col-md-4">
-                                <div class="bg-dark p-4 rounded border border-warning">
-                                    <h6 class="text-warning mb-3">Get Started</h6>
-                                    <p class="small text-muted mb-3">Contact us to discuss your requirements and get a personalized quote.</p>
-                                    
-                                    <div class="mb-3">
-                                        <a href="tel:+94771234567" class="btn btn-outline-warning w-100 mb-2">
-                                            <i class="bi bi-telephone me-2"></i>Call Now
-                                        </a>
-                                        <a href="https://wa.me/94771234567" class="btn btn-outline-warning w-100 mb-2">
-                                            <i class="bi bi-whatsapp me-2"></i>WhatsApp
-                                        </a>
-                                        <a href="mailto:services@luxurygems.lk" class="btn btn-outline-warning w-100">
-                                            <i class="bi bi-envelope me-2"></i>Email Us
-                                        </a>
+                                        ` : ''}
+                                        
+                                        ${service.timeline ? `
+                                            <div class="alert alert-dark border-warning">
+                                                <i class="bi bi-clock me-2"></i>
+                                                <strong>Timeline:</strong> ${service.timeline}
+                                            </div>
+                                        ` : ''}
+                                        
+                                        ${service.countries ? `
+                                            <div class="alert alert-dark border-warning">
+                                                <i class="bi bi-geo-alt me-2"></i>
+                                                <strong>Coverage:</strong> ${service.countries}
+                                            </div>
+                                        ` : ''}
+                                        
+                                        ${service.options ? `
+                                            <div class="alert alert-dark border-warning">
+                                                <i class="bi bi-star me-2"></i>
+                                                <strong>Options:</strong> ${service.options}
+                                            </div>
+                                        ` : ''}
                                     </div>
                                     
-                                    <div class="text-center">
-                                        <small class="text-muted">
-                                            <i class="bi bi-info-circle me-1"></i>
-                                            Free consultation available
-                                        </small>
+                                    <div class="col-md-4">
+                                        <div class="bg-dark p-4 rounded border border-warning">
+                                            <h6 class="text-warning mb-3">Get Started</h6>
+                                            <p class="small text-muted mb-3">Contact us to discuss your requirements and get a personalized quote.</p>
+                                            
+                                            <div class="mb-3">
+                                                <a href="tel:+94771234567" class="btn btn-outline-warning w-100 mb-2">
+                                                    <i class="bi bi-telephone me-2"></i>Call Now
+                                                </a>
+                                                <a href="https://wa.me/94771234567" class="btn btn-outline-warning w-100 mb-2">
+                                                    <i class="bi bi-whatsapp me-2"></i>WhatsApp
+                                                </a>
+                                                <a href="mailto:services@luxurygems.lk" class="btn btn-outline-warning w-100">
+                                                    <i class="bi bi-envelope me-2"></i>Email Us
+                                                </a>
+                                            </div>
+                                            
+                                            <div class="text-center">
+                                                <small class="text-muted">
+                                                    <i class="bi bi-info-circle me-1"></i>
+                                                    Free consultation available
+                                                </small>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
+                            </div>
+                            <div class="modal-footer border-top border-secondary">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                <button type="button" class="btn service-cta" onclick="scheduleConsultation('${serviceType}')">
+                                    <i class="bi bi-calendar-check me-2"></i>Schedule Consultation
+                                </button>
                             </div>
                         </div>
-                    </div>
-                    <div class="modal-footer border-top border-secondary">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                        <button type="button" class="btn service-cta" onclick="scheduleConsultation('${serviceType}')">
-                            <i class="bi bi-calendar-check me-2"></i>Schedule Consultation
-                        </button>
                     </div>
                 </div>
-            </div>
-        </div>
-    `;
+            `;
 
-    // Remove existing modal if any
-    const existingModal = document.getElementById('serviceModal');
-    if (existingModal) {
-        existingModal.remove();
-    }
+            // Remove existing modal if any
+            const existingModal = document.getElementById('serviceModal');
+            if (existingModal) {
+                existingModal.remove();
+            }
 
-    // Add new modal to body
-    document.body.insertAdjacentHTML('beforeend', modalHtml);
+            // Add new modal to body
+            document.body.insertAdjacentHTML('beforeend', modalHtml);
 
-    // Show the modal
-    const serviceModal = new bootstrap.Modal(document.getElementById('serviceModal'));
-    serviceModal.show();
-}
+            // Show the modal
+            const serviceModal = new bootstrap.Modal(document.getElementById('serviceModal'));
+            serviceModal.show();
+        }
 
-function scheduleConsultation(serviceType) {
-    // Here you can integrate with your booking system
-    // For now, we'll show a success message
-    showAlert(`Consultation request received for ${serviceType.replace('-', ' ')}! We'll contact you within 24 hours.`, 'success');
-    
-    // Close the modal
-    const serviceModal = bootstrap.Modal.getInstance(document.getElementById('serviceModal'));
-    serviceModal.hide();
-}
-
-// Initialize services when DOM is loaded
-document.addEventListener('DOMContentLoaded', function() {
-    initializeServices();
-});
+        function scheduleConsultation(serviceType) {
+            // Here you can integrate with your booking system
+            // For now, we'll show a success message
+            showAlert(`Consultation request received for ${serviceType.replace('-', ' ')}! We'll contact you within 24 hours.`, 'success');
+            
+            // Close the modal
+            const serviceModal = bootstrap.Modal.getInstance(document.getElementById('serviceModal'));
+            serviceModal.hide();
+        }
     </script>
 </body>
 </html>
