@@ -466,15 +466,13 @@ body {
         <a class="nav-link dropdown-toggle" href="#" id="jewelryDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false" style="color: #fff;">
             Gems and Jewelry
         </a>
-     <!-- Dropdown -->
+       <!-- Dropdown -->
 <ul class="dropdown-menu" aria-labelledby="jewelryDropdown">
-    <select class="form-select bg-dark text-light border-dark" id="categoryFilter">
-    <option value="all">All Categories</option>
-    <option value="necklaces">Necklaces</option>
-    <option value="rings">Rings</option>
-    <option value="earrings">Earrings</option>
-    <option value="bracelets">Bracelets</option>
-</select>
+    <select class="form-select bg-dark text-light border-dark" id="categoryFilter" onchange="if(this.value) window.location.href=this.value;">
+        <option value="">All Categories</option>
+        <option value="{{ route('superadmin.inventory.jewellary') }}">Jewellary</option>
+        <option value="{{ route('superadmin.inventory.gems') }}">Gems</option>
+    </select>
 </ul>
 
 
