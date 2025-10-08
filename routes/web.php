@@ -187,6 +187,8 @@ Route::middleware(['auth', 'role:super_admin'])->prefix('superadmin')->name('sup
     Route::get('inventory/aboutus', [SuperInventoryItemController::class, 'aboutus'])->name('inventory.aboutus');
     Route::get('inventory/ourcollecttion', [SuperInventoryItemController::class, 'ourcollecttion'])->name('inventory.ourcollecttion');
     Route::get('inventory/contactus', [SuperInventoryItemController::class, 'contactus'])->name('inventory.contactus');
+    Route::get('inventory/jewellary', [SuperInventoryItemController::class, 'jewellary'])->name('inventory.jewellary');
+    Route::get('inventory/gems', [SuperInventoryItemController::class, 'gems'])->name('inventory.gems');
 
 
         // ADD THESE NEW ROUTES:

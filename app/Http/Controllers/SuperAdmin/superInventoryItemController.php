@@ -423,5 +423,16 @@ public function contactus()
     return view('superadmin.inventory.contactus');
 }
 
+public function jewellary()
+{
+
+    return view('superadmin.inventory.jewellary');
+}
+public function gems()
+{
+
+    return view('superadmin.inventory.gems');
+}
+
 
 }
