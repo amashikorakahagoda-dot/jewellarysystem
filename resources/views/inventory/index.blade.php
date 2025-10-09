@@ -909,10 +909,7 @@
                         <button class="btn d-flex align-items-center" onclick="exportItems()" style="background-color: #070c17ff; color: #fff; border: none;">
                             <i class="bi bi-download me-1" style="color: #fff;"></i> Export
                         </button>
-                        <a href="http://127.0.0.1:8000/admin/inventory/shop" class="btn btn-sm btn-success ms-2">
-    <i class="bi bi-cart"></i> Shop Now
-</a>
-                    </div>
+                   </div>
                 </div>
             </div>
             <div style="border-top: 1px solid #444; padding: 3px 10px;"></div>

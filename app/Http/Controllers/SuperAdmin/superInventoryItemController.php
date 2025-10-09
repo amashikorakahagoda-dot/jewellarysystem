@@ -430,8 +430,123 @@ public function jewellary()
 }
 public function gems()
 {
+    try {
+        // Fetch only items where SKU starts with 'GM'
+        $gems = InventoryItem::where('sku', 'like', 'GM%')->get();
+        
+        // Log for debugging
+        \Log::info('GM Gems found: ' . $gems->count());
+        
+        return view('superadmin.inventory.gems', compact('gems'));
+    } catch (\Exception $e) {
+        \Log::error('Error in gems method: ' . $e->getMessage());
+        return view('superadmin.inventory.gems', ['gems' => collect()]);
+    }
+}
 
-    return view('superadmin.inventory.gems');
+public function getJewelleryData()
+{
+    try {
+        $jewelleryItems = InventoryItem::where('category', 'like', '%jewellery%')
+            ->orWhere('category', 'like', '%ring%')
+            ->orWhere('category', 'like', '%necklace%')
+            ->orWhere('category', 'like', '%earring%')
+            ->orWhere('category', 'like', '%bracelet%')
+            ->orWhere('category', 'like', '%chain%')
+            ->orWhere('category', 'like', '%pendant%')
+            ->get()
+            ->map(function ($item) {
+                return [
+                    'id' => $item->id,
+                    'sku' => $item->sku,
+                    'item_name' => $item->item_name,
+                    'category' => $item->category,
+                    'stock' => $item->stock,
+                    'price' => (float) $item->price,
+                    'discount' => (float) $item->discount,
+                    'discounted_price' => (float) $item->discounted_price,
+                    'description' => $item->description,
+                    'image_url' => $item->image_url, // Make sure you have this field in your database
+                    'created_at' => $item->created_at,
+                    'updated_at' => $item->updated_at,
+                ];
+            });
+
+        return response()->json([
+            'success' => true,
+            'data' => $jewelleryItems
+        ]);
+    } catch (\Exception $e) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Error fetching jewellery data: ' . $e->getMessage()
+        ], 500);
+    }
+}
+public function getGemsData()
+{
+    try {
+        $gems = InventoryItem::where('sku', 'like', 'GM%')
+            ->orWhere('category', 'like', '%gem%')
+            ->orWhere('category', 'like', '%diamond%')
+            ->orWhere('category', 'like', '%sapphire%')
+            ->orWhere('category', 'like', '%ruby%')
+            ->orWhere('category', 'like', '%emerald%')
+            ->orWhere('category', 'like', '%pearl%')
+            ->get()
+            ->map(function ($item) {
+
+                // Calculate discounted price
+                $discountedPrice = $item->discounted_price;
+                if (!$discountedPrice && $item->discount > 0) {
+                    $discountedPrice = $item->price - ($item->price * $item->discount / 100);
+                }
+
+                // Determine default image based on category
+                $imageUrl = $item->image_url;
+                if (!$imageUrl || $imageUrl === '') {
+                    $category = strtolower($item->category ?? '');
+                    $imageUrl = match(true) {
+                        str_contains($category, 'chain') => asset('images/gem3.jpeg'),
+                        str_contains($category, 'earring') => asset('images/gem1.jpg'),
+                        str_contains($category, 'necklace') => asset('images/gem4.jpeg'),
+                        str_contains($category, 'ring') => asset('images/gem2.jpg'),
+                        str_contains($category, 'pendant') => asset('images/gem5.jpg'),
+                        str_contains($category, 'bracelet') => asset('images/gem6.jpg'),
+                        default => asset('images/gem1.jpg'),
+                    };
+                }
+
+                return [
+                    'id' => $item->id,
+                    'sku' => $item->sku,
+                    'item_name' => $item->item_name,
+                    'category' => $item->category,
+                    'stock' => $item->stock,
+                    'price' => (float) $item->price,
+                    'discount' => (float) $item->discount,
+                    'discounted_price' => (float) ($discountedPrice ?: $item->price),
+                    'description' => $item->description,
+                    'image_url' => $imageUrl,
+                    'created_at' => $item->created_at->toDateTimeString(),
+                    'updated_at' => $item->updated_at->toDateTimeString(),
+                ];
+            });
+
+        return response()->json([
+            'success' => true,
+            'data' => $gems,
+            'count' => $gems->count()
+        ]);
+    } catch (\Exception $e) {
+        \Log::error('Error in getGemsData: ' . $e->getMessage());
+        
+        return response()->json([
+            'success' => false,
+            'message' => 'Error fetching gems data: ' . $e->getMessage(),
+            'data' => []
+        ], 500);
+    }
 }
 
 
